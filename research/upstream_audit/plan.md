@@ -1,0 +1,18 @@
+# Phase 0 · FF1-recomp evaluation
+
+**Status: planned. All probes pending.** The candidate fork describes a native C99 port with a LÖVE frontend and a 3D view. The planning conversation also identified SDL3, external ROM ingestion, reported full playability and tests as leads. Each claim needs verification at one pinned commit. Record the fork and parent separately. [Candidate repository](https://github.com/elripalda/ff1-recomp)
+
+| Probe | Experiment | Required evidence |
+|---|---|---|
+| Identity and provenance | Inventory license texts, third-party components, embedded tables, assets and disassembly-derived code. Trace origin and redistribution basis by path. | SHA, inventory, notices, exclusions and maintainer review. Unresolved rights block adoption of affected material. |
+| Build and regression suite | Build from a fresh checkout on native Apple Silicon using the documented build system. Inspect binaries with file and otool -L. Run upstream tests with the supported privately supplied ROM. | Exact commands, versions, binary architecture, test counts, skips, failures and replayable local prerequisites. |
+| ROM and completeness | Inspect loader validation, supported revisions, save paths and test coverage. Try a matching image and synthetic invalid input. Sample exploration, battle and progression checkpoints. | Import/error observations, checkpoint coverage and gaps. A slice alone cannot establish full playability. |
+| Headless lifecycle | Inspect src/ff1core.c, rom.c, romdata.c and build dependencies where present. Create, step, serialize, restore and destroy a core with no window/audio device. Inspect globals and instance lifetime. | Dependency list, output snapshots, cleanup and repeat-run results, including any required patches. |
+| Semantic access | Trace one map transition and one attack through the core, view3d sources and frontend. Retrieve map, actor, tile, target, HP, flags and battle outcome as data. | Field-to-source map and example event sequence. Record any dependence on screen buffers or hidden globals. |
+| RNG and timing | Reset the same seed, revision, state and command stream. Repeat twice and repeat across save/load and different presentation rates. | Per-step canonical hashes plus first divergence, if any. |
+| Browser | Compile a minimal headless core with Emscripten. Run the same trace in a browser. Separately load it through a matching Godot Web export and exercise input, save and reload. | Browser/version, template, linkage, console log, artifact size and native/browser state comparison. Standalone compilation covers only the first probe. |
+| Remaining targets | Inspect Windows/Linux build paths, mobile ABI, storage, suspend/resume and signing constraints. Record proved, deferred and blocked targets independently. | Platform matrix, owner, next test and required device. |
+
+Inspect tests/, love/, PLAN.md, PLAN_3D.md and PLAN_ROM.md where present. Record missing paths against the SHA. Keep raw artifacts local. For each row enter **pending / pass / fail / blocked**, command, expected and actual result, evidence location, reviewer and date.
+
+**Disposition.** Adopt a pinned core only after native build, upstream tests, headless execution, semantic access, deterministic replay, WASM feasibility and provenance pass review. Godot adoption additionally requires the integrated export experiment. For a bounded technical failure, estimate and isolate an adapter or selective refactor, repeat the failed probe, then reconsider. For unresolved provenance or fundamental coupling, defer reuse and compare licensed alternatives or an independently specified core. Record dissent, remaining platform risks, selected SHA and sign-off in ADR-001/002/011.

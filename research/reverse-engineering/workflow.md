@@ -1,0 +1,8 @@
+# From NES behavior to a tested specification
+
+1. Pick one observable question, such as what happens when a physical attack's selected enemy falls earlier in the turn. Assign a behavior ID and identify affected rules profiles.
+2. In the private lab record ROM revision, digest convention, emulator version, starting save/state, command timing and RNG state. Repeat the scenario from the same checkpoint in Mesen 2 or FCEUX. Include a control case with a living target.
+3. Follow the relevant state changes in the debugger. Cross-reference bank, address and symbol against a pinned disassembly. Record integer widths, wraparound, ordering and which observations are inferred. Confirm by varying one input at a time. [FF1Disassembly](https://github.com/Entroper/FF1Disassembly)
+4. Write preconditions, inputs, logical ticks, expected state/events and edge cases using the [behavior template](../../specs/behavior-template.md). Keep raw memory dumps, screenshots, dialogue and extracted tables private. Publish original descriptions and cleared synthetic cases.
+5. During authorized development, feed equivalent state and commands to the headless core. Normalize semantic IDs, integer fields and tick boundaries. Compare after each action and record the first differing field. Reproduce with the smallest sequence that still diverges.
+6. Classify a discrepancy as a harness error, revision mismatch, core defect, intentional versioned enhancement or unresolved observation. Verify Classic against the reference before defining the Enhanced result. A reviewer must be able to reproduce the result or see exactly which input is missing.

@@ -1,0 +1,9 @@
+# Working in Project Crystal
+
+Read the [project index](README.md), the applicable decision records and the backlog item's acceptance criteria. Inspect the worktree and any closer directory instructions first. Preserve user changes and link to the canonical specification when another document needs it.
+
+The current assignment covers planning documents. Discovery experiments, dependency adoption, production code, tool installation and asset generation belong to later assignments. Start Phase 0 when the maintainer requests it. A completed experiment supplies evidence; only a recorded disposition changes an ADR.
+
+For authorized research, identify the input revision, cite the routine or observation, capture the smallest reproducible case and mark confidence. Distinguish upstream claims, observed behavior and intentional enhancements. Use the behavior template to hand results to a core or test contributor. For implementation, tie each change to a backlog ID, put rules in the core, and demonstrate one failing case and the corrected outcome. Presentation contributors consume semantic events. Reviewers verify fixture provenance, determinism, target platforms and profile compatibility.
+
+Keep ROMs, extracted tables, images, dialogue, save states, raw traces and reference checkouts outside the repository. Use synthetic fixtures in public tests. Record commands, revision, environment, results and unresolved failures in handoffs. Update the owning specification and ADR if evidence changes a decision.
