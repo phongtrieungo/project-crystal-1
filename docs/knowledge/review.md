@@ -4,6 +4,8 @@ The human-facing [Project](https://github.com/users/phongtrieungo/projects/9) ow
 
 The submitter links the work issue, phase card, candidate PR or exact revision, and affected knowledge entries. Describe the proposed knowledge change and its scope. For the first change in an area, name the areas and terms searched and link the nearest baseline. Link each work issue back to the review. Existing Phase 0 issues enter this process when their reports are ready.
 
+For discovery, record the review verdict, each probe's outcome and the maintainer's roadmap decision separately. If an accepted report leaves a work issue's acceptance criteria unmet, keep that work issue open with the blocker and next owner. See the [browser audit example](delivery-review.md).
+
 | Gate | Reviewer's question | Evidence required to pass |
 |---|---|---|
 | 1 · Scope and conflicts | Does the delivery answer its work issue and respect existing behavior and decisions? | Match the phase, acceptance criteria, knowledge records, applicable specs and ADRs. Identify overlapping work, changed contracts and regressions. Resolve conflicts or obtain a recorded decision for an intentional change. |

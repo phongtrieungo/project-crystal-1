@@ -17,6 +17,7 @@ Proposed entry or update, compatibility effects and unresolved conflicts:
 ## Verification
 Expected and actual results, commands or evidence links:
 Tested platforms, skipped checks and limitations:
+For discovery, list each probe's outcome and any support claim it can substantiate:
 
 ## Reviewer verdicts
 Record a comment for each verdict with reviewer, revision, evidence and reasoning. Check a gate after it passes.
@@ -28,5 +29,6 @@ Record a comment for each verdict with reviewer, revision, evidence and reasonin
 ## Closure
 Final revision and knowledge entry:
 Remaining work, owner and phase-card update:
+Work issue disposition and rationale:
 
 [Review procedure](https://github.com/phongtrieungo/project-crystal-1/blob/main/docs/knowledge/review.md)
