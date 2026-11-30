@@ -1,0 +1,17 @@
+---
+name: project-crystal-game-dev
+description: Develop, test, or review Project Crystal game features and technical discovery issues. Use for gameplay, HD-2D presentation, saves, input, platform checks, and delivery review in the Project Crystal repository.
+---
+
+# Project Crystal game development
+
+Work from the repository root. Read `AGENTS.md` and [the knowledge register](../../../docs/knowledge/README.md), then follow the links relevant to the assignment. For GitHub work, read the live issue and related pull requests. Follow the [issue branch workflow](../../../docs/knowledge/review.md#starting-issue-work) before editing. Branch from the latest `origin/main` for a new issue and reuse its existing branch when resuming.
+
+## Choose the path for the issue
+
+- **Technical discovery.** Read the [upstream audit plan](../../../research/upstream_audit/plan.md) and [ADRs](../../../docs/adr/README.md). Pin the candidate revision for the experiment and record commands, versions, expected and actual results, and blockers. Treat FF1-recomp and Godot as candidates while their ADRs are proposed. A standalone browser probe and a frontend export support different claims.
+- **Game rules and persistent state.** Start from the [product specification](../../../docs/product/specification.md), [system design](../../../docs/architecture/system-design.md), and the applicable [backlog item](../../../backlog/prototype.md). Define the command, state transition and emitted events. Keep rules, RNG, collision and quest state in the core. Check determinism and save compatibility where the change affects either. Specify a rules-profile change explicitly and test the baseline and changed behavior.
+- **HD-2D presentation and input.** Read the [art direction](../../../docs/art-direction/hd-2d.md) and the relevant architecture section. Map player input to core commands and render semantic snapshots and events. Check that camera, animation pace and quality settings preserve simulation outcomes. Verify the input methods and readability settings affected by the issue.
+- **Delivery review.** Inspect the candidate revision and the linked work issue, knowledge entry and evidence. Use the [three-gate procedure](../../../docs/knowledge/review.md#review-gates). Record the scope/conflict verdict, verification verdict, and workflow/handoff verdict in order. Keep the review open for unresolved findings and repeat any affected gate after a correction.
+
+Use original content and synthetic fixtures for game features and public tests. Build new characters, dialogue, maps and art for playable examples. Follow the [testing strategy](../../../docs/testing.md) for affected behavior, and report the exact revision, checks run and any missing coverage. Keep a proposed knowledge entry with the change and link it to the work issue, review issue, and evidence. Record only verified findings as current knowledge after review and merge.

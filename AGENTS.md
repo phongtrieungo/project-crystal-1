@@ -11,3 +11,5 @@ Keep ROMs, extracted tables, images, dialogue, save states, raw traces and refer
 Before drafting an issue or changing behavior, consult the [knowledge base](docs/knowledge/README.md) and related open work. At delivery review, open or reuse a Delivery review issue and follow the [three gates](docs/knowledge/review.md). Link the knowledge update, exact revision and evidence.
 
 Before editing files for a GitHub issue, follow the [issue branch workflow](docs/knowledge/review.md#starting-issue-work). Create a dedicated branch from the latest `origin/main` for a new issue, or resume its existing branch.
+
+For Project Crystal gameplay, presentation, technical discovery or delivery review, use the [project development skill](.agents/skills/project-crystal-game-dev/SKILL.md).
