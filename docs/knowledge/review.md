@@ -1,0 +1,15 @@
+# Reviewing a delivery
+
+The human-facing [Project](https://github.com/users/phongtrieungo/projects/9) owns phase outcomes. Repository work issues own agent assignments. Open a repository **Delivery review** issue when an implementation, audit report or process change has evidence ready for review. One review can cover a coherent delivery across multiple work issues. Search for an existing review of the same delivery first and reuse it for revisions.
+
+The submitter links the work issue, phase card, candidate PR or exact revision, and affected knowledge entries. Describe the proposed knowledge change and its scope. For the first change in an area, name the areas and terms searched and link the nearest baseline. Link each work issue back to the review. Existing Phase 0 issues enter this process when their reports are ready.
+
+| Gate | Reviewer's question | Evidence required to pass |
+|---|---|---|
+| 1 · Scope and conflicts | Does the delivery answer its work issue and respect existing behavior and decisions? | Match the phase, acceptance criteria, knowledge records, applicable specs and ADRs. Identify overlapping work, changed contracts and regressions. Resolve conflicts or obtain a recorded decision for an intentional change. |
+| 2 · Verification | Does evidence at the candidate revision support every claimed result? | Reproduce or inspect relevant checks against the testing strategy. Record expected and actual results, tested platforms and gaps. Check fixture provenance. An audit reporting a blocked experiment can pass as a truthful report when its agreed deliverable is met. Platform support or adoption still requires its own evidence. |
+| 3 · Workflow and handoff | Can a future contributor determine what changed, why, and what comes next? | Review the proposed knowledge entry against the verified scope. Check links to work and evidence, superseded entries, dependent issues, and any necessary ADR or roadmap update. Record who owns remaining work. Phase closure and adoption stay with the maintainer. |
+
+Review gates in order. Record each verdict in an issue comment with gate number, pass or changes requested, reviewer, exact revision, evidence link and reasoning. A reviewer checks the submitter's evidence. The maintainer can act as reviewer on a solo project. The checklist summarizes those comments. An unchecked or failed gate keeps the review open. Link the correction, request a new review, and repeat any gates affected by the change. If main advances in the affected area, refresh the conflict check before acceptance.
+
+After all three pass, merge the reviewed change if applicable, confirm the entry and evidence on main, link the final revision in the review and close it. Update the work issue and human phase card with the result or outstanding blockers. These gates are reviewed manually.

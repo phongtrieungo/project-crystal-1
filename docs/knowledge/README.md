@@ -1,0 +1,23 @@
+# Project knowledge base
+
+Use this register when scoping work and when a change enters review. Search the affected behavior, component, platform and ADR across this directory, the specifications, and open issues and pull requests. Follow the evidence to the exact revision before relying on a claim.
+
+| Area | Established fact | Evidence and limits |
+|---|---|---|
+| Planning baseline | The repository contains the product plan, ADRs, architecture, verification strategy and prototype backlog. | [Planning commit](https://github.com/phongtrieungo/project-crystal-1/commit/43df0d6e63a7e8e35dc4322728fe71feedd95824). This establishes documentation only. |
+| Game implementation | At the planning baseline there are no implemented gameplay features or verified platform builds. | [Repository tree at baseline](https://github.com/phongtrieungo/project-crystal-1/tree/43df0d6e63a7e8e35dc4322728fe71feedd95824). The [backlog](../../backlog/prototype.md) describes future work. |
+| Technical discovery | The FF1-recomp and Godot decisions are pending. Four agent issues define the initial probes. | [Audit criteria](../../research/upstream_audit/plan.md), [ADRs](../adr/README.md), [native build](https://github.com/phongtrieungo/project-crystal-1/issues/1), [replay](https://github.com/phongtrieungo/project-crystal-1/issues/2), [browser](https://github.com/phongtrieungo/project-crystal-1/issues/3), [provenance](https://github.com/phongtrieungo/project-crystal-1/issues/4). |
+
+## Recording a result
+
+Give each new result a durable file in this directory named for its subsystem and behavior. Add a row above linking to it. Keep the entry in the delivery PR so reviewers see the evidence beside the change. A draft on a branch becomes current only after review and merge. For a discovery-only task, link the report and record the tested candidate revision. An observation can be accepted with a failed experimental result.
+
+| Required field | Record |
+|---|---|
+| Claim and scope | One observable behavior or finding, its limits, affected rules profile, platform and version. Identify it as implementation, research or process. |
+| Traceability | Work issue, review issue, PR or tested commit, owning specification, ADR and roadmap phase. |
+| Verification | Test or command, input or cleared fixture, expected and actual result, evidence link, skips and open questions. |
+| Compatibility | Earlier records consulted, preserved behavior, intentional changes, migration or retest required. |
+| History | Link a superseded record to its successor in both directions. Keep the old evidence available. |
+
+If sources disagree, record both references and the contested field in the review issue. Check the actual revision, reproduce the observation, then correct the record or propose a change to the owning spec or ADR. Keep proposed behavior out of the current register until resolved. Use the [three-gate procedure](review.md) for the decision.
