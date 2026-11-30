@@ -2,6 +2,14 @@
 
 The human-facing [Project](https://github.com/users/phongtrieungo/projects/9) owns phase outcomes. Repository work issues own agent assignments. Open a repository **Delivery review** issue when an implementation, audit report or process change has evidence ready for review. One review can cover a coherent delivery across multiple work issues. Search for an existing review of the same delivery first and reuse it for revisions.
 
+## Starting issue work
+
+1. Read the current GitHub issue title and number, then fetch `origin`. Before editing, create a dedicated branch from the latest `origin/main`.
+2. Name the branch `codex/<issue-number>-<title-slug>`. Use lowercase letters and digits from the title, replace runs of spaces and punctuation with a single hyphen, and trim leading or trailing hyphens. Use `issue` for an empty slug. For example, issue #3 uses `codex/3-test-browser-feasibility-for-the-core-and-godot-frontend`.
+3. If a branch or pull request already exists for that issue, resume its branch. Keep the branch name if the issue title changes. Link the source issue in the pull request when handing off the work.
+
+## Review gates
+
 The submitter links the work issue, phase card, candidate PR or exact revision, and affected knowledge entries. Describe the proposed knowledge change and its scope. For the first change in an area, name the areas and terms searched and link the nearest baseline. Link each work issue back to the review. Existing Phase 0 issues enter this process when their reports are ready.
 
 For discovery, record the review verdict, each probe's outcome and the maintainer's roadmap decision separately. If an accepted report leaves a work issue's acceptance criteria unmet, keep that work issue open with the blocker and next owner. See the [browser audit example](delivery-review.md).
