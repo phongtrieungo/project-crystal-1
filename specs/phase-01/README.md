@@ -1,6 +1,6 @@
 # Phase 01 headless core proof
 
-Proposed acceptance contract for [#23](https://github.com/phongtrieungo/project-crystal-1/issues/23), [P01 and P02](../../backlog/prototype.md). The [technical baseline](../../docs/knowledge/technical-concept.md) describes measured behavior. This contract specifies what the next delivery must demonstrate. Its original toy rules exercise boundaries and make no claim about NES combat or a supported ROM revision. ADR-001 still requires the maintainer’s disposition before implementation. No frontend choice is required for this proof.
+Proposed acceptance contract for [#23](https://github.com/phongtrieungo/project-crystal-1/issues/23), [P01 and P02](../../backlog/prototype.md). The [technical baseline](../../docs/knowledge/technical-concept.md) describes measured behavior. This contract specifies what the next delivery must demonstrate. Its original toy rules exercise boundaries and make no claim about NES combat or a supported ROM revision. [ADR-001](../../docs/adr/README.md#adr-001--reuse-ff1-recomp-conditionally) keeps #30 blocked pending file-level clearance, bounded refactoring, retesting and a subsequent maintainer decision. No frontend choice is required for this proof.
 
 ## Domain invariants and boundaries
 
