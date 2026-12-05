@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Standalone Wasm audit</title>
+<pre id="trace">Loading</pre>
+<script src="probe.js"></script>
+<script>
+createCrystalProbe().then(module => {
+    document.querySelector("#trace").textContent = module.ccall("probe_trace", "string");
+    document.body.dataset.result = "ready";
+}).catch(error => {
+    document.querySelector("#trace").textContent = String(error);
+    document.body.dataset.result = "error";
+});
+</script>

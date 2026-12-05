@@ -1,0 +1,13 @@
+config_version=5
+
+[application]
+config/name="Project Crystal Web Audit"
+run/main_scene="res://probe.tscn"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=220
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
