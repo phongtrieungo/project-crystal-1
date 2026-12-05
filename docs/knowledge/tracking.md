@@ -19,6 +19,15 @@ Add a scheduled work issue to the Project when it needs its own status, and link
 - Apply the smallest relevant set of `area: core`, `area: presentation`, `area: saves`, `area: platform`, `area: web`, `area: provenance`, and `area: workflow`.
 - Use existing supplemental labels such as `documentation` and `accessibility` when applicable. Reuse an existing label before creating one for a recurring area the current set cannot describe.
 
+### Review status labels
+
+| Label | Where | Apply when |
+|---|---|---|
+| `ready to merge` | Open, non-draft PR | All three gate verdicts pass for the current head and relevant baseline, and required GitHub checks pass. Link the review on the PR. Clear the label when the head changes, the relevant baseline changes, a review is withdrawn, or the PR closes. |
+| `technical-concept accepted` | Work issue | The verified result is on main and linked from technical-concept. Link the claim and final revision on the issue. The label applies to that evidence. The issue can remain open for unmet criteria, and dependency adoption still requires the maintainer's decision. |
+
+Apply these labels at review and publication. Keep the gate verdicts and the merged knowledge entries as the evidence. A status label on its own does not authorize a merge or establish a verified claim. Follow the [review procedure](review.md#review-gates) when either status changes.
+
 ## Publish and verify
 
 Write an issue body with the outcome, scope, dependencies, and observable acceptance criteria. Include technical-concept evidence for features and reproduction details for bugs. A PR body should state the change, why it was needed, the exact test results and any remaining risks. Use `Refs #N` while work is partial or its closure depends on the delivery review. Use a closing keyword only when merging is meant to close that issue.
