@@ -22,6 +22,8 @@ Expected and actual results, commands or evidence links:
 Tested platforms, skipped checks and limitations:
 For discovery, list each probe's outcome and any support claim it can substantiate:
 
+For executable phase contracts, verify the scenario IDs and specification revision against the issue. Distinguish checker self-tests, implementation results and outstanding private evidence.
+
 ## Reviewer verdicts
 Record a comment for each verdict with reviewer, revision, evidence and reasoning. Check a gate after it passes.
 

@@ -11,3 +11,4 @@ Link the phase card or milestone, related work, and known blockers. Apply the ty
 
 ## Acceptance evidence
 List the checks and observable result. For discovery, give the candidate revision, expected evidence, and limits to record.
+For a phase contract or verification task, identify the specification revision, applicable scenarios and what its checks can establish. Name any required private evidence and its owner.
