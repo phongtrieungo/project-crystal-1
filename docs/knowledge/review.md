@@ -2,6 +2,8 @@
 
 The human-facing [Project](https://github.com/users/phongtrieungo/projects/9) owns phase outcomes. Repository work issues own agent assignments. Open a repository **Delivery review** issue when an implementation, audit report or process change has evidence ready for review. One review can cover a coherent delivery across multiple work issues. Search for an existing review of the same delivery first and reuse it for revisions.
 
+Use the [tracking workflow](tracking.md) when publishing the work issue, PR and delivery review. Carry the milestone and relevant labels through the handoff.
+
 ## Starting issue work
 
 1. Read the current GitHub issue title and number, then fetch `origin`. Before editing, create a dedicated branch from the latest `origin/main`.

@@ -2,12 +2,14 @@
 name: Delivery review
 about: Check a delivery against project knowledge, evidence and roadmap commitments.
 title: "[Review] "
+labels: delivery review
 ---
 
 ## Delivery
 Work issue(s) and human phase card:
 Candidate PR or exact revision:
 Claim and acceptance criteria:
+Set Task as the GitHub type and carry over the delivery milestone and applicable labels.
 
 ## Knowledge and conflicts
 Current entries, specifications and ADRs consulted:
