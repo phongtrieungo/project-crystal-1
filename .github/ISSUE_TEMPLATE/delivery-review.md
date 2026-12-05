@@ -11,6 +11,7 @@ Claim and acceptance criteria:
 
 ## Knowledge and conflicts
 Current entries, specifications and ADRs consulted:
+For features, link the technical-concept comparison and baseline revision from the work issue:
 Search terms and overlapping work:
 Proposed entry or update, compatibility effects and unresolved conflicts:
 

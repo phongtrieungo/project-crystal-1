@@ -8,7 +8,7 @@ For authorized research, identify the input revision, cite the routine or observ
 
 Keep ROMs, extracted tables, images, dialogue, save states, raw traces and reference checkouts outside the repository. Use synthetic fixtures in public tests. Record commands, revision, environment, results and unresolved failures in handoffs. Update the owning specification and ADR if evidence changes a decision.
 
-Before drafting an issue or changing behavior, consult the [knowledge base](docs/knowledge/README.md) and related open work. At delivery review, open or reuse a Delivery review issue and follow the [three gates](docs/knowledge/review.md). Link the knowledge update, exact revision and evidence.
+Before drafting or implementing a feature issue, complete the [technical-concept compatibility check](docs/knowledge/technical-concept.md#feature-compatibility-check). Record the baseline revision, affected entries and verification in the issue. Consult the [knowledge base](docs/knowledge/README.md) and related open work for other changes. At delivery review, open or reuse a Delivery review issue and follow the [three gates](docs/knowledge/review.md). Link the knowledge update, exact revision and evidence.
 
 Before editing files for a GitHub issue, follow the [issue branch workflow](docs/knowledge/review.md#starting-issue-work). Create a dedicated branch from the latest `origin/main` for a new issue, or resume its existing branch.
 

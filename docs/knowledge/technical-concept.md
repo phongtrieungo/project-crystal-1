@@ -1,0 +1,24 @@
+# technical-concept
+
+Use this section to check proposed features against Project Crystal's current technical state. It indexes reviewed implementation and discovery evidence, along with the decisions that constrain new work. Follow the linked report or ADR for the full details and exact revision.
+
+## Current technical evidence
+
+| Area | Verified result | Limit to carry into new work |
+|---|---|---|
+| Apple Silicon | The candidate's SDL-free tools built on ARM64. With the supported reference, 468 logic checks and 43 scripted scene checks passed. A local adjustment let the shared core link. | The stock aggregate build still fails on Apple Clang. A feature that needs native support must state which configuration it uses. [Build audit](../../research/upstream_audit/apple-silicon-build.md) |
+| Headless state and events | The candidate ran a sampled map transition and battle headlessly. The audit read semantic fields through internal symbols. | The probe's fields and inferred events have no stable public contract. Core state remains authoritative and presentation consumes commands, snapshots and events under ADR-003, ADR-005 and ADR-016. [Headless audit](../../research/upstream_audit/headless-replay.md) |
+| Replay and checkpoints | Two fresh runs and a restore with explicitly restored RNG matched across 2,786 sampled steps. | The candidate's native SRAM omits RNG and transient state. Save or replay features must account for required state and compatibility under ADR-006 and ADR-012. [Replay evidence](../../research/upstream_audit/headless-replay.md) |
+| Web and Godot | The source set linked to Wasm. Chrome matched 24 native synthetic steps. Godot Web called the Wasm module through the JavaScript bridge and restored a synthetic checkpoint after reload. | Web GDExtension, real content loading, gameplay save restoration and broader browser support remain unverified. [Browser audit](../../research/upstream_audit/browser-feasibility.md) |
+
+## Decisions and coverage
+
+FF1-recomp and Godot remain candidates. The maintainer records adoption in ADR-001, ADR-002 and ADR-011. Source and asset provenance is the remaining Phase 0 audit. The entries above cover discovery probes. Add reviewed gameplay or platform implementations here as their deliveries merge. [Architecture decisions](../adr/README.md) · [Provenance audit issue #4](https://github.com/phongtrieungo/project-crystal-1/issues/4)
+
+## Feature compatibility check
+
+Before creating a feature issue or starting an existing one, read this section at the latest `origin/main`. Check the affected behavior, data or API contracts, rules profiles, saves and target platforms against the relevant evidence and ADRs.
+
+In the work issue, record the baseline revision and relevant links, the expected effect on existing behavior, and the checks that will verify compatibility. If no entry applies, name the areas checked and link the nearest specification or ADR. Resolve contradictions before relying on the proposed behavior. For an intentional change, link the owning decision and cover the transition in the acceptance criteria.
+
+At Gate 1, the reviewer verifies that comparison against the current baseline. At Gate 3, update this section in the delivery PR when the change establishes a new technical fact or supersedes an existing one. Link to the reviewed result and boundary rather than reproducing raw evidence. [Delivery review](review.md) · [Recording knowledge](README.md#recording-a-result)
