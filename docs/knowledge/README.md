@@ -9,6 +9,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Technical discovery | The FF1-recomp and Godot decisions are pending. Four agent issues define the initial probes. | [Audit criteria](../../research/upstream_audit/plan.md), [ADRs](../adr/README.md), [native build](https://github.com/phongtrieungo/project-crystal-1/issues/1), [replay](https://github.com/phongtrieungo/project-crystal-1/issues/2), [browser](https://github.com/phongtrieungo/project-crystal-1/issues/3), [provenance](https://github.com/phongtrieungo/project-crystal-1/issues/4). |
 | Delivery review | Three gates govern acceptance of a delivery. Probe results and roadmap decisions have their own dispositions. | [Workflow record and browser audit example](delivery-review.md). |
 | Candidate Apple Silicon build | At the audited revision, the stock aggregate build fails. The SDL-free test tools build, and the core links with a one-line local build adjustment. | [Build evidence for issue #1](../../research/upstream_audit/apple-silicon-build.md). The reference run passed 468 logic checks and 43 scripted scene checks. |
+| Candidate headless replay | The ARM64 probe repeated a sampled headless map and battle trace with explicitly equal RNG state. Native SRAM restore did not restore that state. | [Headless replay evidence for issue #2](../../research/upstream_audit/headless-replay.md). The probe uses candidate internals and one route. |
 
 ## Recording a result
 
