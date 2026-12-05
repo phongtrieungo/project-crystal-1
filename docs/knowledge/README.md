@@ -10,6 +10,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Delivery review | Three gates govern acceptance of a delivery. Probe results and roadmap decisions have their own dispositions. | [Workflow record and browser audit example](delivery-review.md). |
 | Candidate Apple Silicon build | At the audited revision, the stock aggregate build fails. The SDL-free test tools build, and the core links with a one-line local build adjustment. | [Build evidence for issue #1](../../research/upstream_audit/apple-silicon-build.md). The reference run passed 468 logic checks and 43 scripted scene checks. |
 | Candidate headless replay | The ARM64 probe repeated a sampled headless map and battle trace with explicitly equal RNG state. Native SRAM restore did not restore that state. | [Headless replay evidence for issue #2](../../research/upstream_audit/headless-replay.md). The probe uses candidate internals and one route. |
+| Candidate browser feasibility | The pinned SDL-free source set linked to Wasm. Chrome matched a native synthetic trace, and a Godot Web export restored a synthetic checkpoint through the JavaScript bridge. | [Browser evidence for issue #3](../../research/upstream_audit/browser-feasibility.md). GDExtension, content ingress and gameplay saves remain unverified. |
 
 ## Recording a result
 
