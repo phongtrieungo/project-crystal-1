@@ -23,3 +23,7 @@ Before creating a feature issue or starting an existing one, read this section a
 In the work issue, record the baseline revision and relevant links, the expected effect on existing behavior, and the checks that will verify compatibility. If no entry applies, name the areas checked and link the nearest specification or ADR. Resolve contradictions before relying on the proposed behavior. For an intentional change, link the owning decision and cover the transition in the acceptance criteria.
 
 At Gate 1, the reviewer verifies that comparison against the current baseline. At Gate 3, update this section in the delivery PR when the change establishes a new technical fact or supersedes an existing one. Link to the reviewed result and boundary rather than reproducing raw evidence. [Delivery review](review.md) · [Recording knowledge](README.md#recording-a-result)
+
+## Phase-specific contracts
+
+For Phase 01 issue triage and implementation, use the [executable architecture specification](../../specs/phase-01/README.md) for expected behavior, scenario IDs and machine-verifiable completion criteria. The scenarios do not establish implementation evidence.

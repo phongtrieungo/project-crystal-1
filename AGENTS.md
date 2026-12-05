@@ -15,3 +15,5 @@ Before editing files for a GitHub issue, follow the [issue branch workflow](docs
 When publishing a GitHub issue or PR, apply and verify the [tracking fields](docs/knowledge/tracking.md) before handing it off.
 
 For Project Crystal gameplay, presentation, technical discovery or delivery review, use the [project development skill](.agents/skills/project-crystal-game-dev/SKILL.md).
+
+For Phase 01 work, follow the [executable architecture specification](specs/phase-01/README.md). Cite affected scenario IDs in the issue and run the scoped oracle against the delivered adapter before claiming completion.
