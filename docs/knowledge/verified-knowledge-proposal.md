@@ -34,10 +34,18 @@ The assertion is that a single-threaded Godot 4.6.1 Web export in the tested Chr
 
 ## Triage before assigning implementation
 
-1. Search the latest main for the behavior, affected subsystem, platform, rule profile, ADR and open issues. Cite the governing specification and applicable claim IDs. Record the baseline revision and any contradictory results.
-2. Describe the user-visible outcome, preserved invariants, and at least one case that would falsify the proposed behavior. For corrections, capture expected versus observed behavior on the baseline. For new behavior, use a failing acceptance case or a concrete comparison of candidate approaches. For discovery, state the experimental question and evidence required.
-3. If an assumption changes a contract or architectural choice, record the decision before assigning implementation. Use a short discovery issue when competing approaches materially change compatibility, portability or effort. Routine, reversible implementation choices can remain with the agent.
-4. Give the implementing agent the claim IDs, acceptance cases and scope. The reviewer reruns the acceptance cases or checks trusted CI for the exact proposed revision. Include a negative case and relevant regression checks. User-facing changes may need an observable scenario beyond unit tests.
+The issue-creation skill starts from the latest main and uses [technical-concept](technical-concept.md) as its index of verified findings. It follows those links to the evidence and checks scope, revision and supersession. It also reads the owning spec or ADR for expected behavior and searches current issues, PRs and the backlog for overlap or dependencies. When no verified claim applies, record what was searched and cite the nearest authoritative spec or decision.
+
+| Finding | What the issue-creation skill does |
+|---|---|
+| An existing issue already covers the outcome | Reuse it. Add the missing evidence, acceptance case or dependency where it belongs. |
+| The expected behavior is clear and the approach fits the baseline | Correct the issue draft, record the sources and acceptance cases, then publish or update the implementation issue with its tracking fields. |
+| The evidence is missing or competing approaches could change a contract | File or reuse a bounded discovery issue. State the question, the experiment that would resolve it and the decision it will inform. |
+| The spec, accepted decision and observed behavior disagree | Record both references and the scenario that exposes the difference. Ask the decision owner to resolve any change in intended behavior. If the governing expectation is already clear and the implementation differs, file a bug with the reproducer. |
+
+An implementation issue is ready when a reviewer can trace the expected behavior to its source, see the relevant baseline and overlapping work, understand the in-scope changes and preserved invariants, and run an acceptance case that distinguishes the intended behavior from a plausible wrong implementation. Record unresolved blockers and the owner or next experiment. A reviewer should be able to derive the expected result from the cited specification or decision independently of the eventual implementation and its tests.
+
+**Project Crystal example.** A feature issue for deterministic save and reload starts with the replay finding that the candidate's SRAM omits RNG state. Check ADR-006 and ADR-012 for the expected contract, and search for overlapping save work. Define a case that compares the same command sequence after a fresh-process restore against an uninterrupted run. A restore that shows the same party state but resets RNG must fail that case. If the persistence format or backward compatibility contract is undecided and affects the design, resolve that question before handing the feature to an implementer. [Headless replay evidence](../../research/upstream_audit/headless-replay.md) · [Architecture decisions](../adr/README.md)
 
 ## Verification and publishing
 
