@@ -1,6 +1,6 @@
 ---
 name: project-crystal-game-dev
-description: Develop, test, or review Project Crystal game features and technical discovery issues. Use for gameplay, HD-2D presentation, saves, input, platform checks, and delivery review in the Project Crystal repository.
+description: Plan and triage Project Crystal phase work, develop and test game features, and review technical discoveries and deliveries. Use for gameplay, HD-2D presentation, saves, input, platform checks, and delivery review in the Project Crystal repository.
 ---
 
 # Project Crystal game development
@@ -8,6 +8,8 @@ description: Develop, test, or review Project Crystal game features and technica
 Work from the repository root. Read `AGENTS.md` and [the knowledge register](../../../docs/knowledge/README.md), then follow the links relevant to the assignment. For GitHub work, read the live issue and related pull requests. Follow the [issue branch workflow](../../../docs/knowledge/review.md#starting-issue-work) before editing. Branch from the latest `origin/main` for a new issue and reuse its existing branch when resuming.
 
 When creating a GitHub issue or PR, follow the [tracking workflow](../../../docs/knowledge/tracking.md). Populate and verify the actual GitHub type where supported, milestone, category and area labels, known ownership, and links. Use the issue and PR templates for acceptance criteria and evidence.
+
+For phase work, use the [phase workflow](../../../docs/knowledge/review.md#phase-work-from-planning-to-handoff) to locate the executable contract, triage dependencies and verify the assigned scenarios. For Phase 01, start with the [assignment sequence](../../../docs/knowledge/review.md#finding-the-next-phase-01-assignment).
 
 ## Choose the path for the issue
 

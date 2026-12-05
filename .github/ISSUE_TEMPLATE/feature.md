@@ -15,3 +15,4 @@ Record the current main revision and link the [technical-concept entries](https:
 
 ## Acceptance evidence
 List the checks that will verify the feature and detect conflicts. Link any decision that authorizes an intentional change.
+For phase implementation, cite the specification revision and scenario IDs. Give the command, expected results, additional checks, and any blocker with its owner.
