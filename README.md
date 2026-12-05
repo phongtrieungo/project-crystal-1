@@ -12,7 +12,7 @@ Project Crystal is a planned open-source, non-commercial JRPG remaster engine. T
 | How do we establish original behavior? | [Reverse-engineering workflow](research/reverse-engineering/workflow.md) · [Behavior specification template](specs/behavior-template.md) |
 | What constitutes evidence? | [Testing strategy](docs/testing.md) |
 | What ships first? | [Development roadmap](docs/development-roadmap.md) · [Prototype backlog](backlog/prototype.md) |
-| What has been implemented and reviewed? | [Knowledge base](docs/knowledge/README.md) · [Three-gate delivery review](docs/knowledge/review.md) |
+| What has been implemented and reviewed? | [Knowledge base](docs/knowledge/README.md) · [technical-concept](docs/knowledge/technical-concept.md) · [Three-gate delivery review](docs/knowledge/review.md) |
 | How should agents work here? | [Agent instructions](AGENTS.md) |
 
 Public deliverables are engine code, tools, specifications and cleared assets. A player supplies any supported game data locally. Public naming, licensing and third-party provenance require review before distribution.
