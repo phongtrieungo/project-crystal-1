@@ -1,0 +1,556 @@
+{
+  "version": 1,
+  "cases": {
+    "ABI-01": [
+      {
+        "op": "create",
+        "args": {
+          "fixture": "corridor-v1",
+          "profile": "classic@1",
+          "seed": 0
+        },
+        "expect": {
+          "tick": 0,
+          "x": 0,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "dispatch",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "error": "invalid_command",
+          "snapshot": {
+            "tick": 0,
+            "x": 0,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": []
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 1,
+            "x": 1,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": [
+            "moved"
+          ]
+        }
+      }
+    ],
+    "TRACE-01": [
+      {
+        "op": "create",
+        "args": {
+          "fixture": "corridor-v1",
+          "profile": "classic@1",
+          "seed": 0
+        },
+        "expect": {
+          "tick": 0,
+          "x": 0,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 1,
+            "x": 1,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": [
+            "moved"
+          ]
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": [
+            "moved",
+            "battle_started"
+          ]
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 3,
+            "x": 2,
+            "mode": "battle",
+            "rng": 1,
+            "target_hp": 1
+          },
+          "events": [
+            "hit"
+          ]
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 4,
+            "x": 2,
+            "mode": "world",
+            "rng": 2,
+            "target_hp": 0
+          },
+          "events": [
+            "hit",
+            "battle_won"
+          ]
+        }
+      }
+    ],
+    "SAVE-01": [
+      {
+        "op": "create",
+        "args": {
+          "fixture": "corridor-v1",
+          "profile": "classic@1",
+          "seed": 0
+        },
+        "expect": {
+          "tick": 0,
+          "x": 0,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 1,
+            "x": 1,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": [
+            "moved"
+          ]
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": [
+            "moved",
+            "battle_started"
+          ]
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 3,
+            "x": 2,
+            "mode": "battle",
+            "rng": 1,
+            "target_hp": 1
+          },
+          "events": [
+            "hit"
+          ]
+        }
+      },
+      {
+        "op": "save",
+        "args": {
+          "slot": "A"
+        },
+        "expect": "saved"
+      },
+      {
+        "op": "restart",
+        "args": {},
+        "expect": "empty"
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A"
+        },
+        "expect": {
+          "tick": 3,
+          "x": 2,
+          "mode": "battle",
+          "rng": 1,
+          "target_hp": 1
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 4,
+            "x": 2,
+            "mode": "world",
+            "rng": 2,
+            "target_hp": 0
+          },
+          "events": [
+            "hit",
+            "battle_won"
+          ]
+        }
+      }
+    ],
+    "SAVE-02": [
+      {
+        "op": "create",
+        "args": {
+          "fixture": "corridor-v1",
+          "profile": "classic@1",
+          "seed": 0
+        },
+        "expect": {
+          "tick": 0,
+          "x": 0,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 1,
+            "x": 1,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": [
+            "moved"
+          ]
+        }
+      },
+      {
+        "op": "save",
+        "args": {
+          "slot": "A"
+        },
+        "expect": "saved"
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": [
+            "moved",
+            "battle_started"
+          ]
+        }
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A",
+          "fault": "truncate"
+        },
+        "expect": {
+          "error": "invalid_save",
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": []
+        }
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A",
+          "fault": "unknown_schema"
+        },
+        "expect": {
+          "error": "incompatible_schema",
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": []
+        }
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A",
+          "fault": "other_content"
+        },
+        "expect": {
+          "error": "incompatible_content",
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": []
+        }
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A",
+          "fault": "other_profile"
+        },
+        "expect": {
+          "error": "incompatible_profile",
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": []
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "attack"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 3,
+            "x": 2,
+            "mode": "battle",
+            "rng": 1,
+            "target_hp": 1
+          },
+          "events": [
+            "hit"
+          ]
+        }
+      }
+    ],
+    "SAVE-03": [
+      {
+        "op": "create",
+        "args": {
+          "fixture": "corridor-v1",
+          "profile": "classic@1",
+          "seed": 0
+        },
+        "expect": {
+          "tick": 0,
+          "x": 0,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 1,
+            "x": 1,
+            "mode": "world",
+            "rng": 0,
+            "target_hp": 0
+          },
+          "events": [
+            "moved"
+          ]
+        }
+      },
+      {
+        "op": "save",
+        "args": {
+          "slot": "A"
+        },
+        "expect": "saved"
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": [
+            "moved",
+            "battle_started"
+          ]
+        }
+      },
+      {
+        "op": "save",
+        "args": {
+          "slot": "A",
+          "fault": "before_replace"
+        },
+        "expect": "interrupted"
+      },
+      {
+        "op": "restart",
+        "args": {},
+        "expect": "empty"
+      },
+      {
+        "op": "restore",
+        "args": {
+          "slot": "A"
+        },
+        "expect": {
+          "tick": 1,
+          "x": 1,
+          "mode": "world",
+          "rng": 0,
+          "target_hp": 0
+        }
+      },
+      {
+        "op": "step",
+        "args": {
+          "command": "east"
+        },
+        "expect": {
+          "snapshot": {
+            "tick": 2,
+            "x": 2,
+            "mode": "battle",
+            "rng": 0,
+            "target_hp": 2
+          },
+          "events": [
+            "moved",
+            "battle_started"
+          ]
+        }
+      }
+    ],
+    "IMPORT-01": [
+      {
+        "op": "import",
+        "args": {
+          "fixture": "unknown-bytes-v1"
+        },
+        "expect": {
+          "error": "unsupported_revision",
+          "published": []
+        }
+      },
+      {
+        "op": "import",
+        "args": {
+          "fixture": "cleared-bytes-v1"
+        },
+        "expect": {
+          "schema": 1,
+          "pack": "corridor-v1",
+          "ids": [
+            "arena",
+            "corridor",
+            "dummy"
+          ]
+        }
+      },
+      {
+        "op": "load",
+        "args": {
+          "pack": "corridor-v1",
+          "network": false
+        },
+        "expect": "ready"
+      }
+    ]
+  }
+}
