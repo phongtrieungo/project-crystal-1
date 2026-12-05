@@ -7,6 +7,8 @@ description: Develop, test, or review Project Crystal game features and technica
 
 Work from the repository root. Read `AGENTS.md` and [the knowledge register](../../../docs/knowledge/README.md), then follow the links relevant to the assignment. For GitHub work, read the live issue and related pull requests. Follow the [issue branch workflow](../../../docs/knowledge/review.md#starting-issue-work) before editing. Branch from the latest `origin/main` for a new issue and reuse its existing branch when resuming.
 
+When creating a GitHub issue or PR, follow the [tracking workflow](../../../docs/knowledge/tracking.md). Populate and verify the actual GitHub type where supported, milestone, category and area labels, known ownership, and links. Use the issue and PR templates for acceptance criteria and evidence.
+
 ## Choose the path for the issue
 
 - **Technical discovery.** Read the [upstream audit plan](../../../research/upstream_audit/plan.md) and [ADRs](../../../docs/adr/README.md). Pin the candidate revision for the experiment and record commands, versions, expected and actual results, and blockers. Treat FF1-recomp and Godot as candidates while their ADRs are proposed. A standalone browser probe and a frontend export support different claims.

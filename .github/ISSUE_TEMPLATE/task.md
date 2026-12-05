@@ -1,0 +1,13 @@
+---
+name: Engineering task
+about: Define an implementation, discovery, or maintenance assignment.
+---
+
+## Outcome and scope
+Describe the result, scope boundaries, and relevant specification, backlog item, or decision.
+
+## Tracking and dependencies
+Link the phase card or milestone, related work, and known blockers. Apply the type, milestone, and applicable labels in GitHub.
+
+## Acceptance evidence
+List the checks and observable result. For discovery, give the candidate revision, expected evidence, and limits to record.

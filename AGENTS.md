@@ -12,4 +12,6 @@ Before drafting or implementing a feature issue, complete the [technical-concept
 
 Before editing files for a GitHub issue, follow the [issue branch workflow](docs/knowledge/review.md#starting-issue-work). Create a dedicated branch from the latest `origin/main` for a new issue, or resume its existing branch.
 
+When publishing a GitHub issue or PR, apply and verify the [tracking fields](docs/knowledge/tracking.md) before handing it off.
+
 For Project Crystal gameplay, presentation, technical discovery or delivery review, use the [project development skill](.agents/skills/project-crystal-game-dev/SKILL.md).
