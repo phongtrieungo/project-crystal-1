@@ -4,6 +4,18 @@ Accepted design records specify constraints. Proposed records require evidence a
 
 ## ADR-001 · Reuse FF1-recomp conditionally
 
+### Maintainer disposition · 2026-12-06
+
+**Defer FF1-recomp reuse and proceed with an independently authored Phase 01 core.** This supersedes the 2026-12-05 disposition below for Phase 01. The confirmed scope and evidence requirements are recorded in [#40](https://github.com/phongtrieungo/project-crystal-1/issues/40). [Clearance issue #37](https://github.com/phongtrieungo/project-crystal-1/issues/37) remains relevant to any future proposal to reuse the upstream code. The unresolved lineage does not block this independent implementation.
+
+Implement [#30](https://github.com/phongtrieungo/project-crystal-1/issues/30) from Project Crystal's [reviewed Phase 01 contract](../../specs/phase-01/README.md) and its original synthetic rules. The scope is the native renderer-free public C ABI, lifecycle, commands, fixed ticks, snapshots, ordered events and thin headless adapter. Verify ABI-01, a separately compiled public-header client, unsupported-version rejection before handle creation, documented ownership, an empty second event drain and native link dependencies.
+
+Write original code and use cleared synthetic fixtures. Exclude FF1-recomp source and tests, disassembly-derived code and layouts, extracted content and upstream assets. Keep replay, checkpoints, import and phase exit on their linked assignments and use their existing acceptance criteria. The synthetic proof provides evidence for the architecture boundary. Private import and game behavior require separate evidence. Godot and Web integration remain separate decisions under ADR-002 and ADR-011.
+
+### Superseded disposition · 2026-12-05
+
+The following records the earlier candidate investigation, merged in [PR #35](https://github.com/phongtrieungo/project-crystal-1/pull/35). Its clearance conditions apply if the maintainer revisits upstream reuse.
+
 **Maintainer disposition, 2026-12-05. Refactor and retest after file-level clearance.** Keep [#30](https://github.com/phongtrieungo/project-crystal-1/issues/30) blocked. Use [elripalda/ff1-recomp at `0363a853f594625bbb5832f355f6f422e72f05f5`](https://github.com/elripalda/ff1-recomp/tree/0363a853f594625bbb5832f355f6f422e72f05f5) as the candidate for this investigation. No production dependency, redistribution or independent replacement core is authorized. Godot and Web integration remain separate decisions under ADR-002 and ADR-011.
 
 [Phase 0 card #22](https://github.com/phongtrieungo/project-crystal-1/issues/22) collected the four audits. [Specification review #28](https://github.com/phongtrieungo/project-crystal-1/issues/28) accepted the [Phase 01 contract](../../specs/phase-01/README.md) at `e7af6d5310d7f50940953060dd13f6ad6ecbac35`. [Issue #29](https://github.com/phongtrieungo/project-crystal-1/issues/29) records the maintainer’s choice to investigate retaining the tested core. An independently authored synthetic core could exercise the contract but would leave the candidate’s suitability unresolved. The maintainer selected the candidate investigation first.

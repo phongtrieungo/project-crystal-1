@@ -14,7 +14,7 @@ Use this section to check proposed features against Project Crystal's current te
 
 ## Decisions and coverage
 
-The maintainer selected file-level clearance, bounded refactoring and retesting for the pinned FF1-recomp candidate in [ADR-001](../adr/README.md#adr-001--reuse-ff1-recomp-conditionally) and [#29](https://github.com/phongtrieungo/project-crystal-1/issues/29). Upstream adoption remains pending and #30 stays blocked until a subsequent disposition permits its scope. Godot and Web integration remain separate under ADR-002 and ADR-011. The entries above cover discovery probes. Add reviewed gameplay or platform implementations here as their deliveries merge. [Architecture decisions](../adr/README.md) · [Provenance audit issue #4](https://github.com/phongtrieungo/project-crystal-1/issues/4)
+The maintainer deferred FF1-recomp reuse and authorized an independently authored Phase 01 core from the reviewed synthetic contract. [ADR-001](../adr/README.md#adr-001--reuse-ff1-recomp-conditionally) and [#40](https://github.com/phongtrieungo/project-crystal-1/issues/40) record the scope that permits #30. [#37](https://github.com/phongtrieungo/project-crystal-1/issues/37) tracks provenance for any future upstream reuse. Godot and Web integration remain separate under ADR-002 and ADR-011. The entries above cover discovery probes. Add reviewed gameplay or platform implementations here as their deliveries merge. [Architecture decisions](../adr/README.md) · [Provenance audit issue #4](https://github.com/phongtrieungo/project-crystal-1/issues/4)
 
 ## Feature compatibility check
 
