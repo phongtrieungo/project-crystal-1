@@ -8,32 +8,13 @@ import sys
 import tarfile
 import tempfile
 
+from verification import OFFLINE
+
 LIBRARY = "libcrystal_core.dylib" if sys.platform == "darwin" else "libcrystal_core.so"
 FIXTURE_PATH = "fixtures/cleared-revision-v1.fixture"
 CLI_PATH = "bin/local_import.py"
 ALLOWLIST = {CLI_PATH, "include/crystal_core.h", f"lib/{LIBRARY}", FIXTURE_PATH, "manifest.json"}
 EXPECTED_PACK = {"schema": 1, "pack": "corridor-v1", "ids": ["arena", "corridor", "dummy"]}
-
-OFFLINE = """
-import runpy
-import socket
-import sys
-
-def deny_network(event, args):
-    if event.startswith("socket."):
-        raise RuntimeError("socket access denied")
-
-sys.addaudithook(deny_network)
-try:
-    socket.socket()
-except RuntimeError:
-    pass
-else:
-    raise RuntimeError("offline test guard is inactive")
-
-sys.argv = sys.argv[1:]
-runpy.run_path(sys.argv[0], run_name="__main__")
-"""
 
 
 def archive_files(path):

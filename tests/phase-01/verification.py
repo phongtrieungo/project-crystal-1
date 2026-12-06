@@ -23,3 +23,25 @@ def record(checks, name, command, expected_exit=0, predicate=lambda run: True):
 
 def dependencies(output):
     return {line.strip().split(" (", 1)[0] for line in output.splitlines()[1:]}
+
+
+OFFLINE = """
+import runpy
+import socket
+import sys
+
+def deny_network(event, args):
+    if event.startswith("socket."):
+        raise RuntimeError("socket access denied")
+
+sys.addaudithook(deny_network)
+try:
+    socket.socket()
+except RuntimeError:
+    pass
+else:
+    raise RuntimeError("offline test guard is inactive")
+
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""

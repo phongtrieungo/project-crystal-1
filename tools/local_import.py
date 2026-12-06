@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Import a known local source and load its published semantic manifest."""
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -14,6 +16,10 @@ SCHEMA = 1
 PACK = "corridor-v1"
 IDS = ("arena", "corridor", "dummy")
 MANIFEST_LIMIT = 4096
+PRIVATE_SOURCE_LIMIT = 32 * 1024
+PRIVATE_MANIFEST_LIMIT = 3 * PRIVATE_SOURCE_LIMIT
+IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,63}")
+ENTITY_KINDS = {"arena", "map", "actor"}
 
 
 class ImportFailure(ValueError):
@@ -31,23 +37,101 @@ def semantic_manifest(revision):
     raise ImportFailure("unsupported_revision")
 
 
+def read_bytes(path, limit, error):
+    path = Path(path)
+    if not path.is_file():
+        raise ImportFailure(error)
+    with path.open("rb") as stream:
+        return stream.read(limit + 1)
+
+
+def parse_document(data, keys, error):
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ImportFailure(error)
+        return fields
+
+    try:
+        document = json.loads(data.decode("utf-8"), object_pairs_hook=unique_fields)
+    except (UnicodeError, ValueError, RecursionError) as exc:
+        raise ImportFailure(error) from exc
+    if (not isinstance(document, dict) or document.keys() != keys or
+            type(document["schema"]) is not int or document["schema"] != SCHEMA):
+        raise ImportFailure(error)
+    return document
+
+
+def canonical_document(document):
+    return (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def identifier(value):
+    return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
+
+
+@dataclass(frozen=True)
+class PrivateApproval:
+    revision: str
+    pack: str
+    size: int
+    sha256: str
+
+    @classmethod
+    def read(cls, path):
+        data = read_bytes(path, MANIFEST_LIMIT, "invalid_approval")
+        if len(data) > MANIFEST_LIMIT:
+            raise ImportFailure("invalid_approval")
+        doc = parse_document(data, {"schema", "revision", "pack", "size", "sha256"}, "invalid_approval")
+        sha256, size, revision, pack = doc["sha256"], doc["size"], doc["revision"], doc["pack"]
+        if (not isinstance(revision, str) or not revision.startswith("private:") or
+                not identifier(revision.removeprefix("private:")) or
+                not identifier(pack) or pack == PACK or type(size) is not int or
+                not 0 < size <= PRIVATE_SOURCE_LIMIT or
+                not isinstance(sha256, str) or not re.fullmatch("[0-9a-f]{64}", sha256)):
+            raise ImportFailure("invalid_approval")
+        return cls(revision, pack, size, sha256)
+
+    def accepts(self, data):
+        return len(data) == self.size and hashlib.sha256(data).hexdigest() == self.sha256
+
+    def manifest(self, source, error):
+        if source["pack"] != self.pack or not isinstance(source["entities"], list) or not source["entities"]:
+            raise ImportFailure(error)
+        ids = []
+        for entity in source["entities"]:
+            if (not isinstance(entity, dict) or entity.keys() != {"id", "kind"} or
+                    not identifier(entity["id"]) or not isinstance(entity["kind"], str) or
+                    entity["kind"] not in ENTITY_KINDS):
+                raise ImportFailure(error)
+            ids.append(entity["id"])
+        if len(ids) != len(set(ids)):
+            raise ImportFailure(error)
+        return {**source, "ids": ids, "source_revision": self.revision, "source_sha256": self.sha256}
+
+
 class LocalPacks:
-    def __init__(self, directory):
+    def __init__(self, directory, approval=None):
         self.directory = Path(directory)
+        self.approval = approval
 
     def import_source(self, source):
-        source = Path(source)
-        if not source.is_file():
-            raise ImportFailure("invalid_source")
-        catalog = synthetic_catalog()
-        max_size = max(size for size, _ in catalog)
-        with source.open("rb") as handle:
-            data = handle.read(max_size + 1)
-        revision = catalog.get((len(data), hashlib.sha256(data).digest()))
-        if revision is None:
-            raise ImportFailure("unsupported_revision")
+        if self.approval is None:
+            catalog = synthetic_catalog()
+            data = read_bytes(source, max(size for size, _ in catalog), "invalid_source")
+            revision = catalog.get((len(data), hashlib.sha256(data).digest()))
+            if revision is None:
+                raise ImportFailure("unsupported_revision")
+            manifest = semantic_manifest(revision)
+        else:
+            data = read_bytes(source, self.approval.size, "invalid_source")
+            if not self.approval.accepts(data):
+                raise ImportFailure("unsupported_revision")
+            document = parse_document(data, {"schema", "pack", "entities"}, "invalid_source")
+            manifest = self.approval.manifest(document, "invalid_source")
+            if data != canonical_document(document):
+                raise ImportFailure("noncanonical_source")
 
-        manifest = semantic_manifest(revision)
         self._publish(manifest)
         return self.load(manifest["pack"])
 
@@ -74,42 +158,53 @@ class LocalPacks:
                 temp.unlink(missing_ok=True)
 
     def load(self, pack):
-        if pack != PACK:
+        approved_pack = PACK if self.approval is None else self.approval.pack
+        if pack != approved_pack:
             raise ImportFailure("unknown_pack")
+        limit = MANIFEST_LIMIT if self.approval is None else PRIVATE_MANIFEST_LIMIT
         try:
             with (self.directory / f"{pack}.json").open("rb") as stream:
-                data = stream.read(MANIFEST_LIMIT + 1)
+                data = stream.read(limit + 1)
         except FileNotFoundError as error:
             raise ImportFailure("unknown_pack") from error
-        if len(data) > MANIFEST_LIMIT:
+        if len(data) > limit:
             raise ImportFailure("invalid_manifest")
-        try:
-            manifest = json.loads(data)
-        except (UnicodeError, ValueError, RecursionError) as error:
-            raise ImportFailure("invalid_manifest") from error
-        if (not isinstance(manifest, dict) or type(manifest.get("schema")) is not int or
-                manifest != semantic_manifest(SYNTHETIC_REVISION)):
+        expected_fields = {"schema", "pack", "ids", "source_revision"}
+        if self.approval is not None:
+            expected_fields |= {"entities", "source_sha256"}
+        manifest = parse_document(data, expected_fields, "invalid_manifest")
+        if self.approval is None:
+            expected = semantic_manifest(SYNTHETIC_REVISION)
+        else:
+            source = {key: manifest[key] for key in ("schema", "pack", "entities")}
+            expected = self.approval.manifest(source, "invalid_manifest")
+            if not self.approval.accepts(canonical_document(source)):
+                raise ImportFailure("invalid_manifest")
+        if manifest != expected:
             raise ImportFailure("invalid_manifest")
         return {key: manifest[key] for key in ("schema", "pack", "ids")}
 
     def published(self):
+        pack = PACK if self.approval is None else self.approval.pack
         try:
-            self.load(PACK)
+            self.load(pack)
         except ImportFailure:
             return []
-        return [PACK]
+        return [pack]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack-dir", type=Path, required=True)
+    parser.add_argument("--approved-revision", type=Path, help="local private revision approval JSON")
     commands = parser.add_subparsers(dest="operation", required=True)
     commands.add_parser("import").add_argument("source", type=Path)
     commands.add_parser("load").add_argument("pack")
     args = parser.parse_args()
 
-    store = LocalPacks(args.pack_dir)
     try:
+        approval = PrivateApproval.read(args.approved_revision) if args.approved_revision else None
+        store = LocalPacks(args.pack_dir, approval)
         if args.operation == "import":
             result = store.import_source(args.source)
         else:
