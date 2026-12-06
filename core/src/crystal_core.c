@@ -1,0 +1,147 @@
+#include "crystal_core.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+struct CrystalCore {
+    CrystalSnapshot state;
+    uint32_t pending;
+    CrystalEvent events[CRYSTAL_MAX_EVENTS_PER_TICK];
+    uint32_t event_count;
+};
+
+CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out)
+{
+    if (out == NULL) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    *out = NULL;
+    if (config == NULL || config->size != CRYSTAL_CONFIG_SIZE) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (config->abi_version != CRYSTAL_ABI_VERSION) {
+        return CRYSTAL_UNSUPPORTED_ABI;
+    }
+    if (config->fixture != CRYSTAL_CORRIDOR_V1 || config->profile != CRYSTAL_CLASSIC_V1) {
+        return CRYSTAL_UNSUPPORTED_FIXTURE;
+    }
+
+    CrystalCore *core = calloc(1, sizeof(*core));
+    if (core == NULL) {
+        return CRYSTAL_OUT_OF_MEMORY;
+    }
+    core->state.size = CRYSTAL_SNAPSHOT_SIZE;
+    core->state.mode = CRYSTAL_WORLD;
+    core->state.rng = config->seed;
+    *out = core;
+    return CRYSTAL_OK;
+}
+
+void crystal_destroy(CrystalCore *core)
+{
+    free(core);
+}
+
+CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
+{
+    if (core == NULL || command == NULL || command->size != CRYSTAL_COMMAND_SIZE) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (core->pending != 0 || core->event_count != 0) {
+        return CRYSTAL_BUSY;
+    }
+
+    const CrystalSnapshot *state = &core->state;
+    switch (command->kind) {
+    case CRYSTAL_EAST:
+        if (state->mode != CRYSTAL_WORLD) {
+            return CRYSTAL_INVALID_COMMAND;
+        }
+        if (state->x == UINT32_MAX) {
+            return CRYSTAL_COUNTER_LIMIT;
+        }
+        break;
+    case CRYSTAL_ATTACK:
+        if (state->mode != CRYSTAL_BATTLE) {
+            return CRYSTAL_INVALID_COMMAND;
+        }
+        if (state->rng == UINT32_MAX) {
+            return CRYSTAL_COUNTER_LIMIT;
+        }
+        break;
+    default:
+        return CRYSTAL_INVALID_COMMAND;
+    }
+    if (state->tick == UINT32_MAX) {
+        return CRYSTAL_COUNTER_LIMIT;
+    }
+    core->pending = command->kind;
+    return CRYSTAL_OK;
+}
+
+static void emit(CrystalCore *core, uint32_t kind)
+{
+    core->events[core->event_count++] = (CrystalEvent){kind, core->state.tick};
+}
+
+CrystalResult crystal_step(CrystalCore *core)
+{
+    if (core == NULL) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (core->pending == 0) {
+        return CRYSTAL_NO_COMMAND;
+    }
+
+    CrystalSnapshot *state = &core->state;
+    ++state->tick;
+    if (core->pending == CRYSTAL_EAST) {
+        ++state->x;
+        emit(core, CRYSTAL_MOVED);
+        if (state->x == 2) {
+            state->mode = CRYSTAL_BATTLE;
+            state->target_hp = 2;
+            emit(core, CRYSTAL_BATTLE_STARTED);
+        }
+    } else {
+        const uint32_t damage = 1 + state->rng / 2;
+        ++state->rng;
+        state->target_hp = damage < state->target_hp ? state->target_hp - damage : 0;
+        emit(core, CRYSTAL_HIT);
+        if (state->target_hp == 0) {
+            state->mode = CRYSTAL_WORLD;
+            emit(core, CRYSTAL_BATTLE_WON);
+        }
+    }
+    core->pending = 0;
+    return CRYSTAL_OK;
+}
+
+CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out,
+                                   uint32_t out_size)
+{
+    if (core == NULL || out == NULL || out_size != CRYSTAL_SNAPSHOT_SIZE) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    *out = core->state;
+    return CRYSTAL_OK;
+}
+
+CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t capacity,
+                                  uint32_t event_size, uint32_t *count)
+{
+    if (core == NULL || count == NULL || event_size != CRYSTAL_EVENT_SIZE ||
+        (out == NULL && capacity != 0)) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+
+    *count = core->event_count;
+    if (capacity < core->event_count) {
+        return CRYSTAL_BUFFER_TOO_SMALL;
+    }
+    if (core->event_count != 0) {
+        memcpy(out, core->events, core->event_count * sizeof(*out));
+        core->event_count = 0;
+    }
+    return CRYSTAL_OK;
+}

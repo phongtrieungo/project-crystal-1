@@ -1,0 +1,35 @@
+BUILD_DIR ?= build/phase-01
+PYTHON ?= python3
+WARNINGS = -std=c99 -Wall -Wextra -Wpedantic -Werror
+CORE_INCLUDE = -Icore/include
+
+ifeq ($(shell uname -s),Darwin)
+CORE_LIBRARY = $(BUILD_DIR)/libcrystal_core.dylib
+SHARED_FLAGS = -dynamiclib -Wl,-install_name,@rpath/libcrystal_core.dylib
+CLIENT_RPATH = -Wl,-rpath,@loader_path
+else
+CORE_LIBRARY = $(BUILD_DIR)/libcrystal_core.so
+SHARED_FLAGS = -shared
+CLIENT_RPATH = -Wl,-rpath,'$$ORIGIN'
+endif
+
+.PHONY: phase01 phase01-check
+
+phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
+
+phase01-check: phase01
+	$(BUILD_DIR)/abi-client
+	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
+
+$(BUILD_DIR):
+	mkdir -p "$@"
+
+$(CORE_LIBRARY): core/src/crystal_core.c core/include/crystal_core.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(CORE_INCLUDE) -fPIC $(SHARED_FLAGS) $(LDFLAGS) -o "$@" "$<"
+
+$(BUILD_DIR)/abi-client: tests/phase-01/abi_client.c core/include/crystal_core.h $(CORE_LIBRARY)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(CORE_INCLUDE) $(LDFLAGS) $(CLIENT_RPATH) -o "$@" "$<" -L"$(BUILD_DIR)" -lcrystal_core
+
+$(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY)
+	cp "$<" "$@"
+	chmod +x "$@"
