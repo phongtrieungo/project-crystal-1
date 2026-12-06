@@ -28,7 +28,7 @@ python3 tests/phase-01/verify_import.py > /tmp/crystal-import-evidence.json
 | Check | Observable result |
 |---|---|
 | Synthetic oracle | ABI-01, TRACE-01, SAVE-01 through SAVE-03 and IMPORT-01 pass with a native build from an empty build directory. |
-| Package inventory | `make phase01-package` emits a candidate tooling archive. The verifier checks its actual file list and per-file SHA-256 digests against the explicit cleared list and manifest. The only fixture is the original synthetic marker. A disposable archive with an unlisted test fixture is rejected. |
+| Package inventory | `make phase01-package` emits a candidate tooling archive. The verifier checks its actual file list and per-file SHA-256 digests against the explicit cleared list and manifest. The only fixture is the original synthetic marker. Disposable archives with an unlisted test fixture or a boolean schema version are rejected. |
 | Revision rejection | The packaged CLI rejects a same-length unknown input and leaves the published file set and bytes unchanged before and after a valid import. |
 | Offline load and validation | In a separate Python process that denies socket operations through an audit hook, the packaged CLI loads the stored pack after removal of its original input. The same loader rejects an invalid manifest. |
 | Evidence | JSON records the exact revision, environment, fixtures, commands, exit statuses, diagnostics and coverage limits. |

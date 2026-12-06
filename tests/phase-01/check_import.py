@@ -49,6 +49,8 @@ def archive_files(path):
             with archive.extractfile(entry) as file:
                 data[entry.name] = file.read()
     manifest = json.loads(data.pop("manifest.json"))
+    if not isinstance(manifest, dict) or type(manifest.get("schema")) is not int:
+        raise ValueError("public archive schema must be integer 1")
     expected = {name: hashlib.sha256(contents).hexdigest() for name, contents in data.items()}
     if manifest != {"schema": 1, "files": expected}:
         raise ValueError("public archive manifest does not match the bytes")

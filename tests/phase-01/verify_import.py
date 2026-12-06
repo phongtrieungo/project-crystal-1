@@ -11,6 +11,19 @@ import tempfile
 from verification import DARWIN_LIBRARIES, dependencies, record
 
 
+def write_boolean_schema_archive(source, destination):
+    with tarfile.open(source, "r") as archive, tarfile.open(destination, "w") as mutated:
+        for entry in archive.getmembers():
+            with archive.extractfile(entry) as stream:
+                data = stream.read()
+            if entry.name == "manifest.json":
+                manifest = json.loads(data)
+                manifest["schema"] = True
+                data = json.dumps(manifest).encode("utf-8")
+                entry.size = len(data)
+            mutated.addfile(entry, io.BytesIO(data))
+
+
 def main():
     checks = []
     evidence = {
@@ -48,6 +61,11 @@ def main():
             record(checks, "unlisted archive member is rejected", [*package_check, str(blocked)],
                    expected_exit=1, predicate=lambda run: run.stderr.strip() ==
                    "package allowlist mismatch: unexpected=['test-only-unlisted.fixture'], missing=[]")
+            invalid_schema = out / "boolean-schema.tar"
+            write_boolean_schema_archive(archive, invalid_schema)
+            record(checks, "boolean archive schema is rejected", [*package_check, str(invalid_schema)],
+                   expected_exit=1,
+                   predicate=lambda run: run.stderr.strip() == "public archive schema must be integer 1")
             record(checks, "clean archive, offline load and immutability", [*package_check, str(archive)],
                    predicate=lambda run: all(message in run.stdout for message in (
                        "manifest and cleared allowlist match all archive bytes",
