@@ -13,13 +13,13 @@ SHARED_FLAGS = -shared
 CLIENT_RPATH = -Wl,-rpath,'$$ORIGIN'
 endif
 
-.PHONY: phase01 phase01-check
+.PHONY: phase01 phase01-check phase01-package
 
 phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 
 phase01-check: phase01
 	$(BUILD_DIR)/abi-client
-	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 --case SAVE-01 --case SAVE-02 --case SAVE-03 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
+	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 --case SAVE-01 --case SAVE-02 --case SAVE-03 --case IMPORT-01 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
 	$(PYTHON) tests/phase-01/check_replay.py "$(abspath $(BUILD_DIR)/headless-adapter)"
 	$(PYTHON) tests/phase-01/check_checkpoint.py "$(abspath $(BUILD_DIR)/headless-adapter)"
 
@@ -35,6 +35,14 @@ $(BUILD_DIR)/abi-client: tests/phase-01/abi_client.c core/include/crystal_core.h
 $(BUILD_DIR)/checkpoint_store.py: storage/checkpoint_store.py | $(BUILD_DIR)
 	cp "$<" "$@"
 
-$(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/checkpoint_store.py
+$(BUILD_DIR)/local_import.py: tools/local_import.py | $(BUILD_DIR)
+	cp "$<" "$@"
+
+phase01-package: $(BUILD_DIR)/phase01-tools.tar
+
+$(BUILD_DIR)/phase01-tools.tar: tools/package_phase01.py tools/local_import.py tools/fixtures/phase-01/cleared-revision-v1.fixture core/include/crystal_core.h $(CORE_LIBRARY)
+	$(PYTHON) "$<" "$@" "$(CORE_LIBRARY)"
+
+$(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/checkpoint_store.py $(BUILD_DIR)/local_import.py
 	cp "$<" "$@"
 	chmod +x "$@"

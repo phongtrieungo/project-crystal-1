@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from checkpoint_store import CheckpointStore, InvalidCheckpoint
+from local_import import ImportFailure, LocalPacks
 
 U32 = c.c_uint32
 HANDLE = c.c_void_p
@@ -159,7 +160,21 @@ def restore(lib, handle, store, args):
             handle.value = None
 
 
-def run_segment(lib, steps, store, trace=False, delay_ms=0):
+def import_fixture(packs, fixture):
+    fixtures = {
+        "unknown-bytes-v1": b"unknown",
+        "cleared-bytes-v1": b"crystal-test-pack-v1",
+    }
+    with tempfile.TemporaryDirectory(prefix="crystal-import-source-") as directory:
+        source = Path(directory) / "input.fixture"
+        source.write_bytes(fixtures[fixture])
+        try:
+            return packs.import_source(source)
+        except ImportFailure as error:
+            return {"error": str(error), "published": packs.published()}
+
+
+def run_segment(lib, steps, store, packs, trace=False, delay_ms=0):
     handle = HANDLE()
     results = []
     tick_trace = []
@@ -207,6 +222,13 @@ def run_segment(lib, steps, store, trace=False, delay_ms=0):
                 results.append(result)
                 if trace and "error" not in result:
                     tick_trace.append(trace_tick(lib, handle, result, []))
+            elif op == "import":
+                results.append(import_fixture(packs, args["fixture"]))
+            elif op == "load":
+                if args["network"] is not False:
+                    raise ValueError("expected local-only loading")
+                packs.load(args["pack"])
+                results.append("ready")
             else:
                 raise ValueError(f"unsupported operation {op!r}")
     finally:
@@ -222,7 +244,8 @@ def run_request(request, args, directory):
         raise ValueError("steps must be an array")
     if args.worker or not any(step["op"] == "restart" for step in steps):
         store = CheckpointStore(directory)
-        return run_segment(load_core(), steps, store, args.trace, args.tick_delay_ms)
+        packs = LocalPacks(Path(directory) / "packs")
+        return run_segment(load_core(), steps, store, packs, args.trace, args.tick_delay_ms)
 
     argv = [sys.executable, str(Path(__file__).resolve()), "--worker", "--slot-dir", str(directory),
             "--tick-delay-ms", str(args.tick_delay_ms)]
