@@ -14,7 +14,7 @@ Use the [tracking workflow](tracking.md) when publishing the work issue, PR and 
 
 ### Finding the next Phase 01 assignment
 
-Start at [phase card #23](https://github.com/phongtrieungo/project-crystal-1/issues/23) for live status and use the [Phase 01 contract](../../specs/phase-01/README.md) for expected behavior. [Specification review #28](https://github.com/phongtrieungo/project-crystal-1/issues/28) and [core decision #29](https://github.com/phongtrieungo/project-crystal-1/issues/29) can proceed independently. Once their outcomes permit implementation, start with [the headless API in #30](https://github.com/phongtrieungo/project-crystal-1/issues/30). Follow the linked dependencies through replay, checkpoint recovery and import to [phase verification #34](https://github.com/phongtrieungo/project-crystal-1/issues/34). Check the live issues again on each handoff.
+Start at [phase card #23](https://github.com/phongtrieungo/project-crystal-1/issues/23) for live status and use the [Phase 01 contract](../../specs/phase-01/README.md) for expected behavior. Check [specification review #28](https://github.com/phongtrieungo/project-crystal-1/issues/28) and the [current ADR-001 disposition](../adr/README.md#adr-001--reuse-ff1-recomp-conditionally), recorded in [#40](https://github.com/phongtrieungo/project-crystal-1/issues/40). Start with [the headless API in #30](https://github.com/phongtrieungo/project-crystal-1/issues/30) once the disposition is on main. Follow the linked dependencies through replay, checkpoint recovery and import to [phase verification #34](https://github.com/phongtrieungo/project-crystal-1/issues/34). Check the live issues again on each handoff.
 
 ## Starting issue work
 
