@@ -28,10 +28,10 @@ def expected_trace(steps):
     return trace
 
 
-def compare(expected, actual):
+def compare(expected, actual, case=CASE):
     def require(tick, field, wanted, seen):
         if wanted != seen:
-            raise ValueError(f"{CASE} tick {tick} {field}: expected {wanted!r}, got {seen!r}")
+            raise ValueError(f"{case} tick {tick} {field}: expected {wanted!r}, got {seen!r}")
 
     for want, got in zip(expected, actual):
         tick = want["tick"]

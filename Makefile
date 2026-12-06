@@ -19,8 +19,9 @@ phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 
 phase01-check: phase01
 	$(BUILD_DIR)/abi-client
-	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
+	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 --case SAVE-01 --case SAVE-02 --case SAVE-03 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
 	$(PYTHON) tests/phase-01/check_replay.py "$(abspath $(BUILD_DIR)/headless-adapter)"
+	$(PYTHON) tests/phase-01/check_checkpoint.py "$(abspath $(BUILD_DIR)/headless-adapter)"
 
 $(BUILD_DIR):
 	mkdir -p "$@"
@@ -31,6 +32,9 @@ $(CORE_LIBRARY): core/src/crystal_core.c core/include/crystal_core.h | $(BUILD_D
 $(BUILD_DIR)/abi-client: tests/phase-01/abi_client.c core/include/crystal_core.h $(CORE_LIBRARY)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(CORE_INCLUDE) $(LDFLAGS) $(CLIENT_RPATH) -o "$@" "$<" -L"$(BUILD_DIR)" -lcrystal_core
 
-$(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY)
+$(BUILD_DIR)/checkpoint_store.py: storage/checkpoint_store.py | $(BUILD_DIR)
+	cp "$<" "$@"
+
+$(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/checkpoint_store.py
 	cp "$<" "$@"
 	chmod +x "$@"

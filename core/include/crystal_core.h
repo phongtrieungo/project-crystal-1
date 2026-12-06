@@ -29,7 +29,11 @@ enum {
     CRYSTAL_BUSY = 6,
     CRYSTAL_NO_COMMAND = 7,
     CRYSTAL_BUFFER_TOO_SMALL = 8,
-    CRYSTAL_COUNTER_LIMIT = 9
+    CRYSTAL_COUNTER_LIMIT = 9,
+    CRYSTAL_INVALID_SAVE = 10,
+    CRYSTAL_INCOMPATIBLE_SCHEMA = 11,
+    CRYSTAL_INCOMPATIBLE_CONTENT = 12,
+    CRYSTAL_INCOMPATIBLE_PROFILE = 13
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1 };
@@ -85,6 +89,12 @@ CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out
    See docs/knowledge/canonical-replay.md for the byte layout. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
+
+/* Validate and apply a canonical payload at a drained tick boundary.
+   The caller owns the bytes and verifies the storage envelope before calling.
+   Any failure leaves the handle unchanged. */
+CrystalResult crystal_restore_checkpoint(CrystalCore *core, const uint8_t *data,
+                                         uint32_t size);
 
 /* A short buffer reports the required count and leaves the queue intact.
    NULL output is valid with capacity zero. event_size is the output stride. */

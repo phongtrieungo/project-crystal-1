@@ -159,6 +159,60 @@ CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *ou
     return CRYSTAL_OK;
 }
 
+static uint32_t read_le32(const uint8_t *bytes)
+{
+    return (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8) |
+           ((uint32_t)bytes[2] << 16) | ((uint32_t)bytes[3] << 24);
+}
+
+static int valid_checkpoint_state(const CrystalSnapshot *state)
+{
+    if (state->tick < state->x || state->rng < state->tick - state->x) {
+        return 0;
+    }
+    const uint32_t attacks = state->tick - state->x;
+    if (state->mode == CRYSTAL_BATTLE) {
+        return state->x == 2 &&
+               ((attacks == 0 && state->target_hp == 2) ||
+                (attacks == 1 && state->target_hp == 1));
+    }
+    return state->mode == CRYSTAL_WORLD && state->target_hp == 0 &&
+           (state->x < 2 ? attacks == 0 : attacks == 1 || attacks == 2);
+}
+
+CrystalResult crystal_restore_checkpoint(CrystalCore *core, const uint8_t *data,
+                                         uint32_t size)
+{
+    if (core == NULL || data == NULL) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (core->pending != 0 || core->event_count != 0) {
+        return CRYSTAL_BUSY;
+    }
+    if (size != CRYSTAL_CANONICAL_STATE_SIZE) {
+        return CRYSTAL_INVALID_SAVE;
+    }
+    if (read_le32(data) != CRYSTAL_CANONICAL_STATE_V1) {
+        return CRYSTAL_INCOMPATIBLE_SCHEMA;
+    }
+    if (read_le32(data + 4) != core->fixture) {
+        return CRYSTAL_INCOMPATIBLE_CONTENT;
+    }
+    if (read_le32(data + 8) != core->profile) {
+        return CRYSTAL_INCOMPATIBLE_PROFILE;
+    }
+
+    CrystalSnapshot state = {
+        CRYSTAL_SNAPSHOT_SIZE, read_le32(data + 12), read_le32(data + 16),
+        read_le32(data + 20), read_le32(data + 24), read_le32(data + 28)
+    };
+    if (!valid_checkpoint_state(&state)) {
+        return CRYSTAL_INVALID_SAVE;
+    }
+    core->state = state;
+    return CRYSTAL_OK;
+}
+
 CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t capacity,
                                   uint32_t event_size, uint32_t *count)
 {
