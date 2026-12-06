@@ -5,6 +5,8 @@
 
 struct CrystalCore {
     CrystalSnapshot state;
+    uint32_t fixture;
+    uint32_t profile;
     uint32_t pending;
     CrystalEvent events[CRYSTAL_MAX_EVENTS_PER_TICK];
     uint32_t event_count;
@@ -30,6 +32,8 @@ CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out)
     if (core == NULL) {
         return CRYSTAL_OUT_OF_MEMORY;
     }
+    core->fixture = config->fixture;
+    core->profile = config->profile;
     core->state.size = CRYSTAL_SNAPSHOT_SIZE;
     core->state.mode = CRYSTAL_WORLD;
     core->state.rng = config->seed;
@@ -124,6 +128,34 @@ CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out
         return CRYSTAL_INVALID_ARGUMENT;
     }
     *out = core->state;
+    return CRYSTAL_OK;
+}
+
+static void write_le32(uint8_t *out, uint32_t value)
+{
+    for (uint32_t byte = 0; byte < 4; ++byte) {
+        out[byte] = (uint8_t)(value >> (byte * 8));
+    }
+}
+
+CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
+                                            uint32_t out_size)
+{
+    if (core == NULL || out == NULL || out_size != CRYSTAL_CANONICAL_STATE_SIZE) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (core->pending != 0 || core->event_count != 0) {
+        return CRYSTAL_BUSY;
+    }
+
+    const CrystalSnapshot *state = &core->state;
+    const uint32_t words[] = {
+        CRYSTAL_CANONICAL_STATE_V1, core->fixture, core->profile, state->tick,
+        state->x, state->mode, state->rng, state->target_hp
+    };
+    for (size_t i = 0; i < sizeof(words) / sizeof(words[0]); ++i) {
+        write_le32(out + i * 4, words[i]);
+    }
     return CRYSTAL_OK;
 }
 

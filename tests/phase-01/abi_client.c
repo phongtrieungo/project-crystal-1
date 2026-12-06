@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -49,6 +50,17 @@ int main(void)
     CHECK(state.size == sizeof(state) && state.tick == 0 && state.mode == CRYSTAL_WORLD);
     CHECK(state.rng == 0 && state.x == 0 && state.target_hp == 0);
 
+    uint8_t canonical[CRYSTAL_CANONICAL_STATE_SIZE];
+    const uint8_t initial[] = {
+        1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    };
+    CHECK(sizeof(initial) == sizeof(canonical));
+    CHECK(crystal_write_canonical_state(core, canonical, sizeof(canonical) - 1)
+          == CRYSTAL_INVALID_ARGUMENT);
+    CHECK(crystal_write_canonical_state(core, canonical, sizeof(canonical)) == CRYSTAL_OK);
+    CHECK(memcmp(canonical, initial, sizeof(canonical)) == 0);
+
     CrystalCommand command = {sizeof(command), CRYSTAL_ATTACK};
     CrystalEvent events[CRYSTAL_MAX_EVENTS_PER_TICK];
     uint32_t count = UINT32_MAX;
@@ -63,6 +75,8 @@ int main(void)
     command.kind = CRYSTAL_EAST;
     CHECK(crystal_dispatch(core, &command) == CRYSTAL_OK);
     CHECK(crystal_dispatch(core, &command) == CRYSTAL_BUSY);
+    CHECK(crystal_write_canonical_state(core, canonical, sizeof(canonical)) == CRYSTAL_BUSY);
+    CHECK(memcmp(canonical, initial, sizeof(canonical)) == 0);
     command.kind = CRYSTAL_ATTACK;
     state.x = 500;
     CHECK(crystal_get_snapshot(core, &state, sizeof(state)) == CRYSTAL_OK);
@@ -70,6 +84,8 @@ int main(void)
     CHECK(crystal_step(core) == CRYSTAL_OK);
     CHECK(crystal_get_snapshot(core, &state, sizeof(state)) == CRYSTAL_OK);
     CHECK(state.tick == 1 && state.x == 1);
+    CHECK(crystal_write_canonical_state(core, canonical, sizeof(canonical)) == CRYSTAL_BUSY);
+    CHECK(memcmp(canonical, initial, sizeof(canonical)) == 0);
     CHECK(crystal_poll_events(core, events, 2, sizeof(*events) - 1, &count)
           == CRYSTAL_INVALID_ARGUMENT);
 
@@ -77,6 +93,8 @@ int main(void)
     CHECK(crystal_dispatch(core, &command) == CRYSTAL_BUSY);
     CHECK(crystal_poll_events(core, events, 2, sizeof(*events), &count) == CRYSTAL_OK);
     CHECK(count == 1 && events[0].kind == CRYSTAL_MOVED && events[0].tick == 1);
+    CHECK(crystal_write_canonical_state(core, canonical, sizeof(canonical)) == CRYSTAL_OK);
+    CHECK(canonical[12] == 1 && canonical[16] == 1);
     CHECK(crystal_poll_events(core, events, 2, sizeof(*events), &count) == CRYSTAL_OK);
     CHECK(count == 0);
 

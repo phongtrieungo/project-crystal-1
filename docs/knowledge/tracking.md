@@ -19,6 +19,10 @@ Add a scheduled work issue to the Project when it needs its own status, and link
 - Apply the smallest relevant set of `area: core`, `area: presentation`, `area: saves`, `area: platform`, `area: web`, `area: provenance`, and `area: workflow`.
 - Use existing supplemental labels such as `documentation` and `accessibility` when applicable. Reuse an existing label before creating one for a recurring area the current set cannot describe.
 
+### Implementation readiness
+
+Apply `ready for implementation` to a work issue after its [triage check](review.md#triage-and-start-the-next-assigned-issue) confirms that the merged contract, ADR, dependencies and inputs permit the work. Set its Project status to **In Progress** when implementation starts. Remove the label when the issue becomes blocked again or closes.
+
 ### Review status labels
 
 | Label | Where | Apply when |

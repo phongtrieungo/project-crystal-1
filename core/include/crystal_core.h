@@ -13,6 +13,8 @@ extern "C" {
 #define CRYSTAL_SNAPSHOT_SIZE UINT32_C(24)
 #define CRYSTAL_EVENT_SIZE UINT32_C(8)
 #define CRYSTAL_MAX_EVENTS_PER_TICK UINT32_C(2)
+#define CRYSTAL_CANONICAL_STATE_V1 UINT32_C(1)
+#define CRYSTAL_CANONICAL_STATE_SIZE UINT32_C(32)
 
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
@@ -77,6 +79,12 @@ CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
 CrystalResult crystal_step(CrystalCore *core);
 CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out,
                                    uint32_t out_size);
+
+/* Write canonical state V1 to an exact-size caller buffer after draining the
+   tick's events. A pending command or unread events return CRYSTAL_BUSY.
+   See docs/knowledge/canonical-replay.md for the byte layout. */
+CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
+                                            uint32_t out_size);
 
 /* A short buffer reports the required count and leaves the queue intact.
    NULL output is valid with capacity zero. event_size is the output stride. */
