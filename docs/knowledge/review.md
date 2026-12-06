@@ -16,6 +16,13 @@ Use the [tracking workflow](tracking.md) when publishing the work issue, PR and 
 
 Start at [phase card #23](https://github.com/phongtrieungo/project-crystal-1/issues/23) for live status and use the [Phase 01 contract](../../specs/phase-01/README.md) for expected behavior. Check [specification review #28](https://github.com/phongtrieungo/project-crystal-1/issues/28) and the [current ADR-001 disposition](../adr/README.md#adr-001--reuse-ff1-recomp-conditionally), recorded in [#40](https://github.com/phongtrieungo/project-crystal-1/issues/40). Start with [the headless API in #30](https://github.com/phongtrieungo/project-crystal-1/issues/30) once the disposition is on main. Follow the linked dependencies through replay, checkpoint recovery and import to [phase verification #34](https://github.com/phongtrieungo/project-crystal-1/issues/34). Check the live issues again on each handoff.
 
+### Triage and start the next assigned issue
+
+1. Check the live issue, its GitHub dependency links, and the latest `origin/main`. Verify that the dependency's delivery is on main, the merged contract and ADR permit the scope, and any separate inputs for the assigned scenarios are available. Check open issues and PRs for overlap. Record the baseline SHA, compatibility findings, scenario IDs, verification commands and exclusions on the issue.
+2. If the issue is blocked, record the missing decision or evidence and its owner. If it is ready, apply `ready for implementation`. Move its Project card to **In Progress** when implementation starts. The label records the triage result. Project status records execution.
+3. Start from the issue branch described below. Reuse existing behavior that already meets the scenario and implement the remaining acceptance criteria. Run the scoped check against the delivered component, show a failing case and corrected result, and open a PR with the exact revision and proposed knowledge entry. Open or reuse a delivery review and apply the three gates.
+4. After merge, verify the result on main, remove `ready for implementation`, and record the completed delivery and next eligible assignment on the phase card. Triage that next issue again against the new baseline when it is assigned.
+
 ## Starting issue work
 
 1. Read the current GitHub issue title and number, then fetch `origin`. Before editing, create a dedicated branch from the latest `origin/main`.

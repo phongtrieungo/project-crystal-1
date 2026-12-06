@@ -20,6 +20,7 @@ phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 phase01-check: phase01
 	$(BUILD_DIR)/abi-client
 	$(PYTHON) specs/phase-01/check.py --case ABI-01 --case TRACE-01 -- "$(abspath $(BUILD_DIR)/headless-adapter)"
+	$(PYTHON) tests/phase-01/check_replay.py "$(abspath $(BUILD_DIR)/headless-adapter)"
 
 $(BUILD_DIR):
 	mkdir -p "$@"
