@@ -30,3 +30,23 @@ On Apple Silicon with Apple Clang 21.0.0 and Python 3.15.2, the client and both 
 To reproduce an event-order failure, run `python3 tests/phase-01/check_replay.py --reverse-events-at 2 build/phase-01/headless-adapter`. Reversing only the paced run's two events at tick 2 exits 1 and reports `TRACE-01 tick 2 events[0].kind: expected 'moved', got 'battle_started'`. The same command without the fault passes. The delivery PR linked from #31 identifies the exact tested revision and review.
 
 #32 owns checkpoint recovery and replay across restart. #33 owns import, and #34 reviews full phase and private evidence.
+
+## Machine-verifiable definition of done
+
+On macOS, run the checks from a clean tracked revision and save the JSON report outside the checkout:
+
+```sh
+python3 tests/phase-01/verify_replay.py > /tmp/crystal-replay-evidence.json
+```
+
+Success requires all of the following:
+
+| Check | Expected result |
+|---|---|
+| Fresh build, public client and executable contract | Native ABI client, ABI-01 and TRACE-01 pass against artifacts rebuilt into an empty temporary directory. |
+| Canonical replay | Five hashes match the independent oracle, and the same hashes and ordered events appear in both fresh runs. |
+| Event reorder | Tick 2 exits 1 with the expected first field difference. The unmodified replay then exits 0. |
+| Native dependencies | The core and separate client have the expected Mach-O dependency lists. |
+| Revision and evidence | The tracked tree stays clean at the same revision. The JSON contains each command, expected and actual exit, stdout and stderr and an aggregate `passed` field. The build directory is cleaned up and the report remains. |
+
+The runner exits 1 if a required check fails. Link the report or its sanitized evidence to the PR and delivery review. The report covers the synthetic macOS replay path. The separate future save and import criteria still apply.
