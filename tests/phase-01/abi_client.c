@@ -119,6 +119,20 @@ int main(void)
     CHECK(crystal_step(other) == CRYSTAL_NO_COMMAND);
     CHECK(crystal_get_snapshot(other, &state, sizeof(state)) == CRYSTAL_OK);
     CHECK(state.tick == 2 && state.rng == UINT32_MAX && state.target_hp == 2);
+
+    uint8_t checkpoint[CRYSTAL_CANONICAL_STATE_SIZE];
+    CHECK(crystal_write_canonical_state(other, checkpoint, sizeof(checkpoint)) == CRYSTAL_OK);
+    CHECK(crystal_restore_checkpoint(other, initial, sizeof(initial) - 1) == CRYSTAL_INVALID_SAVE);
+    CHECK(crystal_write_canonical_state(other, canonical, sizeof(canonical)) == CRYSTAL_OK);
+    CHECK(memcmp(canonical, checkpoint, sizeof(canonical)) == 0);
+    checkpoint[20] = 0;  /* An unrecognized simulation mode. */
+    CHECK(crystal_restore_checkpoint(other, checkpoint, sizeof(checkpoint)) == CRYSTAL_INVALID_SAVE);
+    CHECK(crystal_write_canonical_state(other, canonical, sizeof(canonical)) == CRYSTAL_OK);
+    CHECK(memcmp(canonical, checkpoint, 20) == 0 && canonical[20] == CRYSTAL_BATTLE);
+    CHECK(memcmp(canonical + 21, checkpoint + 21, sizeof(canonical) - 21) == 0);
+    CHECK(crystal_restore_checkpoint(other, initial, sizeof(initial)) == CRYSTAL_OK);
+    CHECK(crystal_write_canonical_state(other, canonical, sizeof(canonical)) == CRYSTAL_OK);
+    CHECK(memcmp(canonical, initial, sizeof(canonical)) == 0);
     crystal_destroy(other);
     crystal_destroy(core);
     crystal_destroy(NULL);
