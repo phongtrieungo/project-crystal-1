@@ -28,7 +28,7 @@ jobs:
           python3 tests/phase-02/verify_party.py > "$RUNNER_TEMP/phase02-party-evidence.json"
       - name: Upload the public evidence report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92a51364f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: phase02-party-evidence
           path: ${{ runner.temp }}/phase02-party-evidence.json
