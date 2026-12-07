@@ -15,6 +15,14 @@ SYNTHETIC_REVISION = "synthetic:corridor-v1"
 SCHEMA = 1
 PACK = "corridor-v1"
 IDS = ("arena", "corridor", "dummy")
+LANTERN_SOURCE = b"lantern-ford-source@1"
+LANTERN_REVISION = "synthetic:lantern-ford-v1"
+LANTERN_PACK = "lantern-ford@1"
+LANTERN_IDS = ("town", "warden", "spark", "ranger", "medic", "skiffhand", "lanternist", "tonic")
+SYNTHETIC_PACKS = {
+    PACK: (SYNTHETIC_SOURCE, SYNTHETIC_REVISION, IDS),
+    LANTERN_PACK: (LANTERN_SOURCE, LANTERN_REVISION, LANTERN_IDS),
+}
 MANIFEST_LIMIT = 4096
 PRIVATE_SOURCE_LIMIT = 32 * 1024
 PRIVATE_MANIFEST_LIMIT = 3 * PRIVATE_SOURCE_LIMIT
@@ -28,13 +36,13 @@ class ImportFailure(ValueError):
 
 def synthetic_catalog():
     # Exact local byte identity is the only key in the public test catalog.
-    return {(len(SYNTHETIC_SOURCE), hashlib.sha256(SYNTHETIC_SOURCE).digest()): SYNTHETIC_REVISION}
+    return {(len(source), hashlib.sha256(source).digest()): pack
+            for pack, (source, _, _) in SYNTHETIC_PACKS.items()}
 
 
-def semantic_manifest(revision):
-    if revision == SYNTHETIC_REVISION:
-        return {"schema": SCHEMA, "pack": PACK, "ids": list(IDS), "source_revision": revision}
-    raise ImportFailure("unsupported_revision")
+def semantic_manifest(pack):
+    _, revision, ids = SYNTHETIC_PACKS[pack]
+    return {"schema": SCHEMA, "pack": pack, "ids": list(ids), "source_revision": revision}
 
 
 def read_bytes(path, limit, error):
@@ -86,7 +94,7 @@ class PrivateApproval:
         sha256, size, revision, pack = doc["sha256"], doc["size"], doc["revision"], doc["pack"]
         if (not isinstance(revision, str) or not revision.startswith("private:") or
                 not identifier(revision.removeprefix("private:")) or
-                not identifier(pack) or pack == PACK or type(size) is not int or
+                not identifier(pack) or pack in SYNTHETIC_PACKS or type(size) is not int or
                 not 0 < size <= PRIVATE_SOURCE_LIMIT or
                 not isinstance(sha256, str) or not re.fullmatch("[0-9a-f]{64}", sha256)):
             raise ImportFailure("invalid_approval")
@@ -119,10 +127,10 @@ class LocalPacks:
         if self.approval is None:
             catalog = synthetic_catalog()
             data = read_bytes(source, max(size for size, _ in catalog), "invalid_source")
-            revision = catalog.get((len(data), hashlib.sha256(data).digest()))
-            if revision is None:
+            pack = catalog.get((len(data), hashlib.sha256(data).digest()))
+            if pack is None:
                 raise ImportFailure("unsupported_revision")
-            manifest = semantic_manifest(revision)
+            manifest = semantic_manifest(pack)
         else:
             data = read_bytes(source, self.approval.size, "invalid_source")
             if not self.approval.accepts(data):
@@ -158,8 +166,8 @@ class LocalPacks:
                 temp.unlink(missing_ok=True)
 
     def load(self, pack):
-        approved_pack = PACK if self.approval is None else self.approval.pack
-        if pack != approved_pack:
+        approved_packs = SYNTHETIC_PACKS if self.approval is None else (self.approval.pack,)
+        if not isinstance(pack, str) or pack not in approved_packs:
             raise ImportFailure("unknown_pack")
         limit = MANIFEST_LIMIT if self.approval is None else PRIVATE_MANIFEST_LIMIT
         try:
@@ -174,7 +182,7 @@ class LocalPacks:
             expected_fields |= {"entities", "source_sha256"}
         manifest = parse_document(data, expected_fields, "invalid_manifest")
         if self.approval is None:
-            expected = semantic_manifest(SYNTHETIC_REVISION)
+            expected = semantic_manifest(pack)
         else:
             source = {key: manifest[key] for key in ("schema", "pack", "entities")}
             expected = self.approval.manifest(source, "invalid_manifest")
@@ -185,12 +193,15 @@ class LocalPacks:
         return {key: manifest[key] for key in ("schema", "pack", "ids")}
 
     def published(self):
-        pack = PACK if self.approval is None else self.approval.pack
-        try:
-            self.load(pack)
-        except ImportFailure:
-            return []
-        return [pack]
+        approved_packs = SYNTHETIC_PACKS if self.approval is None else (self.approval.pack,)
+        published = []
+        for pack in approved_packs:
+            try:
+                self.load(pack)
+            except ImportFailure:
+                continue
+            published.append(pack)
+        return published
 
 
 def main():

@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Drive the public party ABI and local stores for the PH2-P03 oracle."""
+import argparse
+import ctypes as c
+import json
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+
+from checkpoint_store import CheckpointStore, InvalidCheckpoint
+from local_import import ImportFailure, LANTERN_PACK, LocalPacks
+
+U32 = c.c_uint32
+HANDLE = c.c_void_p
+CLASSES = ("", "warden", "spark", "ranger", "medic", "skiffhand", "lanternist")
+PARTY_STATE_SIZE = 232
+CLASSIC_V1 = 1
+LANTERN_FORD_V1 = 2
+PARTY_CREATED = 5
+
+
+class Config(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "abi", "fixture", "profile", "seed")]
+
+
+class Choice(c.Structure):
+    _fields_ = [("class_id", U32), ("name", c.c_char * 32)]
+
+
+class Submission(c.Structure):
+    _fields_ = [("size", U32), ("count", U32), ("members", Choice * 4)]
+
+
+class Member(c.Structure):
+    _fields_ = [("choice", Choice), ("hp", U32), ("power", U32), ("charges", U32)]
+
+
+class Party(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "count", "place", "rng", "profile",
+                                         "coins", "tonics")] + [("members", Member * 4)]
+
+
+class Event(c.Structure):
+    _fields_ = [("kind", U32), ("tick", U32)]
+
+
+def load_core():
+    suffix = ".dylib" if sys.platform == "darwin" else ".so"
+    core = c.CDLL(str(Path(__file__).resolve().with_name("libcrystal_core" + suffix)))
+    signatures = {
+        "crystal_create": (c.POINTER(Config), c.POINTER(HANDLE)),
+        "crystal_destroy": (HANDLE,),
+        "crystal_dispatch_party": (HANDLE, c.POINTER(Submission)),
+        "crystal_step": (HANDLE,),
+        "crystal_get_party": (HANDLE, c.POINTER(Party), U32),
+        "crystal_poll_events": (HANDLE, c.POINTER(Event), U32, U32, c.POINTER(U32)),
+        "crystal_write_canonical_state": (HANDLE, c.POINTER(c.c_uint8), U32),
+        "crystal_restore_checkpoint": (HANDLE, c.POINTER(c.c_uint8), U32),
+    }
+    for name, args in signatures.items():
+        function = getattr(core, name)
+        function.argtypes = args
+        function.restype = None if name == "crystal_destroy" else c.c_int32
+    return core
+
+
+def check(result):
+    if result:
+        raise ValueError(f"unexpected ABI result {result}")
+
+
+def result(code="ok", events=(), **fields):
+    return {"code": code, "events": list(events), **fields}
+
+
+def deny_socket(event, _args):
+    if event.startswith("socket."):
+        raise RuntimeError("socket access denied")
+
+
+def enable_offline():
+    sys.addaudithook(deny_socket)
+    try:
+        with socket.socket():
+            pass
+    except RuntimeError as error:
+        if str(error) == "socket access denied":
+            return
+        raise
+    raise RuntimeError("socket guard inactive")
+
+
+class Session:
+    def __init__(self, directory):
+        self.core = load_core()
+        self.handle = HANDLE()
+        self.seed = 0
+        self.packs = LocalPacks(directory / "packs")
+        self.slots = CheckpointStore(directory / "lantern-ford-v1", payload_size=PARTY_STATE_SIZE)
+
+    def reset(self, args):
+        seed = args["seed"]
+        if args["profile"] != "Classic@1" or type(seed) is not int or not 0 <= seed <= 0xffffffff:
+            raise ValueError("unsupported fixture profile or seed")
+        self.seed = seed
+        return result()
+
+    def import_source(self, args):
+        with tempfile.TemporaryDirectory(prefix="crystal-party-import-") as directory:
+            source = Path(directory) / "input.fixture"
+            source.write_bytes(args["source"].encode("utf-8"))
+            try:
+                manifest = self.packs.import_source(source)
+            except ImportFailure as error:
+                if str(error) == "unsupported_revision":
+                    return result("unknown_revision")
+                raise
+        return result(pack=manifest["pack"])
+
+    def load(self, args):
+        if self.handle:
+            raise ValueError("a party core is already loaded")
+        try:
+            manifest = self.packs.load(args["pack"])
+        except ImportFailure as error:
+            if str(error) == "unknown_pack":
+                return result("missing_pack")
+            raise
+        if manifest["pack"] != LANTERN_PACK:
+            raise ValueError("unsupported party pack")
+        config = Config(c.sizeof(Config), 1, LANTERN_FORD_V1, CLASSIC_V1, self.seed)
+        check(self.core.crystal_create(c.byref(config), c.byref(self.handle)))
+        return result()
+
+    def party(self):
+        party = Party()
+        check(self.core.crystal_get_party(self.handle, c.byref(party), c.sizeof(party)))
+        return party
+
+    def inspect(self, args):
+        party = self.party()
+        state = {
+            "party": [[m.choice.name.decode("utf-8"), CLASSES[m.choice.class_id], m.hp, m.power, m.charges]
+                      for m in party.members[:party.count]],
+            "resources": {"coins": party.coins, "items": {"tonic": party.tonics} if party.tonics else {},
+                          "equipment": {}},
+            "place": {1: "town:0,0"}[party.place],
+            "rng": party.rng,
+            "profile": {CLASSIC_V1: "Classic@1"}[party.profile],
+            "pack": LANTERN_PACK,
+        }
+        return result(state={group: state[group] for group in args["groups"]})
+
+    def create_party(self, args):
+        choices = args["members"]
+        submission = Submission(c.sizeof(Submission), len(choices))
+        # For other counts the core reads only the count and rejects the submission.
+        if len(choices) == len(submission.members):
+            for slot, (name, class_name) in enumerate(choices):
+                encoded = name.encode("utf-8")
+                class_id = CLASSES.index(class_name) if class_name in CLASSES else 0
+                if len(encoded) >= 32 or b"\0" in encoded:
+                    encoded = b""
+                submission.members[slot] = Choice(class_id, encoded)
+        status = self.core.crystal_dispatch_party(self.handle, c.byref(submission))
+        if status in (5, 14, 15):
+            return result({5: "invalid_command", 14: "party_size", 15: "invalid_member"}[status])
+        check(status)
+        check(self.core.crystal_step(self.handle))
+        event = Event()
+        count = U32()
+        check(self.core.crystal_poll_events(
+            self.handle, c.byref(event), 1, c.sizeof(event), c.byref(count)
+        ))
+        if count.value != 1 or event.kind != PARTY_CREATED:
+            raise ValueError("expected one native party-created event")
+        names = [member.choice.name.decode("utf-8") for member in self.party().members]
+        return result(events=[{"party_created": names}])
+
+    def save(self, args):
+        payload = (c.c_uint8 * PARTY_STATE_SIZE)()
+        check(self.core.crystal_write_canonical_state(self.handle, payload, len(payload)))
+        self.slots.write(args["slot"], bytes(payload))
+        return result()
+
+    def restore(self, args):
+        def read(backup):
+            try:
+                payload = self.slots.read(args["slot"], backup=backup)
+            except InvalidCheckpoint:
+                return 10
+            data = (c.c_uint8 * len(payload)).from_buffer_copy(payload)
+            return self.core.crystal_restore_checkpoint(self.handle, data, len(data))
+
+        fresh = not self.handle
+        if fresh:
+            loaded = self.load({"pack": LANTERN_PACK})
+            if loaded["code"] != "ok":
+                return loaded
+        status = read(False)
+        if status == 10:
+            status = read(True)
+        if status and fresh:
+            self.core.crystal_destroy(self.handle)
+            self.handle = HANDLE()
+        if status in (10, 11, 12, 13):
+            return result({10: "invalid_checkpoint", 11: "incompatible_schema",
+                           12: "incompatible_content", 13: "incompatible_profile"}[status])
+        check(status)
+        return result()
+
+    def run(self, steps, offline):
+        if offline:
+            enable_offline()
+        operations = {"reset": self.reset, "import": self.import_source, "load": self.load,
+                      "create_party": self.create_party, "inspect": self.inspect,
+                      "save": self.save, "restore": self.restore}
+        results = []
+        try:
+            for step in steps:
+                op, args = step["op"], step["args"]
+                if op == "network" and args["mode"] == "denied":
+                    if not offline:
+                        enable_offline()
+                        offline = True
+                    results.append(result())
+                else:
+                    results.append(operations[op](args))
+            return results
+        finally:
+            self.core.crystal_destroy(self.handle)
+
+
+def run_request(steps, root):
+    directory = root
+    segment = []
+    results = []
+    offline = False
+    for index, step in enumerate([*steps, None]):
+        op = step["op"] if step is not None else None
+        if op not in (None, "reset", "restart"):
+            segment.append(step)
+            continue
+        if segment:
+            argv = [sys.executable, str(Path(__file__).resolve()), "--worker", str(directory)]
+            if offline:
+                argv.append("--offline")
+            worker = subprocess.run(argv, input=json.dumps({"version": 1, "steps": segment}),
+                                    capture_output=True, text=True, timeout=30)
+            if worker.returncode:
+                raise ValueError(f"party worker exited {worker.returncode}: {worker.stderr.strip()}")
+            results.extend(json.loads(worker.stdout))
+            offline |= any(row["op"] == "network" for row in segment)
+            segment.clear()
+        if op == "reset":
+            directory = root / str(index)
+            offline = False
+            segment.append(step)
+        elif op == "restart":
+            results.append(result())
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    try:
+        request = json.load(sys.stdin)
+        if type(request["version"]) is not int or request["version"] != 1:
+            raise ValueError("unsupported request version")
+        steps = request["steps"]
+        if not isinstance(steps, list):
+            raise ValueError("steps must be an array")
+        if args.worker is not None:
+            output = Session(args.worker).run(steps, args.offline)
+        else:
+            with tempfile.TemporaryDirectory(prefix="crystal-party-") as directory:
+                output = run_request(steps, Path(directory))
+        print(json.dumps(output, allow_nan=False))
+    except (KeyError, OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired) as error:
+        print(f"party adapter: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

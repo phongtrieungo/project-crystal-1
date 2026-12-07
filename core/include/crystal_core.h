@@ -15,6 +15,12 @@ extern "C" {
 #define CRYSTAL_MAX_EVENTS_PER_TICK UINT32_C(2)
 #define CRYSTAL_CANONICAL_STATE_V1 UINT32_C(1)
 #define CRYSTAL_CANONICAL_STATE_SIZE UINT32_C(32)
+#define CRYSTAL_CANONICAL_STATE_V2 UINT32_C(2)
+#define CRYSTAL_PARTY_STATE_SIZE UINT32_C(232)
+#define CRYSTAL_PARTY_CAPACITY UINT32_C(4)
+#define CRYSTAL_PARTY_NAME_SIZE UINT32_C(32)
+#define CRYSTAL_PARTY_SUBMISSION_SIZE UINT32_C(152)
+#define CRYSTAL_PARTY_SNAPSHOT_SIZE UINT32_C(220)
 
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
@@ -33,18 +39,26 @@ enum {
     CRYSTAL_INVALID_SAVE = 10,
     CRYSTAL_INCOMPATIBLE_SCHEMA = 11,
     CRYSTAL_INCOMPATIBLE_CONTENT = 12,
-    CRYSTAL_INCOMPATIBLE_PROFILE = 13
+    CRYSTAL_INCOMPATIBLE_PROFILE = 13,
+    CRYSTAL_INVALID_PARTY_SIZE = 14,
+    CRYSTAL_INVALID_PARTY_MEMBER = 15
 };
 
-enum { CRYSTAL_CORRIDOR_V1 = 1 };
+enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2 };
 enum { CRYSTAL_CLASSIC_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
 enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2 };
+enum { CRYSTAL_LANTERN_TOWN_V1 = 1 };
+enum {
+    CRYSTAL_WARDEN_V1 = 1, CRYSTAL_SPARK_V1, CRYSTAL_RANGER_V1,
+    CRYSTAL_MEDIC_V1, CRYSTAL_SKIFFHAND_V1, CRYSTAL_LANTERNIST_V1
+};
 enum {
     CRYSTAL_MOVED = 1,
     CRYSTAL_BATTLE_STARTED = 2,
     CRYSTAL_HIT = 3,
-    CRYSTAL_BATTLE_WON = 4
+    CRYSTAL_BATTLE_WON = 4,
+    CRYSTAL_PARTY_CREATED = 5
 };
 
 typedef struct {
@@ -74,6 +88,35 @@ typedef struct {
     uint32_t tick;
 } CrystalEvent;
 
+typedef struct {
+    uint32_t class_id;
+    char name[CRYSTAL_PARTY_NAME_SIZE];
+} CrystalPartyChoice;
+
+typedef struct {
+    uint32_t size;
+    uint32_t count;
+    CrystalPartyChoice members[CRYSTAL_PARTY_CAPACITY];
+} CrystalPartySubmission;
+
+typedef struct {
+    CrystalPartyChoice choice;
+    uint32_t hp;
+    uint32_t power;
+    uint32_t charges;
+} CrystalPartyMember;
+
+typedef struct {
+    uint32_t size;
+    uint32_t count;
+    uint32_t place;
+    uint32_t rng_draws;
+    uint32_t profile;
+    uint32_t coins;
+    uint32_t tonics;
+    CrystalPartyMember members[CRYSTAL_PARTY_CAPACITY];
+} CrystalPartySnapshot;
+
 /* Creation clears *out before validation and transfers the handle on success.
    Configuration and commands are copied. Destroy accepts NULL. */
 CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out);
@@ -84,9 +127,17 @@ CrystalResult crystal_step(CrystalCore *core);
 CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out,
                                    uint32_t out_size);
 
-/* Write canonical state V1 to an exact-size caller buffer after draining the
+/* Lantern Ford v1 only. Dispatch copies a validated submission and step commits
+   it once. Slot order is character identity within the party. Names must be
+   nonempty, NUL-terminated UTF-8 within CRYSTAL_PARTY_NAME_SIZE bytes. */
+CrystalResult crystal_dispatch_party(CrystalCore *core, const CrystalPartySubmission *submission);
+CrystalResult crystal_get_party(const CrystalCore *core, CrystalPartySnapshot *out,
+                                uint32_t out_size);
+
+/* Write canonical state to an exact-size caller buffer after draining the
    tick's events. A pending command or unread events return CRYSTAL_BUSY.
-   See docs/knowledge/canonical-replay.md for the byte layout. */
+   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford uses V2 and
+   CRYSTAL_PARTY_STATE_SIZE. See the corresponding knowledge entries. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
 
