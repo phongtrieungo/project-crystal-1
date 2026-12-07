@@ -13,7 +13,7 @@ SHARED_FLAGS = -shared
 CLIENT_RPATH = -Wl,-rpath,'$$ORIGIN'
 endif
 
-.PHONY: phase01 phase01-check phase01-package
+.PHONY: phase01 phase01-check phase01-package phase02-party-check
 
 phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 
@@ -46,3 +46,15 @@ $(BUILD_DIR)/phase01-tools.tar: tools/package_phase01.py tools/local_import.py t
 $(BUILD_DIR)/headless-adapter: tests/phase-01/headless_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/checkpoint_store.py $(BUILD_DIR)/local_import.py
 	cp "$<" "$@"
 	chmod +x "$@"
+
+
+$(BUILD_DIR)/party-adapter: tests/phase-02/party_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/checkpoint_store.py $(BUILD_DIR)/local_import.py
+	cp "$<" "$@"
+	chmod +x "$@"
+
+$(BUILD_DIR)/party-client: tests/phase-02/party_client.c core/include/crystal_core.h $(CORE_LIBRARY)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(CORE_INCLUDE) $(LDFLAGS) $(CLIENT_RPATH) -o "$@" "$<" -L"$(BUILD_DIR)" -lcrystal_core
+
+phase02-party-check: $(BUILD_DIR)/party-adapter $(BUILD_DIR)/party-client
+	$(BUILD_DIR)/party-client
+	$(PYTHON) specs/phase-02/check.py --case PH2-P03 -- "$(abspath $(BUILD_DIR)/party-adapter)"

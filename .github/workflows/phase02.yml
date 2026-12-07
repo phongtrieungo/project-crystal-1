@@ -1,0 +1,35 @@
+name: Phase 02 native proof
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  party:
+    name: Phase 02 party on macOS ARM64
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Verify the party ABI and fresh-process restore
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python3 tests/phase-02/verify_party.py > "$RUNNER_TEMP/phase02-party-evidence.json"
+      - name: Upload the public evidence report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92a51364f43607fa02 # v4.6.2
+        with:
+          name: phase02-party-evidence
+          path: ${{ runner.temp }}/phase02-party-evidence.json
+          if-no-files-found: error

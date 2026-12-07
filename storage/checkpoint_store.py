@@ -1,4 +1,4 @@
-"""Local POSIX slot storage for a canonical Phase 01 checkpoint payload."""
+"""Local POSIX slot storage for fixed-size canonical checkpoint payloads."""
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -10,7 +10,6 @@ import tempfile
 MAGIC = b"CRYSTAL1"
 DIGEST_SIZE = hashlib.sha256().digest_size
 PAYLOAD_SIZE = 32
-ENVELOPE_SIZE = len(MAGIC) + DIGEST_SIZE + PAYLOAD_SIZE
 
 
 class InvalidCheckpoint(ValueError):
@@ -18,9 +17,13 @@ class InvalidCheckpoint(ValueError):
 
 
 class CheckpointStore:
-    def __init__(self, directory):
+    def __init__(self, directory, *, payload_size=PAYLOAD_SIZE):
+        if type(payload_size) is not int or payload_size <= 0:
+            raise ValueError("invalid checkpoint payload size")
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
+        self.payload_size = payload_size
+        self.envelope_size = len(MAGIC) + DIGEST_SIZE + payload_size
 
     def _slot(self, slot):
         if not isinstance(slot, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", slot):
@@ -47,17 +50,16 @@ class CheckpointStore:
         finally:
             os.close(fd)
 
-    @staticmethod
-    def _read(path):
+    def _read(self, path):
         try:
             with path.open("rb") as f:
-                data = f.read(ENVELOPE_SIZE + 1)
+                data = f.read(self.envelope_size + 1)
         except FileNotFoundError as error:
             raise InvalidCheckpoint("checkpoint missing") from error
-        if len(data) != ENVELOPE_SIZE or not data.startswith(MAGIC):
+        if len(data) != self.envelope_size or not data.startswith(MAGIC):
             raise InvalidCheckpoint("invalid checkpoint envelope")
-        payload = data[-PAYLOAD_SIZE:]
-        if data[len(MAGIC):-PAYLOAD_SIZE] != hashlib.sha256(payload).digest():
+        payload = data[-self.payload_size:]
+        if data[len(MAGIC):-self.payload_size] != hashlib.sha256(payload).digest():
             raise InvalidCheckpoint("checkpoint checksum mismatch")
         return data
 
@@ -71,10 +73,10 @@ class CheckpointStore:
         primary = self._slot(slot)
         with self._locked(primary):
             path = primary.with_suffix(".previous") if backup else primary
-            return self._read(path)[-PAYLOAD_SIZE:]
+            return self._read(path)[-self.payload_size:]
 
     def write(self, slot, payload, *, before_replace=False):
-        if len(payload) != PAYLOAD_SIZE:
+        if len(payload) != self.payload_size:
             raise ValueError("wrong checkpoint payload size")
         primary = self._slot(slot)
         backup = primary.with_suffix(".previous")
