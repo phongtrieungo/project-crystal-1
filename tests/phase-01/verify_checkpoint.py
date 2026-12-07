@@ -11,7 +11,7 @@ from verification import DARWIN_LIBRARIES, ROOT, dependencies, record
 
 def check_rng_regression(checks, good, mutant):
     mutant.mkdir()
-    for name in ("headless-adapter", "checkpoint_store.py"):
+    for name in ("headless-adapter", "checkpoint_store.py", "local_import.py"):
         shutil.copy2(good / name, mutant)
     core = (ROOT / "core/src/crystal_core.c").read_text()
     apply = "    core->state = state;"

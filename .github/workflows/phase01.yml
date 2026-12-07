@@ -1,0 +1,35 @@
+name: Phase 01 native proof
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phase01:
+    name: Phase 01 on macOS ARM64
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Verify the exact candidate with public fixtures
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python3 tests/phase-01/verify_phase01.py > "$RUNNER_TEMP/phase01-evidence.json"
+      - name: Upload the public evidence report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase01-public-evidence
+          path: ${{ runner.temp }}/phase01-evidence.json
+          if-no-files-found: error
