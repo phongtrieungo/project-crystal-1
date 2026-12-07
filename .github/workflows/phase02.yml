@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   party:
-    name: Phase 02 party on macOS ARM64
+    name: Phase 02 party and town on macOS ARM64
     runs-on: macos-15
     timeout-minutes: 10
     env:
@@ -26,10 +26,20 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           python3 tests/phase-02/verify_party.py > "$RUNNER_TEMP/phase02-party-evidence.json"
-      - name: Upload the public evidence report
+      - name: Verify town transactions and checkpoint migration
+        id: town
+        run: python3 tests/phase-02/verify_town.py > "$RUNNER_TEMP/phase02-town-evidence.json"
+      - name: Upload the public party evidence report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: phase02-party-evidence
           path: ${{ runner.temp }}/phase02-party-evidence.json
+          if-no-files-found: error
+      - name: Upload the public town evidence report
+        if: ${{ !cancelled() && steps.town.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase02-town-evidence
+          path: ${{ runner.temp }}/phase02-town-evidence.json
           if-no-files-found: error

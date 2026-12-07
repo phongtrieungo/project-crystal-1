@@ -16,9 +16,17 @@ U32 = c.c_uint32
 HANDLE = c.c_void_p
 CLASSES = ("", "warden", "spark", "ranger", "medic", "skiffhand", "lanternist")
 PARTY_STATE_SIZE = 232
+TOWN_STATE_SIZE = 260
 CLASSIC_V1 = 1
 LANTERN_FORD_V1 = 2
 PARTY_CREATED = 5
+PLACES = {1: "town:0,0", 2: "town:1,0", 3: "shop:0,0", 4: "trail:0,0"}
+DIRECTIONS = {"north": 1, "east": 2, "south": 3, "west": 4}
+ACTORS = {"keeper": 1, "vendor": 2}
+ITEMS = {"reed_blade": 1, "iron_lantern": 2}
+ITEM_NAMES = {item_id: name for name, item_id in ITEMS.items()}
+TOWN_ERRORS = {5: "invalid_command", 15: "invalid_member", 16: "blocked",
+               17: "unreachable", 18: "insufficient_funds", 19: "item_unavailable"}
 
 
 class Config(c.Structure):
@@ -46,6 +54,19 @@ class Event(c.Structure):
     _fields_ = [("kind", U32), ("tick", U32)]
 
 
+class SemanticEvent(c.Structure):
+    _fields_ = [("event", Event), ("subject", U32), ("value", U32)]
+
+
+class TownCommand(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "kind", "subject", "value")]
+
+
+class Town(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "shop_open", "reed_blades", "iron_lanterns")]
+    _fields_ += [("equipment", U32 * 4)]
+
+
 def load_core():
     suffix = ".dylib" if sys.platform == "darwin" else ".so"
     core = c.CDLL(str(Path(__file__).resolve().with_name("libcrystal_core" + suffix)))
@@ -55,7 +76,10 @@ def load_core():
         "crystal_dispatch_party": (HANDLE, c.POINTER(Submission)),
         "crystal_step": (HANDLE,),
         "crystal_get_party": (HANDLE, c.POINTER(Party), U32),
+        "crystal_dispatch_town": (HANDLE, c.POINTER(TownCommand)),
+        "crystal_get_town": (HANDLE, c.POINTER(Town), U32),
         "crystal_poll_events": (HANDLE, c.POINTER(Event), U32, U32, c.POINTER(U32)),
+        "crystal_poll_semantic_events": (HANDLE, c.POINTER(SemanticEvent), U32, U32, c.POINTER(U32)),
         "crystal_write_canonical_state": (HANDLE, c.POINTER(c.c_uint8), U32),
         "crystal_restore_checkpoint": (HANDLE, c.POINTER(c.c_uint8), U32),
     }
@@ -98,7 +122,8 @@ class Session:
         self.handle = HANDLE()
         self.seed = 0
         self.packs = LocalPacks(directory / "packs")
-        self.slots = CheckpointStore(directory / "lantern-ford-v1", payload_size=PARTY_STATE_SIZE)
+        self.slots = CheckpointStore(directory / "lantern-ford-v1", payload_size=TOWN_STATE_SIZE,
+                                     legacy_payload_sizes=(PARTY_STATE_SIZE,))
 
     def reset(self, args):
         seed = args["seed"]
@@ -141,12 +166,17 @@ class Session:
 
     def inspect(self, args):
         party = self.party()
+        town = Town()
+        check(self.core.crystal_get_town(self.handle, c.byref(town), c.sizeof(town)))
+        counts = {"tonic": party.tonics, "reed_blade": town.reed_blades, "iron_lantern": town.iron_lanterns}
+        equipment = {party.members[slot].choice.name.decode("utf-8"): ITEM_NAMES[item]
+                     for slot, item in enumerate(town.equipment) if item}
         state = {
             "party": [[m.choice.name.decode("utf-8"), CLASSES[m.choice.class_id], m.hp, m.power, m.charges]
                       for m in party.members[:party.count]],
-            "resources": {"coins": party.coins, "items": {"tonic": party.tonics} if party.tonics else {},
-                          "equipment": {}},
-            "place": {1: "town:0,0"}[party.place],
+            "resources": {"coins": party.coins, "items": {name: count for name, count in counts.items() if count},
+                          "equipment": equipment},
+            "place": PLACES[party.place],
             "rng": party.rng,
             "profile": {CLASSIC_V1: "Classic@1"}[party.profile],
             "pack": LANTERN_PACK,
@@ -179,8 +209,53 @@ class Session:
         names = [member.choice.name.decode("utf-8") for member in self.party().members]
         return result(events=[{"party_created": names}])
 
+    def town_action(self, op, args):
+        if op == "move":
+            kind, subject, value = 1, DIRECTIONS.get(args["direction"], 0), 0
+        elif op == "interact":
+            kind, subject, value = 2, ACTORS.get(args["target"], 0), 0
+        elif op == "buy":
+            kind, subject, value = 3, ITEMS.get(args["item"], 0), 0
+        else:
+            party = self.party()
+            matches = [slot for slot, member in enumerate(party.members[:party.count])
+                       if member.choice.name.decode("utf-8") == args["actor"]]
+            if len(matches) != 1:
+                return result("invalid_member")
+            kind, subject, value = 4, matches[0], ITEMS.get(args["item"], 0)
+
+        command = TownCommand(c.sizeof(TownCommand), kind, subject, value)
+        status = self.core.crystal_dispatch_town(self.handle, c.byref(command))
+        if status in TOWN_ERRORS:
+            return result(TOWN_ERRORS[status])
+        check(status)
+        check(self.core.crystal_step(self.handle))
+        event = SemanticEvent()
+        count = U32()
+        check(self.core.crystal_poll_semantic_events(
+            self.handle, c.byref(event), 1, c.sizeof(event), c.byref(count)
+        ))
+        if count.value != 1:
+            raise ValueError("expected one native town event")
+        return result(events=[self.project_town_event(event)])
+
+    def project_town_event(self, event):
+        subject, value = event.subject, event.value
+        if event.event.kind == 1:
+            return {"moved": PLACES[subject]}
+        if event.event.kind == 6:
+            return {"dialogue": {1: "tide_notice"}[subject]}
+        if event.event.kind == 7:
+            return {"shop_opened": {2: "vendor"}[subject]}
+        if event.event.kind == 8:
+            return {"purchased": [ITEM_NAMES[subject], value]}
+        if event.event.kind == 9:
+            member = self.party().members[subject]
+            return {"equipped": [member.choice.name.decode("utf-8"), ITEM_NAMES[value]]}
+        raise ValueError(f"unexpected native town event {event.event.kind}")
+
     def save(self, args):
-        payload = (c.c_uint8 * PARTY_STATE_SIZE)()
+        payload = (c.c_uint8 * TOWN_STATE_SIZE)()
         check(self.core.crystal_write_canonical_state(self.handle, payload, len(payload)))
         self.slots.write(args["slot"], bytes(payload))
         return result()
@@ -226,6 +301,8 @@ class Session:
                         enable_offline()
                         offline = True
                     results.append(result())
+                elif op in ("move", "interact", "buy", "equip"):
+                    results.append(self.town_action(op, args))
                 else:
                     results.append(operations[op](args))
             return results
