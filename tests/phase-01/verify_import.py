@@ -24,6 +24,32 @@ def write_boolean_schema_archive(source, destination):
             mutated.addfile(entry, io.BytesIO(data))
 
 
+def check_package(checks, out):
+    archive = out / "phase01-tools.tar"
+    package_check = [sys.executable, "tests/phase-01/check_import.py"]
+    blocked = out / "unapproved-tools.tar"
+    shutil.copyfile(archive, blocked)
+    # Add an original test marker to prove the audit rejects unlisted members.
+    unexpected = tarfile.TarInfo("test-only-unlisted.fixture")
+    data = b"unlisted test marker"
+    unexpected.size = len(data)
+    with tarfile.open(blocked, "a") as package:
+        package.addfile(unexpected, io.BytesIO(data))
+    record(checks, "unlisted archive member is rejected", [*package_check, str(blocked)],
+           expected_exit=1, predicate=lambda run: run.stderr.strip() ==
+           "package allowlist mismatch: unexpected=['test-only-unlisted.fixture'], missing=[]")
+    invalid_schema = out / "boolean-schema.tar"
+    write_boolean_schema_archive(archive, invalid_schema)
+    record(checks, "boolean archive schema is rejected", [*package_check, str(invalid_schema)],
+           expected_exit=1,
+           predicate=lambda run: run.stderr.strip() == "public archive schema must be integer 1")
+    record(checks, "clean archive, offline load and immutability", [*package_check, str(archive)],
+           predicate=lambda run: all(message in run.stdout for message in (
+               "manifest and cleared allowlist match all archive bytes",
+               "cleared manifest loaded offline", "invalid persisted manifest was rejected",
+           )))
+
+
 def main():
     checks = []
     evidence = {
@@ -31,7 +57,7 @@ def main():
                                              "SAVE-03", "IMPORT-01"],
         "fixture": "original synthetic crystal-test-pack-v1", "platform": platform.platform(),
         "architecture": platform.machine(), "python": sys.version.split()[0], "checks": checks,
-        "coverage_limits": ["private supported-revision acceptance blocked",
+        "coverage_limits": ["private supported-revision acceptance reported separately",
                             "socket-disabled CLI, not a host network isolation test",
                             "integrated pack-to-core phase acceptance belongs to #34"],
     }
@@ -48,29 +74,7 @@ def main():
             ], predicate=lambda run: all(
                 f"{case} adapter passed" in run.stdout for case in evidence["scenarios"]
             ))
-            archive = out / "phase01-tools.tar"
-            package_check = [sys.executable, "tests/phase-01/check_import.py"]
-            blocked = out / "unapproved-tools.tar"
-            shutil.copyfile(archive, blocked)
-            # Add an original test marker to prove the audit rejects unlisted members.
-            unexpected = tarfile.TarInfo("test-only-unlisted.fixture")
-            data = b"unlisted test marker"
-            unexpected.size = len(data)
-            with tarfile.open(blocked, "a") as package:
-                package.addfile(unexpected, io.BytesIO(data))
-            record(checks, "unlisted archive member is rejected", [*package_check, str(blocked)],
-                   expected_exit=1, predicate=lambda run: run.stderr.strip() ==
-                   "package allowlist mismatch: unexpected=['test-only-unlisted.fixture'], missing=[]")
-            invalid_schema = out / "boolean-schema.tar"
-            write_boolean_schema_archive(archive, invalid_schema)
-            record(checks, "boolean archive schema is rejected", [*package_check, str(invalid_schema)],
-                   expected_exit=1,
-                   predicate=lambda run: run.stderr.strip() == "public archive schema must be integer 1")
-            record(checks, "clean archive, offline load and immutability", [*package_check, str(archive)],
-                   predicate=lambda run: all(message in run.stdout for message in (
-                       "manifest and cleared allowlist match all archive bytes",
-                       "cleared manifest loaded offline", "invalid persisted manifest was rejected",
-                   )))
+            check_package(checks, out)
             record(checks, "native core linkage", ["otool", "-L", str(out / "libcrystal_core.dylib")],
                    predicate=lambda run: dependencies(run.stdout) == DARWIN_LIBRARIES)
         record(checks, "tracked files unchanged", ["git", "status", "--porcelain", "-uno"],

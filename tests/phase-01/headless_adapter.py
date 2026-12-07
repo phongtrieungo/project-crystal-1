@@ -184,6 +184,11 @@ def run_segment(lib, steps, store, packs, trace=False, delay_ms=0):
             if op == "create":
                 if handle:
                     raise ValueError("a core already exists")
+                if "pack" in args:
+                    if "fixture" in args:
+                        raise ValueError("choose a pack or a fixture")
+                    manifest = packs.load(args["pack"])
+                    args = {**args, "fixture": manifest["pack"]}
                 create(lib, args, handle)
                 state = snapshot(lib, handle)
                 results.append(state)
