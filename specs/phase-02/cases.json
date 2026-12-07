@@ -48,6 +48,8 @@
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:1,0"}, {"encounter": ["mote"]}]}],
       ["inspect", {"groups": ["battle", "rng"]}, {"code": "ok", "events": [], "state": {"battle": {"active": "Ira", "targets": {"mote": 10}}, "rng": 0}}],
       ["attack", {"actor": "Toma", "target": "mote"}, {"code": "out_of_turn", "events": []}],
+      ["attack", {"actor": "Ira", "target": "guardian"}, {"code": "invalid_target", "events": []}],
+      ["inspect", {"groups": ["battle", "rng"]}, {"code": "ok", "events": [], "state": {"battle": {"active": "Ira", "targets": {"mote": 10}}, "rng": 0}}],
       ["flee", {"actor": "Ira"}, {"code": "ok", "events": [{"fled": false}]}],
       ["cast", {"actor": "Neri", "target": "mote"}, {"code": "ok", "events": [{"spell_hit": ["mote", 3, 7]}]}],
       ["use_item", {"actor": "Toma", "item": "tonic", "target": "Ira"}, {"code": "ok", "events": [{"item_used": ["tonic", "Ira"]}]}],
@@ -59,7 +61,12 @@
       ["inspect", {"groups": ["battle", "place", "resources", "rng"]}, {"code": "ok", "events": [], "state": {"battle": null, "place": "trail:1,0", "resources": {"coins": 7, "items": {}, "equipment": {"Ira": "reed_blade"}}, "rng": 5}}]
     ],
     "quest": [
+      ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:2,0"}]}],
+      ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:3,0"}]}],
       ["move", {"direction": "south"}, {"code": "crossing_locked", "events": []}],
+      ["inspect", {"groups": ["place", "flags"]}, {"code": "ok", "events": [], "state": {"place": "trail:3,0", "flags": {"guardian_defeated": false, "crossing_open": false, "quest_rewarded": false, "crossed": false}}}],
+      ["move", {"direction": "west"}, {"code": "ok", "events": [{"moved": "trail:2,0"}]}],
+      ["move", {"direction": "west"}, {"code": "ok", "events": [{"moved": "trail:1,0"}]}],
       ["move", {"direction": "north"}, {"code": "ok", "events": [{"moved": "lookout:0,0"}, {"encounter": ["guardian"]}]}],
       ["attack", {"actor": "Ira", "target": "guardian"}, {"code": "ok", "events": [{"hit": ["guardian", 5, 0]}, {"victory": "lookout"}, {"guardian_defeated": true}]}],
       ["inspect", {"groups": ["flags", "rng"]}, {"code": "ok", "events": [], "state": {"flags": {"guardian_defeated": true, "crossing_open": false, "quest_rewarded": false, "crossed": false}, "rng": 6}}],
