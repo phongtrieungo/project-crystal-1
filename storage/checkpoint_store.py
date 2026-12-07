@@ -17,13 +17,14 @@ class InvalidCheckpoint(ValueError):
 
 
 class CheckpointStore:
-    def __init__(self, directory, *, payload_size=PAYLOAD_SIZE):
-        if type(payload_size) is not int or payload_size <= 0:
+    def __init__(self, directory, *, payload_size=PAYLOAD_SIZE, legacy_payload_sizes=()):
+        sizes = (payload_size, *legacy_payload_sizes)
+        if any(type(size) is not int or size <= 0 for size in sizes):
             raise ValueError("invalid checkpoint payload size")
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.payload_size = payload_size
-        self.envelope_size = len(MAGIC) + DIGEST_SIZE + payload_size
+        self.envelope_sizes = {len(MAGIC) + DIGEST_SIZE + size for size in sizes}
 
     def _slot(self, slot):
         if not isinstance(slot, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", slot):
@@ -53,13 +54,14 @@ class CheckpointStore:
     def _read(self, path):
         try:
             with path.open("rb") as f:
-                data = f.read(self.envelope_size + 1)
+                data = f.read(max(self.envelope_sizes) + 1)
         except FileNotFoundError as error:
             raise InvalidCheckpoint("checkpoint missing") from error
-        if len(data) != self.envelope_size or not data.startswith(MAGIC):
+        if len(data) not in self.envelope_sizes or not data.startswith(MAGIC):
             raise InvalidCheckpoint("invalid checkpoint envelope")
-        payload = data[-self.payload_size:]
-        if data[len(MAGIC):-self.payload_size] != hashlib.sha256(payload).digest():
+        offset = len(MAGIC) + DIGEST_SIZE
+        payload = data[offset:]
+        if data[len(MAGIC):offset] != hashlib.sha256(payload).digest():
             raise InvalidCheckpoint("checkpoint checksum mismatch")
         return data
 
@@ -73,7 +75,7 @@ class CheckpointStore:
         primary = self._slot(slot)
         with self._locked(primary):
             path = primary.with_suffix(".previous") if backup else primary
-            return self._read(path)[-self.payload_size:]
+            return self._read(path)[len(MAGIC) + DIGEST_SIZE:]
 
     def write(self, slot, payload, *, before_replace=False):
         if len(payload) != self.payload_size:

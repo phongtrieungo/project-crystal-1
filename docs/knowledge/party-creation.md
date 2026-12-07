@@ -10,7 +10,7 @@ The additive dispatch call validates all four members before queueing the comman
 
 ## Checkpoint format
 
-Lantern Ford uses the 232-byte canonical payload version 2. Integers are unsigned 32-bit little-endian. The first ten words are schema, fixture, profile, seed, tick, place, RNG draw count, member count, coins and tonic count. Four records follow in slot order. Each contains the 32-byte zero-padded UTF-8 name followed by class ID, HP, power and charges. Empty slots contain zero bytes. The core validates the complete payload before applying it.
+P03 introduced the 232-byte Lantern Ford canonical payload version 2. See the [town checkpoint entry](town-interactions.md#save-compatibility) for the current writer and V2 compatibility. Integers are unsigned 32-bit little-endian. The first ten words are schema, fixture, profile, seed, tick, place, RNG draw count, member count, coins and tonic count. Four records follow in slot order. Each contains the 32-byte zero-padded UTF-8 name followed by class ID, HP, power and charges. Empty slots contain zero bytes. The core validates the complete payload before applying it.
 
 The local POSIX store reuses the checksummed envelope, atomic publication and previous-good slot from Phase 01. Keep Lantern Ford and Corridor in separate slot namespaces. Existing Corridor v1 payloads still use the 32-byte layout and round-trip byte for byte. A cross-fixture restore returns incompatible content. The core ABI version and fixed Phase 01 structures remain supported under ADR-003 and ADR-012.
 

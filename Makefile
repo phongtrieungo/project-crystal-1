@@ -13,7 +13,7 @@ SHARED_FLAGS = -shared
 CLIENT_RPATH = -Wl,-rpath,'$$ORIGIN'
 endif
 
-.PHONY: phase01 phase01-check phase01-package phase02-party-check
+.PHONY: phase01 phase01-check phase01-package phase02-party-check phase02-town-check
 
 phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 
@@ -58,3 +58,6 @@ $(BUILD_DIR)/party-client: tests/phase-02/party_client.c core/include/crystal_co
 phase02-party-check: $(BUILD_DIR)/party-adapter $(BUILD_DIR)/party-client
 	$(BUILD_DIR)/party-client
 	$(PYTHON) specs/phase-02/check.py --case PH2-P03 -- "$(abspath $(BUILD_DIR)/party-adapter)"
+
+phase02-town-check: phase02-party-check
+	$(PYTHON) specs/phase-02/check.py --case PH2-P04 -- "$(abspath $(BUILD_DIR)/party-adapter)"
