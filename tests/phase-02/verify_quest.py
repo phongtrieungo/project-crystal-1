@@ -82,7 +82,7 @@ def verify_progression(adapter, directory):
     require(fled[3]["state"], {"flags": expected[locked + 1]["state"]["flags"], "place": "trail:1,0"},
             "flee preserves the locked quest")
     require(fled[4], expected[defeated - 1], "guardian remains available after flee")
-    print("V4 migration and V5 quest suffixes passed before and after reward")
+    print("V4 migration and quest suffixes passed before and after reward")
     print("Locked crossing, guardian retreat, no respawn and one-time reward passed")
 
 
@@ -140,7 +140,7 @@ def main():
                 "make", f"BUILD_DIR={built}", "CC=cc", f"PYTHON={sys.executable}", "phase02-quest-check",
             ], predicate=lambda run: all(f"{case}: adapter passed" in run.stdout
                                         for case in ("PH2-P03", "PH2-P04", "PH2-P05", CASE)))
-            record(checks, "V4 migration and V5 quest stage replay", [
+            record(checks, "V4 migration and quest stage replay", [
                 sys.executable, str(Path(__file__).resolve()), "--quest-adapter", str(built / "party-adapter"),
             ], predicate=lambda run: "one-time reward passed" in run.stdout)
             check_duplicate_reward(checks, built, root / "mutant")
