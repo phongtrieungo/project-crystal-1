@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 from checkpoint_store import CheckpointStore, InvalidCheckpoint
 from local_import import ImportFailure, LANTERN_PACK, LocalPacks
@@ -19,11 +20,12 @@ PARTY_STATE_SIZE = 232
 TOWN_STATE_SIZE = 260
 ENCOUNTER_STATE_SIZE = 280
 QUEST_STATE_SIZE = 284
+FIELD_STATE_SIZE = 288
 CLASSIC_V1 = 1
 LANTERN_FORD_V1 = 2
 PARTY_CREATED = 5
 PLACES = {1: "town:0,0", 2: "town:1,0", 3: "shop:0,0", 4: "trail:0,0",
-          5: "trail:1,0", 6: "trail:2,0", 7: "trail:3,0", 8: "lookout:0,0"}
+          5: "trail:1,0", 6: "trail:2,0", 7: "trail:3,0", 8: "lookout:0,0", 9: "far_bank:0,0"}
 DIRECTIONS = {"north": 1, "east": 2, "south": 3, "west": 4}
 ACTORS = {"keeper": 1, "vendor": 2}
 ITEMS = {"reed_blade": 1, "iron_lantern": 2}
@@ -139,14 +141,15 @@ def enable_offline():
 
 
 class Session:
-    def __init__(self, directory):
+    def __init__(self, directory, tick_delay_ms=0):
         self.core = load_core()
         self.handle = HANDLE()
         self.seed = 0
+        self.tick_delay_ms = tick_delay_ms
         self.packs = LocalPacks(directory / "packs")
         self.slots = CheckpointStore(
-            directory / "lantern-ford-v1", payload_size=QUEST_STATE_SIZE,
-            legacy_payload_sizes=(PARTY_STATE_SIZE, TOWN_STATE_SIZE, ENCOUNTER_STATE_SIZE),
+            directory / "lantern-ford-v1", payload_size=FIELD_STATE_SIZE,
+            legacy_payload_sizes=(PARTY_STATE_SIZE, TOWN_STATE_SIZE, ENCOUNTER_STATE_SIZE, QUEST_STATE_SIZE),
         )
 
     def reset(self, args):
@@ -233,7 +236,7 @@ class Session:
         if status in (5, 14, 15):
             return result({5: "invalid_command", 14: "party_size", 15: "invalid_member"}[status])
         check(status)
-        check(self.core.crystal_step(self.handle))
+        self.step()
         event = Event()
         count = U32()
         check(self.core.crystal_poll_events(
@@ -281,13 +284,18 @@ class Session:
         if status in INTENT_ERRORS:
             return result(INTENT_ERRORS[status])
         check(status)
-        check(self.core.crystal_step(self.handle))
+        self.step()
         events = (SemanticEvent * 3)()
         count = U32()
         check(self.core.crystal_poll_semantic_events(
             self.handle, events, len(events), c.sizeof(SemanticEvent), c.byref(count)
         ))
         return result(events=[self.project_event(event) for event in events[:count.value]])
+
+    def step(self):
+        if self.tick_delay_ms:
+            time.sleep(self.tick_delay_ms / 1000)
+        check(self.core.crystal_step(self.handle))
 
     def project_event(self, event):
         subject, value = event.subject, event.value
@@ -320,20 +328,31 @@ class Session:
             return {"guardian_defeated": bool(value)}
         if event.event.kind == 15:
             return {"crossing_open": bool(value)}
+        if event.event.kind == 16:
+            return {"crossed": bool(value)}
         raise ValueError(f"unexpected native event {event.event.kind}")
 
     def save(self, args):
-        payload = (c.c_uint8 * QUEST_STATE_SIZE)()
+        fault = args.get("fault")
+        if fault not in (None, "before_replace"):
+            raise ValueError(f"unsupported save fault {fault!r}")
+        payload = (c.c_uint8 * FIELD_STATE_SIZE)()
         check(self.core.crystal_write_canonical_state(self.handle, payload, len(payload)))
-        self.slots.write(args["slot"], bytes(payload))
-        return result()
+        saved = self.slots.write(args["slot"], bytes(payload), before_replace=fault == "before_replace")
+        return result("ok" if saved else "interrupted")
 
     def restore(self, args):
+        source = args.get("source")
+        if source not in (None, "truncated_copy"):
+            raise ValueError(f"unsupported restore source {source!r}")
+
         def read(backup):
             try:
                 payload = self.slots.read(args["slot"], backup=backup)
             except InvalidCheckpoint:
                 return 10
+            if source == "truncated_copy":
+                payload = payload[:-1]
             data = (c.c_uint8 * len(payload)).from_buffer_copy(payload)
             return self.core.crystal_restore_checkpoint(self.handle, data, len(data))
 
@@ -343,7 +362,7 @@ class Session:
             if loaded["code"] != "ok":
                 return loaded
         status = read(False)
-        if status == 10:
+        if status == 10 and source is None:
             status = read(True)
         if status and fresh:
             self.core.crystal_destroy(self.handle)
@@ -380,7 +399,7 @@ class Session:
             self.core.crystal_destroy(self.handle)
 
 
-def run_request(steps, root):
+def run_request(steps, root, tick_delay_ms=0):
     directory = root
     segment = []
     results = []
@@ -391,7 +410,8 @@ def run_request(steps, root):
             segment.append(step)
             continue
         if segment:
-            argv = [sys.executable, str(Path(__file__).resolve()), "--worker", str(directory)]
+            argv = [sys.executable, str(Path(__file__).resolve()), "--worker", str(directory),
+                    "--tick-delay-ms", str(tick_delay_ms)]
             if offline:
                 argv.append("--offline")
             worker = subprocess.run(argv, input=json.dumps({"version": 1, "steps": segment}),
@@ -414,7 +434,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--tick-delay-ms", type=int, default=0)
     args = parser.parse_args()
+    if args.tick_delay_ms < 0:
+        parser.error("--tick-delay-ms must be nonnegative")
     try:
         request = json.load(sys.stdin)
         if type(request["version"]) is not int or request["version"] != 1:
@@ -423,10 +446,10 @@ def main():
         if not isinstance(steps, list):
             raise ValueError("steps must be an array")
         if args.worker is not None:
-            output = Session(args.worker).run(steps, args.offline)
+            output = Session(args.worker, args.tick_delay_ms).run(steps, args.offline)
         else:
             with tempfile.TemporaryDirectory(prefix="crystal-party-") as directory:
-                output = run_request(steps, Path(directory))
+                output = run_request(steps, Path(directory), args.tick_delay_ms)
         print(json.dumps(output, allow_nan=False))
     except (KeyError, OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"party adapter: {error}", file=sys.stderr)

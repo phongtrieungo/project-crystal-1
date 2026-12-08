@@ -32,7 +32,7 @@ def with_saves(rows, offset=0, prefix="tick"):
 
 def state_hash(slots, name):
     payload = (slots / f"{name}.checkpoint").read_bytes()[40:]
-    require((len(payload), payload[0]), (284, 5), "current canonical payload")
+    require((len(payload), payload[0]), (288, 6), "current canonical payload")
     return hashlib.sha256(payload).hexdigest()
 
 

@@ -35,6 +35,9 @@ jobs:
       - name: Verify quest stages and one-time reward
         id: quest
         run: python3 tests/phase-02/verify_quest.py > "$RUNNER_TEMP/phase02-quest-evidence.json"
+      - name: Verify field checkpoint recovery and crossing
+        id: field
+        run: python3 tests/phase-02/verify_field.py > "$RUNNER_TEMP/phase02-field-evidence.json"
       - name: Upload the public party evidence report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -62,4 +65,11 @@ jobs:
         with:
           name: phase02-quest-evidence
           path: ${{ runner.temp }}/phase02-quest-evidence.json
+          if-no-files-found: error
+      - name: Upload the public field evidence report
+        if: ${{ !cancelled() && steps.field.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase02-field-evidence
+          path: ${{ runner.temp }}/phase02-field-evidence.json
           if-no-files-found: error

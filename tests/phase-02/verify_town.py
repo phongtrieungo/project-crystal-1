@@ -32,10 +32,12 @@ def write_legacy_slot(directory):
     (directory / "camp.checkpoint").write_bytes(b"CRYSTAL1" + hashlib.sha256(payload).digest() + payload)
 
 
-def worker(adapter, directory, steps, *, offline=False):
+def worker(adapter, directory, steps, *, offline=False, delay_ms=0):
     argv = [str(adapter), "--worker", str(directory)]
     if offline:
         argv.append("--offline")
+    if delay_ms:
+        argv.extend(("--tick-delay-ms", str(delay_ms)))
     result = subprocess.run(argv, input=json.dumps({"version": 1, "steps": steps}),
                             capture_output=True, text=True, timeout=30, check=True)
     return json.loads(result.stdout)
@@ -78,7 +80,7 @@ def check_persistence(adapter, root):
                               ("before_purchase", "after_purchase")):
             require(checkpoint(before), checkpoint(after), f"rejected command changed canonical state ({before})")
         saved = checkpoint("camp")
-        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (324, 5), "current envelope format")
+        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (328, 6), "current envelope format")
         require((slots / "camp.previous").read_bytes()[40:44], struct.pack("<I", 2), "V2 previous-good slot")
 
         restored = worker(adapter, directory, [
