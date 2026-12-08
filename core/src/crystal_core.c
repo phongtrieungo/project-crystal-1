@@ -20,14 +20,17 @@ struct CrystalCore {
     uint32_t battle_slot;
     uint32_t retreat_place;
     uint32_t encounters;
+    uint32_t quest_stage;
 };
 
 enum {
     CREATE_PARTY = 3, TOWN_ACTION = 4, BATTLE_ACTION = 5,
     STARTING_COINS = 10, STARTING_TONICS = 1, REED_BLADE_PRICE = 6, IRON_LANTERN_PRICE = 12,
     MOTE_CLEARED = 1, WISP_CLEARED = 2, MOTE_REWARDED = 4,
-    MOTE_COINS = 3, SPELL_DAMAGE = 3, TONIC_HEALING = 3
+    MOTE_COINS = 3, SPELL_DAMAGE = 3, TONIC_HEALING = 3, QUEST_COINS = 9
 };
+
+enum { QUEST_LOCKED, QUEST_GUARDIAN_DEFEATED, QUEST_CROSSING_OPEN };
 
 CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out)
 {
@@ -214,7 +217,8 @@ CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand 
         },
         [CRYSTAL_LANTERN_TRAIL_MOTE_V1] = {
             [CRYSTAL_TOWN_WEST] = CRYSTAL_LANTERN_TRAIL_ENTRY_V1,
-            [CRYSTAL_TOWN_EAST] = CRYSTAL_LANTERN_TRAIL_WISP_V1
+            [CRYSTAL_TOWN_EAST] = CRYSTAL_LANTERN_TRAIL_WISP_V1,
+            [CRYSTAL_TOWN_NORTH] = CRYSTAL_LANTERN_LOOKOUT_V1
         },
         [CRYSTAL_LANTERN_TRAIL_WISP_V1] = {
             [CRYSTAL_TOWN_WEST] = CRYSTAL_LANTERN_TRAIL_MOTE_V1,
@@ -222,6 +226,9 @@ CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand 
         },
         [CRYSTAL_LANTERN_TRAIL_END_V1] = {
             [CRYSTAL_TOWN_WEST] = CRYSTAL_LANTERN_TRAIL_WISP_V1
+        },
+        [CRYSTAL_LANTERN_LOOKOUT_V1] = {
+            [CRYSTAL_TOWN_SOUTH] = CRYSTAL_LANTERN_TRAIL_MOTE_V1
         }
     };
     if (core == NULL || command == NULL || command->size != CRYSTAL_TOWN_COMMAND_SIZE) {
@@ -244,6 +251,10 @@ CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand 
         if (subject < CRYSTAL_TOWN_NORTH || subject > CRYSTAL_TOWN_WEST) {
             return CRYSTAL_INVALID_COMMAND;
         }
+        if (place == CRYSTAL_LANTERN_TRAIL_END_V1 && subject == CRYSTAL_TOWN_SOUTH &&
+            core->quest_stage != QUEST_CROSSING_OPEN) {
+            return CRYSTAL_CROSSING_LOCKED;
+        }
         event.subject = destinations[place][subject];
         if (event.subject == 0) {
             return CRYSTAL_BLOCKED;
@@ -253,7 +264,7 @@ CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand 
     case CRYSTAL_TOWN_INTERACT:
         if (subject == CRYSTAL_KEEPER_V1 && place == CRYSTAL_LANTERN_TOWN_KEEPER_V1) {
             event.event.kind = CRYSTAL_DIALOGUE;
-            event.subject = CRYSTAL_TIDE_NOTICE_V1;
+            event.subject = core->quest_stage == QUEST_LOCKED ? CRYSTAL_TIDE_NOTICE_V1 : CRYSTAL_TIDE_RELEASED_V1;
         } else if (subject == CRYSTAL_VENDOR_V1 && place == CRYSTAL_LANTERN_SHOP_V1) {
             event.event.kind = CRYSTAL_SHOP_OPENED;
             event.subject = CRYSTAL_VENDOR_V1;
@@ -366,26 +377,43 @@ static void emit(CrystalCore *core, uint32_t kind)
 
 static uint32_t encounter_at(uint32_t place)
 {
-    if (place == CRYSTAL_LANTERN_TRAIL_MOTE_V1) {
-        return CRYSTAL_MOTE_V1;
+    switch (place) {
+    case CRYSTAL_LANTERN_TRAIL_MOTE_V1: return CRYSTAL_MOTE_V1;
+    case CRYSTAL_LANTERN_TRAIL_WISP_V1: return CRYSTAL_WISP_V1;
+    case CRYSTAL_LANTERN_LOOKOUT_V1: return CRYSTAL_GUARDIAN_V1;
+    default: return 0;
     }
-    return place == CRYSTAL_LANTERN_TRAIL_WISP_V1 ? CRYSTAL_WISP_V1 : 0;
 }
 
 static uint32_t encounter_flag(uint32_t target)
 {
-    return target == CRYSTAL_MOTE_V1 ? MOTE_CLEARED : WISP_CLEARED;
+    switch (target) {
+    case CRYSTAL_MOTE_V1: return MOTE_CLEARED;
+    case CRYSTAL_WISP_V1: return WISP_CLEARED;
+    default: return 0;
+    }
+}
+
+static int encounter_cleared(uint32_t target, uint32_t encounters, uint32_t quest_stage)
+{
+    return target == CRYSTAL_GUARDIAN_V1 ? quest_stage >= QUEST_GUARDIAN_DEFEATED :
+                                         (encounters & encounter_flag(target)) != 0;
 }
 
 static uint32_t encounter_hp(uint32_t target)
 {
-    return target == CRYSTAL_MOTE_V1 ? 10 : 7;
+    switch (target) {
+    case CRYSTAL_MOTE_V1: return 10;
+    case CRYSTAL_WISP_V1: return 7;
+    case CRYSTAL_GUARDIAN_V1: return 5;
+    default: return 0;
+    }
 }
 
 static void start_encounter(CrystalCore *core, uint32_t from)
 {
     const uint32_t target = encounter_at(core->party.place);
-    if (target == 0 || (core->encounters & encounter_flag(target)) != 0) {
+    if (target == 0 || encounter_cleared(target, core->encounters, core->quest_stage)) {
         return;
     }
     core->battle_target = target;
@@ -436,6 +464,11 @@ static void step_town(CrystalCore *core)
     emit_data(core, event.event.kind, event.subject, event.value);
     if (event.event.kind == CRYSTAL_MOVED) {
         start_encounter(core, from);
+    } else if (event.event.kind == CRYSTAL_DIALOGUE && core->quest_stage == QUEST_GUARDIAN_DEFEATED) {
+        core->quest_stage = QUEST_CROSSING_OPEN;
+        core->party.coins += QUEST_COINS;
+        emit_data(core, CRYSTAL_CROSSING_OPENED, 0, 1);
+        emit_data(core, CRYSTAL_COINS_AWARDED, 0, QUEST_COINS);
     }
 }
 
@@ -473,7 +506,10 @@ static void step_battle(CrystalCore *core)
         emit_data(core, spell ? CRYSTAL_SPELL_HIT : CRYSTAL_HIT, target, damage);
         if (core->state.target_hp == 0) {
             emit_data(core, CRYSTAL_BATTLE_WON, target, 0);
-            if (target == CRYSTAL_MOTE_V1) {
+            if (target == CRYSTAL_GUARDIAN_V1) {
+                core->quest_stage = QUEST_GUARDIAN_DEFEATED;
+                emit_data(core, CRYSTAL_GUARDIAN_DEFEATED, 0, 1);
+            } else if (target == CRYSTAL_MOTE_V1) {
                 core->party.coins += MOTE_COINS;
                 core->encounters |= MOTE_REWARDED;
                 emit_data(core, CRYSTAL_COINS_AWARDED, 0, MOTE_COINS);
@@ -578,6 +614,21 @@ CrystalResult crystal_get_battle(const CrystalCore *core, CrystalBattleSnapshot 
     return CRYSTAL_OK;
 }
 
+CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *out,
+                               uint32_t out_size)
+{
+    if (core == NULL || out == NULL || out_size != CRYSTAL_QUEST_SNAPSHOT_SIZE) {
+        return CRYSTAL_INVALID_ARGUMENT;
+    }
+    if (core->fixture != CRYSTAL_LANTERN_FORD_V1) {
+        return CRYSTAL_UNSUPPORTED_FIXTURE;
+    }
+    const uint32_t open = core->quest_stage == QUEST_CROSSING_OPEN;
+    *out = (CrystalQuestSnapshot){CRYSTAL_QUEST_SNAPSHOT_SIZE,
+                                  core->quest_stage >= QUEST_GUARDIAN_DEFEATED, open, open, 0};
+    return CRYSTAL_OK;
+}
+
 static void write_le32(uint8_t *out, uint32_t value)
 {
     for (uint32_t byte = 0; byte < 4; ++byte) {
@@ -627,6 +678,7 @@ static uint32_t schema_for_size(uint32_t size)
     case CRYSTAL_PARTY_STATE_SIZE: return CRYSTAL_CANONICAL_STATE_V2;
     case CRYSTAL_TOWN_STATE_SIZE: return CRYSTAL_CANONICAL_STATE_V3;
     case CRYSTAL_ENCOUNTER_STATE_SIZE: return CRYSTAL_CANONICAL_STATE_V4;
+    case CRYSTAL_QUEST_STATE_SIZE: return CRYSTAL_CANONICAL_STATE_V5;
     default: return 0;
     }
 }
@@ -653,18 +705,25 @@ CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *ou
              core->party.place > CRYSTAL_LANTERN_TRAIL_ENTRY_V1)) {
             return CRYSTAL_INCOMPATIBLE_SCHEMA;
         }
+        if (schema == CRYSTAL_CANONICAL_STATE_V4 &&
+            (core->quest_stage != QUEST_LOCKED || core->party.place == CRYSTAL_LANTERN_LOOKOUT_V1)) {
+            return CRYSTAL_INCOMPATIBLE_SCHEMA;
+        }
         if (schema == CRYSTAL_CANONICAL_STATE_V2) {
             write_party_state(core, out, schema);
         } else {
             write_town_state(core, out, schema);
         }
-        if (schema == CRYSTAL_CANONICAL_STATE_V4) {
+        if (schema >= CRYSTAL_CANONICAL_STATE_V4) {
             uint8_t *tail = out + CRYSTAL_TOWN_STATE_SIZE;
             write_le32(tail, core->encounters);
             write_le32(tail + 4, core->battle_target);
             write_le32(tail + 8, core->state.target_hp);
             write_le32(tail + 12, core->battle_slot);
             write_le32(tail + 16, core->retreat_place);
+        }
+        if (schema == CRYSTAL_CANONICAL_STATE_V5) {
+            write_le32(out + CRYSTAL_ENCOUNTER_STATE_SIZE, core->quest_stage);
         }
         return CRYSTAL_OK;
     }
@@ -689,7 +748,7 @@ static uint32_t read_le32(const uint8_t *bytes)
 static int valid_town_state(const CrystalPartySnapshot *party, const CrystalTownSnapshot *town,
                             uint32_t available_coins)
 {
-    if (party->place < CRYSTAL_LANTERN_TOWN_V1 || party->place > CRYSTAL_LANTERN_TRAIL_END_V1 ||
+    if (party->place < CRYSTAL_LANTERN_TOWN_V1 || party->place > CRYSTAL_LANTERN_LOOKOUT_V1 ||
         town->shop_open > 1 || (town->shop_open && party->place != CRYSTAL_LANTERN_SHOP_V1)) {
         return 0;
     }
@@ -709,9 +768,11 @@ static int valid_town_state(const CrystalPartySnapshot *party, const CrystalTown
 }
 
 static int valid_encounter_state(const CrystalPartySnapshot *party, const CrystalBattleSnapshot *battle,
-                                 uint32_t encounters, uint32_t tick)
+                                 uint32_t encounters, uint32_t quest_stage, uint32_t tick)
 {
-    if ((encounters & ~(MOTE_CLEARED | WISP_CLEARED | MOTE_REWARDED)) != 0 ||
+    if (quest_stage > QUEST_CROSSING_OPEN ||
+        (quest_stage != QUEST_LOCKED && (!(encounters & MOTE_CLEARED) || !party->rng_draws)) ||
+        (encounters & ~(MOTE_CLEARED | WISP_CLEARED | MOTE_REWARDED)) != 0 ||
         ((encounters & (WISP_CLEARED | MOTE_REWARDED)) && !(encounters & MOTE_CLEARED)) ||
         (party->place >= CRYSTAL_LANTERN_TRAIL_WISP_V1 && !(encounters & MOTE_CLEARED)) ||
         (party->place == CRYSTAL_LANTERN_TRAIL_END_V1 && !(encounters & WISP_CLEARED)) ||
@@ -722,12 +783,14 @@ static int valid_encounter_state(const CrystalPartySnapshot *party, const Crysta
     if (battle->target == 0) {
         const uint32_t local_target = encounter_at(party->place);
         return battle->active_slot == 0 && battle->target_hp == 0 && battle->retreat_place == 0 &&
-               (local_target == 0 || (encounters & encounter_flag(local_target)) != 0);
+               (local_target == 0 || encounter_cleared(local_target, encounters, quest_stage));
     }
+    const uint32_t retreat = battle->target == CRYSTAL_GUARDIAN_V1 ?
+                             CRYSTAL_LANTERN_TRAIL_MOTE_V1 : party->place - 1;
     return battle->target == encounter_at(party->place) &&
-           (encounters & encounter_flag(battle->target)) == 0 && battle->active_slot < party->count &&
+           !encounter_cleared(battle->target, encounters, quest_stage) && battle->active_slot < party->count &&
            battle->target_hp > 0 && battle->target_hp <= encounter_hp(battle->target) &&
-           battle->retreat_place == party->place - 1;
+           battle->retreat_place == retreat;
 }
 
 static CrystalResult restore_party_state(CrystalCore *core, const uint8_t *data, uint32_t schema)
@@ -755,7 +818,7 @@ static CrystalResult restore_party_state(CrystalCore *core, const uint8_t *data,
     }
     uint32_t encounters = 0;
     CrystalBattleSnapshot battle = {0};
-    if (schema == CRYSTAL_CANONICAL_STATE_V4) {
+    if (schema >= CRYSTAL_CANONICAL_STATE_V4) {
         const uint8_t *tail = data + CRYSTAL_TOWN_STATE_SIZE;
         encounters = read_le32(tail);
         battle.target = read_le32(tail + 4);
@@ -765,9 +828,16 @@ static CrystalResult restore_party_state(CrystalCore *core, const uint8_t *data,
     } else if (party.rng_draws != 0 || party.place > CRYSTAL_LANTERN_TRAIL_ENTRY_V1) {
         return CRYSTAL_INVALID_SAVE;
     }
-    const uint32_t issued_coins = STARTING_COINS + ((encounters & MOTE_REWARDED) ? MOTE_COINS : 0);
+    uint32_t quest_stage = QUEST_LOCKED;
+    if (schema == CRYSTAL_CANONICAL_STATE_V5) {
+        quest_stage = read_le32(data + CRYSTAL_ENCOUNTER_STATE_SIZE);
+    } else if (party.place == CRYSTAL_LANTERN_LOOKOUT_V1) {
+        return CRYSTAL_INVALID_SAVE;
+    }
+    const uint32_t issued_coins = STARTING_COINS + ((encounters & MOTE_REWARDED) ? MOTE_COINS : 0) +
+                                  (quest_stage == QUEST_CROSSING_OPEN ? QUEST_COINS : 0);
     if (party.rng_draws > tick || !valid_town_state(&party, &town, issued_coins) ||
-        !valid_encounter_state(&party, &battle, encounters, tick) ||
+        !valid_encounter_state(&party, &battle, encounters, quest_stage, tick) ||
         ((schema == CRYSTAL_CANONICAL_STATE_V2 || tick <= 1) && party.place != CRYSTAL_LANTERN_TOWN_V1)) {
         return CRYSTAL_INVALID_SAVE;
     }
@@ -793,7 +863,7 @@ static CrystalResult restore_party_state(CrystalCore *core, const uint8_t *data,
         record += CRYSTAL_PARTY_NAME_SIZE;
         const uint32_t hp = read_le32(record + 4);
         const uint32_t charges = read_le32(record + 12);
-        const int battle_started = schema == CRYSTAL_CANONICAL_STATE_V4 && slot < party.count &&
+        const int battle_started = schema >= CRYSTAL_CANONICAL_STATE_V4 && slot < party.count &&
                                    (encounters || battle.target);
         if (memcmp(member->choice.name, choice.name, sizeof(choice.name)) != 0 ||
             member->choice.class_id != choice.class_id || member->power != read_le32(record + 8) ||
@@ -813,6 +883,7 @@ static CrystalResult restore_party_state(CrystalCore *core, const uint8_t *data,
     core->battle_target = battle.target;
     core->battle_slot = battle.active_slot;
     core->retreat_place = battle.retreat_place;
+    core->quest_stage = quest_stage;
     core->state.mode = battle.target ? CRYSTAL_BATTLE : CRYSTAL_WORLD;
     core->state.target_hp = battle.target_hp;
     return CRYSTAL_OK;

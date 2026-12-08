@@ -32,7 +32,7 @@ def with_saves(rows, offset=0, prefix="tick"):
 
 def state_hash(slots, name):
     payload = (slots / f"{name}.checkpoint").read_bytes()[40:]
-    require((len(payload), payload[0]), (280, 4), "V4 canonical payload")
+    require((len(payload), payload[0]), (284, 5), "current canonical payload")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -61,7 +61,7 @@ def verify_trace(adapter, root):
             step("restore", slot=f"tick{after_cast - 1}"),
             *with_saves(rows[after_cast:], offset=after_cast, prefix="resume"),
         ], offline=True)
-        require(resumed[0]["code"], "ok", "fresh-process V4 battle restore")
+        require(resumed[0]["code"], "ok", "fresh-process battle restore")
         require(resumed[1::2], expected[after_cast:], "restored seeded event suffix")
         require([state_hash(slots, f"resume{i}") for i in range(after_cast, len(rows))],
                 hashes[after_cast:], "restored seeded state hashes")

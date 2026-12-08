@@ -10,9 +10,9 @@ The public C ABI supplies the battle snapshot and the ordered semantic events. V
 
 ## Checkpoint compatibility
 
-The Lantern Ford V4 canonical payload is 280 bytes. Its first 260 bytes use the [P04 layout](town-interactions.md#save-compatibility) with schema word 4. Five little-endian words follow for encounter flags, active target ID and HP, active party slot and retreat place. The flag bits 1, 2 and 4 track Mote cleared, Wisp cleared and Mote reward issued. When inactive, all four remaining words are zero. The party prefix carries seed, draw count, current HP, spell charges, consumables and coins. The restore path validates content, profile, encounter and party state before applying it.
+P05 introduced the 280-byte Lantern Ford V4 canonical payload. See the [quest checkpoint entry](quest-progression.md#checkpoint-compatibility) for the current writer and V4 compatibility. Its first 260 bytes use the [P04 layout](town-interactions.md#save-compatibility) with schema word 4. Five little-endian words follow for encounter flags, active target ID and HP, active party slot and retreat place. The flag bits 1, 2 and 4 track Mote cleared, Wisp cleared and Mote reward issued. When inactive, all four remaining words are zero. The party prefix carries seed, draw count, current HP, spell charges, consumables and coins. The restore path validates content, profile, encounter and party state before applying it.
 
-The Lantern Ford slot store writes V4 and reads V2/V3. Native V2 and V3 writes are still available while state fits the older format. The Corridor V1 format is unchanged.
+The P05 slot store wrote V4 and read V2/V3. Native V2 and V3 writes are still available while state fits the older format. The Corridor V1 format is unchanged.
 
 ## Verification
 
