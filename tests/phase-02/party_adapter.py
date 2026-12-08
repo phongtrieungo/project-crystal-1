@@ -17,16 +17,21 @@ HANDLE = c.c_void_p
 CLASSES = ("", "warden", "spark", "ranger", "medic", "skiffhand", "lanternist")
 PARTY_STATE_SIZE = 232
 TOWN_STATE_SIZE = 260
+ENCOUNTER_STATE_SIZE = 280
 CLASSIC_V1 = 1
 LANTERN_FORD_V1 = 2
 PARTY_CREATED = 5
-PLACES = {1: "town:0,0", 2: "town:1,0", 3: "shop:0,0", 4: "trail:0,0"}
+PLACES = {1: "town:0,0", 2: "town:1,0", 3: "shop:0,0", 4: "trail:0,0",
+          5: "trail:1,0", 6: "trail:2,0", 7: "trail:3,0"}
 DIRECTIONS = {"north": 1, "east": 2, "south": 3, "west": 4}
 ACTORS = {"keeper": 1, "vendor": 2}
 ITEMS = {"reed_blade": 1, "iron_lantern": 2}
 ITEM_NAMES = {item_id: name for name, item_id in ITEMS.items()}
-TOWN_ERRORS = {5: "invalid_command", 15: "invalid_member", 16: "blocked",
-               17: "unreachable", 18: "insufficient_funds", 19: "item_unavailable"}
+TARGETS = {"mote": 1, "wisp": 2}
+TARGET_NAMES = {target_id: name for name, target_id in TARGETS.items()}
+INTENT_ERRORS = {5: "invalid_command", 15: "invalid_member", 16: "blocked",
+                 17: "unreachable", 18: "insufficient_funds", 19: "item_unavailable",
+                 20: "out_of_turn", 21: "invalid_target", 22: "no_charges"}
 
 
 class Config(c.Structure):
@@ -67,6 +72,14 @@ class Town(c.Structure):
     _fields_ += [("equipment", U32 * 4)]
 
 
+class BattleCommand(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "kind", "actor", "target")]
+
+
+class Battle(c.Structure):
+    _fields_ = [(field, U32) for field in ("size", "active_slot", "target", "target_hp", "retreat_place")]
+
+
 def load_core():
     suffix = ".dylib" if sys.platform == "darwin" else ".so"
     core = c.CDLL(str(Path(__file__).resolve().with_name("libcrystal_core" + suffix)))
@@ -78,6 +91,8 @@ def load_core():
         "crystal_get_party": (HANDLE, c.POINTER(Party), U32),
         "crystal_dispatch_town": (HANDLE, c.POINTER(TownCommand)),
         "crystal_get_town": (HANDLE, c.POINTER(Town), U32),
+        "crystal_dispatch_battle": (HANDLE, c.POINTER(BattleCommand)),
+        "crystal_get_battle": (HANDLE, c.POINTER(Battle), U32),
         "crystal_poll_events": (HANDLE, c.POINTER(Event), U32, U32, c.POINTER(U32)),
         "crystal_poll_semantic_events": (HANDLE, c.POINTER(SemanticEvent), U32, U32, c.POINTER(U32)),
         "crystal_write_canonical_state": (HANDLE, c.POINTER(c.c_uint8), U32),
@@ -122,8 +137,8 @@ class Session:
         self.handle = HANDLE()
         self.seed = 0
         self.packs = LocalPacks(directory / "packs")
-        self.slots = CheckpointStore(directory / "lantern-ford-v1", payload_size=TOWN_STATE_SIZE,
-                                     legacy_payload_sizes=(PARTY_STATE_SIZE,))
+        self.slots = CheckpointStore(directory / "lantern-ford-v1", payload_size=ENCOUNTER_STATE_SIZE,
+                                     legacy_payload_sizes=(PARTY_STATE_SIZE, TOWN_STATE_SIZE))
 
     def reset(self, args):
         seed = args["seed"]
@@ -164,11 +179,17 @@ class Session:
         check(self.core.crystal_get_party(self.handle, c.byref(party), c.sizeof(party)))
         return party
 
+    def battle(self):
+        battle = Battle()
+        check(self.core.crystal_get_battle(self.handle, c.byref(battle), c.sizeof(battle)))
+        return battle
+
     def inspect(self, args):
         party = self.party()
         town = Town()
         check(self.core.crystal_get_town(self.handle, c.byref(town), c.sizeof(town)))
         counts = {"tonic": party.tonics, "reed_blade": town.reed_blades, "iron_lantern": town.iron_lanterns}
+        battle = self.battle()
         equipment = {party.members[slot].choice.name.decode("utf-8"): ITEM_NAMES[item]
                      for slot, item in enumerate(town.equipment) if item}
         state = {
@@ -180,6 +201,8 @@ class Session:
             "rng": party.rng,
             "profile": {CLASSIC_V1: "Classic@1"}[party.profile],
             "pack": LANTERN_PACK,
+            "battle": {"active": party.members[battle.active_slot].choice.name.decode("utf-8"),
+                       "targets": {TARGET_NAMES[battle.target]: battle.target_hp}} if battle.target else None,
         }
         return result(state={group: state[group] for group in args["groups"]})
 
@@ -217,32 +240,54 @@ class Session:
         elif op == "buy":
             kind, subject, value = 3, ITEMS.get(args["item"], 0), 0
         else:
-            party = self.party()
-            matches = [slot for slot, member in enumerate(party.members[:party.count])
-                       if member.choice.name.decode("utf-8") == args["actor"]]
-            if len(matches) != 1:
-                return result("invalid_member")
-            kind, subject, value = 4, matches[0], ITEMS.get(args["item"], 0)
+            kind, subject, value = 4, self.actor_slot(args["actor"]), ITEMS.get(args["item"], 0)
 
         command = TownCommand(c.sizeof(TownCommand), kind, subject, value)
-        status = self.core.crystal_dispatch_town(self.handle, c.byref(command))
-        if status in TOWN_ERRORS:
-            return result(TOWN_ERRORS[status])
+        return self.resolve(self.core.crystal_dispatch_town(self.handle, c.byref(command)))
+
+    def actor_slot(self, name):
+        party = self.party()
+        matches = [slot for slot, member in enumerate(party.members[:party.count])
+                   if member.choice.name.decode("utf-8") == name]
+        return matches[0] if len(matches) == 1 else party.count
+
+    def battle_action(self, op, args):
+        actor = self.actor_slot(args["actor"])
+        if op in ("attack", "cast"):
+            kind = 1 if op == "attack" else 2
+            target = TARGETS.get(args["target"], 0)
+        elif op == "use_item":
+            if args["item"] != "tonic":
+                return result("item_unavailable")
+            kind, target = 3, self.actor_slot(args["target"])
+        else:
+            kind, target = 4, 0
+        command = BattleCommand(c.sizeof(BattleCommand), kind, actor, target)
+        return self.resolve(self.core.crystal_dispatch_battle(self.handle, c.byref(command)))
+
+    def resolve(self, status):
+        if status in INTENT_ERRORS:
+            return result(INTENT_ERRORS[status])
         check(status)
         check(self.core.crystal_step(self.handle))
-        event = SemanticEvent()
+        events = (SemanticEvent * 3)()
         count = U32()
         check(self.core.crystal_poll_semantic_events(
-            self.handle, c.byref(event), 1, c.sizeof(event), c.byref(count)
+            self.handle, events, len(events), c.sizeof(SemanticEvent), c.byref(count)
         ))
-        if count.value != 1:
-            raise ValueError("expected one native town event")
-        return result(events=[self.project_town_event(event)])
+        return result(events=[self.project_event(event) for event in events[:count.value]])
 
-    def project_town_event(self, event):
+    def project_event(self, event):
         subject, value = event.subject, event.value
         if event.event.kind == 1:
             return {"moved": PLACES[subject]}
+        if event.event.kind == 2:
+            return {"encounter": [TARGET_NAMES[subject]]}
+        if event.event.kind in (3, 10):
+            key = "hit" if event.event.kind == 3 else "spell_hit"
+            return {key: [TARGET_NAMES[subject], value, self.battle().target_hp]}
+        if event.event.kind == 4:
+            return {"victory": {1: "trail", 2: "trail"}[subject]}
         if event.event.kind == 6:
             return {"dialogue": {1: "tide_notice"}[subject]}
         if event.event.kind == 7:
@@ -252,10 +297,17 @@ class Session:
         if event.event.kind == 9:
             member = self.party().members[subject]
             return {"equipped": [member.choice.name.decode("utf-8"), ITEM_NAMES[value]]}
-        raise ValueError(f"unexpected native town event {event.event.kind}")
+        if event.event.kind == 11:
+            member = self.party().members[value]
+            return {"item_used": [{3: "tonic"}[subject], member.choice.name.decode("utf-8")]}
+        if event.event.kind == 12:
+            return {"fled": bool(value)}
+        if event.event.kind == 13:
+            return {"coins_awarded": value}
+        raise ValueError(f"unexpected native event {event.event.kind}")
 
     def save(self, args):
-        payload = (c.c_uint8 * TOWN_STATE_SIZE)()
+        payload = (c.c_uint8 * ENCOUNTER_STATE_SIZE)()
         check(self.core.crystal_write_canonical_state(self.handle, payload, len(payload)))
         self.slots.write(args["slot"], bytes(payload))
         return result()
@@ -303,6 +355,8 @@ class Session:
                     results.append(result())
                 elif op in ("move", "interact", "buy", "equip"):
                     results.append(self.town_action(op, args))
+                elif op in ("attack", "cast", "use_item", "flee"):
+                    results.append(self.battle_action(op, args))
                 else:
                     results.append(operations[op](args))
             return results

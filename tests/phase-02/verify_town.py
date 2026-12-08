@@ -78,7 +78,7 @@ def check_persistence(adapter, root):
                               ("before_purchase", "after_purchase")):
             require(checkpoint(before), checkpoint(after), f"rejected command changed canonical state ({before})")
         saved = checkpoint("camp")
-        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (300, 3), "V3 envelope format")
+        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (320, 4), "current envelope format")
         require((slots / "camp.previous").read_bytes()[40:44], struct.pack("<I", 2), "V2 previous-good slot")
 
         restored = worker(adapter, directory, [
@@ -91,7 +91,7 @@ def check_persistence(adapter, root):
         require([row["code"] for row in restored],
                 ["ok", "ok", "insufficient_funds", "item_unavailable", "ok", "ok", "unreachable"],
                 "restored shop context and duplicate or unreachable transactions")
-        require(checkpoint("restored"), saved, "fresh-process V3 canonical replay")
+        require(checkpoint("restored"), saved, "fresh-process town canonical replay")
 
         (slots / "camp.checkpoint").write_bytes(b"corrupt")
         backup = worker(adapter, directory, [
@@ -101,7 +101,7 @@ def check_persistence(adapter, root):
         require(backup[1], contract["segments"]["party"][-1][2], "previous-good V2 disk recovery")
         replays.append(saved)
     require(replays[0], replays[1], "independent process checkpoint bytes")
-    print("V2 migration, rejected-command atomicity, V3 replay and previous-good recovery passed")
+    print("V2 migration, rejected-command atomicity, town replay and previous-good recovery passed")
 
 
 def check_purchase_regression(checks, built, mutant):
@@ -153,9 +153,9 @@ def main():
             record(checks, "native party and town contracts", [
                 "make", f"BUILD_DIR={built}", "CC=cc", f"PYTHON={sys.executable}", "phase02-town-check",
             ], predicate=lambda run: all(f"{case}: adapter passed" in run.stdout for case in ("PH2-P03", CASE)))
-            record(checks, "V2 migration, atomic rejection and deterministic V3 restore", [
+            record(checks, "V2 migration, atomic rejection and deterministic town restore", [
                 sys.executable, str(Path(__file__).resolve()), "--persistence-adapter", str(built / "party-adapter"),
-            ], predicate=lambda run: "V3 replay and previous-good recovery passed" in run.stdout)
+            ], predicate=lambda run: "town replay and previous-good recovery passed" in run.stdout)
             check_purchase_regression(checks, built, root / "mutant")
         record(checks, "tracked files unchanged", ["git", "status", "--porcelain", "-uno"],
                predicate=lambda run: not run.stdout)
