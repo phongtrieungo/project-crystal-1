@@ -26,6 +26,11 @@ extern "C" {
 #define CRYSTAL_TOWN_COMMAND_SIZE UINT32_C(16)
 #define CRYSTAL_TOWN_SNAPSHOT_SIZE UINT32_C(32)
 #define CRYSTAL_SEMANTIC_EVENT_SIZE UINT32_C(16)
+#define CRYSTAL_CANONICAL_STATE_V4 UINT32_C(4)
+#define CRYSTAL_ENCOUNTER_STATE_SIZE UINT32_C(280)
+#define CRYSTAL_BATTLE_COMMAND_SIZE UINT32_C(16)
+#define CRYSTAL_BATTLE_SNAPSHOT_SIZE UINT32_C(20)
+#define CRYSTAL_MAX_SEMANTIC_EVENTS_PER_TICK UINT32_C(3)
 
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
@@ -50,7 +55,10 @@ enum {
     CRYSTAL_BLOCKED = 16,
     CRYSTAL_UNREACHABLE = 17,
     CRYSTAL_INSUFFICIENT_FUNDS = 18,
-    CRYSTAL_ITEM_UNAVAILABLE = 19
+    CRYSTAL_ITEM_UNAVAILABLE = 19,
+    CRYSTAL_OUT_OF_TURN = 20,
+    CRYSTAL_INVALID_TARGET = 21,
+    CRYSTAL_NO_CHARGES = 22
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2 };
@@ -59,13 +67,17 @@ enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
 enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2 };
 enum {
     CRYSTAL_LANTERN_TOWN_V1 = 1, CRYSTAL_LANTERN_TOWN_KEEPER_V1 = 2,
-    CRYSTAL_LANTERN_SHOP_V1 = 3, CRYSTAL_LANTERN_TRAIL_ENTRY_V1 = 4
+    CRYSTAL_LANTERN_SHOP_V1 = 3, CRYSTAL_LANTERN_TRAIL_ENTRY_V1 = 4,
+    CRYSTAL_LANTERN_TRAIL_MOTE_V1 = 5, CRYSTAL_LANTERN_TRAIL_WISP_V1 = 6,
+    CRYSTAL_LANTERN_TRAIL_END_V1 = 7
 };
 enum { CRYSTAL_TOWN_MOVE = 1, CRYSTAL_TOWN_INTERACT, CRYSTAL_TOWN_BUY, CRYSTAL_TOWN_EQUIP };
 enum { CRYSTAL_TOWN_NORTH = 1, CRYSTAL_TOWN_EAST, CRYSTAL_TOWN_SOUTH, CRYSTAL_TOWN_WEST };
 enum { CRYSTAL_KEEPER_V1 = 1, CRYSTAL_VENDOR_V1 };
 enum { CRYSTAL_TIDE_NOTICE_V1 = 1 };
-enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1 };
+enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1, CRYSTAL_TONIC_V1 };
+enum { CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1 };
+enum { CRYSTAL_BATTLE_ATTACK = 1, CRYSTAL_BATTLE_CAST, CRYSTAL_BATTLE_TONIC, CRYSTAL_BATTLE_FLEE };
 enum {
     CRYSTAL_WARDEN_V1 = 1, CRYSTAL_SPARK_V1, CRYSTAL_RANGER_V1,
     CRYSTAL_MEDIC_V1, CRYSTAL_SKIFFHAND_V1, CRYSTAL_LANTERNIST_V1
@@ -79,7 +91,11 @@ enum {
     CRYSTAL_DIALOGUE = 6,
     CRYSTAL_SHOP_OPENED = 7,
     CRYSTAL_PURCHASED = 8,
-    CRYSTAL_EQUIPPED = 9
+    CRYSTAL_EQUIPPED = 9,
+    CRYSTAL_SPELL_HIT = 10,
+    CRYSTAL_ITEM_USED = 11,
+    CRYSTAL_FLED = 12,
+    CRYSTAL_COINS_AWARDED = 13
 };
 
 typedef struct {
@@ -132,6 +148,23 @@ typedef struct {
     uint32_t equipment[CRYSTAL_PARTY_CAPACITY];
 } CrystalTownSnapshot;
 
+/* Actor is a zero-based party slot. Attack and cast target an enemy ID.
+   Tonic targets a party slot. Flee uses zero for target. */
+typedef struct {
+    uint32_t size;
+    uint32_t kind;
+    uint32_t actor;
+    uint32_t target;
+} CrystalBattleCommand;
+
+typedef struct {
+    uint32_t size;
+    uint32_t active_slot;
+    uint32_t target;
+    uint32_t target_hp;
+    uint32_t retreat_place;
+} CrystalBattleSnapshot;
+
 typedef struct {
     uint32_t class_id;
     char name[CRYSTAL_PARTY_NAME_SIZE];
@@ -180,12 +213,16 @@ CrystalResult crystal_get_party(const CrystalCore *core, CrystalPartySnapshot *o
 CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand *command);
 CrystalResult crystal_get_town(const CrystalCore *core, CrystalTownSnapshot *out,
                               uint32_t out_size);
+CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleCommand *command);
+/* A target of zero means there is no active encounter. */
+CrystalResult crystal_get_battle(const CrystalCore *core, CrystalBattleSnapshot *out,
+                                uint32_t out_size);
 
 /* Write canonical state to an exact-size caller buffer after draining the
    tick's events. A pending command or unread events return CRYSTAL_BUSY.
-   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford uses V3 and
-   CRYSTAL_TOWN_STATE_SIZE. The V2 size still writes V2 for P03 starting state;
-   state beyond P03 returns CRYSTAL_INCOMPATIBLE_SCHEMA for that size. */
+   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V4
+   and CRYSTAL_ENCOUNTER_STATE_SIZE. V2/V3 writes are available while the current
+   state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
 
@@ -203,7 +240,11 @@ CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t
 /* Same queue and ownership as crystal_poll_events. For town events, subject
    is the destination, dialogue, vendor or item ID for MOVED, DIALOGUE,
    SHOP_OPENED or PURCHASED. PURCHASED value is the price. EQUIPPED uses the
-   party slot as subject and item ID as value. Unused fields are zero. */
+   party slot as subject and item ID as value. In encounters, BATTLE_STARTED
+   and BATTLE_WON carry target ID. HIT and SPELL_HIT carry target ID and
+   damage. Read remaining HP from the same tick's battle snapshot. ITEM_USED
+   carries item ID and target slot. FLED and COINS_AWARDED carry the outcome
+   boolean or reward amount in value. Unused fields are zero. */
 CrystalResult crystal_poll_semantic_events(CrystalCore *core, CrystalSemanticEvent *out,
                                            uint32_t capacity, uint32_t event_size, uint32_t *count);
 

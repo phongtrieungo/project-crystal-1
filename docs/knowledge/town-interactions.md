@@ -10,7 +10,7 @@ Town commands publish one ordered event through the semantic event poll. The bas
 
 ## Save compatibility
 
-The Lantern Ford V3 canonical payload is 260 bytes. Its first 232 bytes use the [P03 layout](party-creation.md) with schema word 3. Seven little-endian 32-bit words follow for shop-open state, unequipped reed blades, iron lanterns and the four ordered slot item IDs. Core restore validates the complete candidate before publishing state. The Lantern Ford slot store accepts valid P03 V2 envelopes and writes V3 for new saves, with previous-good recovery across the format change. The native V2 writer remains available for P03 starting state. Corridor retains its original V1 ABI and canonical bytes.
+P04 introduced the 260-byte Lantern Ford V3 canonical payload. See the [seeded encounter entry](seeded-encounters.md#checkpoint-compatibility) for the current writer and V3 compatibility. Its first 232 bytes use the [P03 layout](party-creation.md) with schema word 3. Seven little-endian 32-bit words follow for shop-open state, unequipped reed blades, iron lanterns and the four ordered slot item IDs. Core restore validates the complete candidate before publishing state. The Lantern Ford slot store accepts valid P03 V2 envelopes and writes V3 for new saves, with previous-good recovery across the format change. The native V2 writer remains available for P03 starting state. Corridor retains its original V1 ABI and canonical bytes.
 
 ## Verify the delivery
 

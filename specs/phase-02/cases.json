@@ -57,8 +57,9 @@
       ["attack", {"actor": "Ira", "target": "mote"}, {"code": "ok", "events": [{"hit": ["mote", 5, 0]}, {"victory": "trail"}, {"coins_awarded": 3}]}],
       ["inspect", {"groups": ["battle", "party", "resources", "rng"]}, {"code": "ok", "events": [], "state": {"battle": null, "party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 7, "items": {}, "equipment": {"Ira": "reed_blade"}}, "rng": 4}}],
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:2,0"}, {"encounter": ["wisp"]}]}],
-      ["flee", {"actor": "Ira"}, {"code": "ok", "events": [{"fled": true}]}],
-      ["inspect", {"groups": ["battle", "place", "resources", "rng"]}, {"code": "ok", "events": [], "state": {"battle": null, "place": "trail:1,0", "resources": {"coins": 7, "items": {}, "equipment": {"Ira": "reed_blade"}}, "rng": 5}}]
+      ["flee", {"actor": "Ira"}, {"code": "ok", "events": [{"fled": false}]}],
+      ["flee", {"actor": "Neri"}, {"code": "ok", "events": [{"fled": true}]}],
+      ["inspect", {"groups": ["battle", "place", "resources", "rng"]}, {"code": "ok", "events": [], "state": {"battle": null, "place": "trail:1,0", "resources": {"coins": 7, "items": {}, "equipment": {"Ira": "reed_blade"}}, "rng": 6}}]
     ],
     "quest": [
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:2,0"}]}],
@@ -69,7 +70,7 @@
       ["move", {"direction": "west"}, {"code": "ok", "events": [{"moved": "trail:1,0"}]}],
       ["move", {"direction": "north"}, {"code": "ok", "events": [{"moved": "lookout:0,0"}, {"encounter": ["guardian"]}]}],
       ["attack", {"actor": "Ira", "target": "guardian"}, {"code": "ok", "events": [{"hit": ["guardian", 5, 0]}, {"victory": "lookout"}, {"guardian_defeated": true}]}],
-      ["inspect", {"groups": ["flags", "rng"]}, {"code": "ok", "events": [], "state": {"flags": {"guardian_defeated": true, "crossing_open": false, "quest_rewarded": false, "crossed": false}, "rng": 6}}],
+      ["inspect", {"groups": ["flags", "rng"]}, {"code": "ok", "events": [], "state": {"flags": {"guardian_defeated": true, "crossing_open": false, "quest_rewarded": false, "crossed": false}, "rng": 7}}],
       ["move", {"direction": "south"}, {"code": "ok", "events": [{"moved": "trail:1,0"}]}],
       ["move", {"direction": "west"}, {"code": "ok", "events": [{"moved": "trail:0,0"}]}],
       ["move", {"direction": "north"}, {"code": "ok", "events": [{"moved": "town:1,0"}]}],
@@ -80,21 +81,21 @@
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:1,0"}]}],
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:2,0"}]}],
       ["move", {"direction": "east"}, {"code": "ok", "events": [{"moved": "trail:3,0"}]}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
     ],
     "field_save": [
       ["save", {"slot": "field"}, {"code": "ok", "events": []}]
     ],
     "field_restore": [
       ["restore", {"slot": "field", "source": "truncated_copy"}, {"code": "invalid_checkpoint", "events": []}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}],
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}],
       ["restart", {}, {"code": "ok", "events": []}],
       ["restore", {"slot": "field"}, {"code": "ok", "events": []}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
     ],
     "cross": [
       ["move", {"direction": "south"}, {"code": "ok", "events": [{"moved": "far_bank:0,0"}, {"crossed": true}]}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "far_bank:0,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": true}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "far_bank:0,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": true}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
     ],
     "visual_standard": [
       ["visual", {"quality": "standard", "motion": "full"}, {"code": "ok", "events": []}]
@@ -146,12 +147,12 @@
     ],
     "invalid_after_cross": [
       ["restore", {"slot": "field", "source": "truncated_copy"}, {"code": "invalid_checkpoint", "events": []}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "far_bank:0,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": true}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "far_bank:0,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": true}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
     ],
     "field_resume": [
       ["restart", {}, {"code": "ok", "events": []}],
       ["restore", {"slot": "field"}, {"code": "ok", "events": []}],
-      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 6, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
+      ["inspect", {"groups": ["party", "resources", "place", "flags", "rng", "profile", "pack"]}, {"code": "ok", "events": [], "state": {"party": [["Ira", "warden", 12, 4, 0], ["Neri", "spark", 8, 2, 0], ["Toma", "ranger", 10, 3, 0], ["Vale", "medic", 9, 2, 0]], "resources": {"coins": 16, "items": {}, "equipment": {"Ira": "reed_blade"}}, "place": "trail:3,0", "flags": {"guardian_defeated": true, "crossing_open": true, "quest_rewarded": true, "crossed": false}, "rng": 7, "profile": "Classic@1", "pack": "lantern-ford@1"}}]
     ],
     "route_setup": [
       ["reset", {"seed": 7, "profile": "Classic@1"}, {"code": "ok", "events": []}],
