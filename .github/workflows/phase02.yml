@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   party:
-    name: Phase 02 party, town and encounters on macOS ARM64
+    name: Phase 02 native opening slice on macOS ARM64
     runs-on: macos-15
     timeout-minutes: 10
     env:
@@ -32,6 +32,9 @@ jobs:
       - name: Verify seeded encounters and restored replay
         id: encounter
         run: python3 tests/phase-02/verify_encounter.py > "$RUNNER_TEMP/phase02-encounter-evidence.json"
+      - name: Verify quest stages and one-time reward
+        id: quest
+        run: python3 tests/phase-02/verify_quest.py > "$RUNNER_TEMP/phase02-quest-evidence.json"
       - name: Upload the public party evidence report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -52,4 +55,11 @@ jobs:
         with:
           name: phase02-encounter-evidence
           path: ${{ runner.temp }}/phase02-encounter-evidence.json
+          if-no-files-found: error
+      - name: Upload the public quest evidence report
+        if: ${{ !cancelled() && steps.quest.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase02-quest-evidence
+          path: ${{ runner.temp }}/phase02-quest-evidence.json
           if-no-files-found: error

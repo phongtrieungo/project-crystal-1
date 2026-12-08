@@ -31,6 +31,9 @@ extern "C" {
 #define CRYSTAL_BATTLE_COMMAND_SIZE UINT32_C(16)
 #define CRYSTAL_BATTLE_SNAPSHOT_SIZE UINT32_C(20)
 #define CRYSTAL_MAX_SEMANTIC_EVENTS_PER_TICK UINT32_C(3)
+#define CRYSTAL_CANONICAL_STATE_V5 UINT32_C(5)
+#define CRYSTAL_QUEST_STATE_SIZE UINT32_C(284)
+#define CRYSTAL_QUEST_SNAPSHOT_SIZE UINT32_C(20)
 
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
@@ -58,7 +61,8 @@ enum {
     CRYSTAL_ITEM_UNAVAILABLE = 19,
     CRYSTAL_OUT_OF_TURN = 20,
     CRYSTAL_INVALID_TARGET = 21,
-    CRYSTAL_NO_CHARGES = 22
+    CRYSTAL_NO_CHARGES = 22,
+    CRYSTAL_CROSSING_LOCKED = 23
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2 };
@@ -69,14 +73,14 @@ enum {
     CRYSTAL_LANTERN_TOWN_V1 = 1, CRYSTAL_LANTERN_TOWN_KEEPER_V1 = 2,
     CRYSTAL_LANTERN_SHOP_V1 = 3, CRYSTAL_LANTERN_TRAIL_ENTRY_V1 = 4,
     CRYSTAL_LANTERN_TRAIL_MOTE_V1 = 5, CRYSTAL_LANTERN_TRAIL_WISP_V1 = 6,
-    CRYSTAL_LANTERN_TRAIL_END_V1 = 7
+    CRYSTAL_LANTERN_TRAIL_END_V1 = 7, CRYSTAL_LANTERN_LOOKOUT_V1 = 8
 };
 enum { CRYSTAL_TOWN_MOVE = 1, CRYSTAL_TOWN_INTERACT, CRYSTAL_TOWN_BUY, CRYSTAL_TOWN_EQUIP };
 enum { CRYSTAL_TOWN_NORTH = 1, CRYSTAL_TOWN_EAST, CRYSTAL_TOWN_SOUTH, CRYSTAL_TOWN_WEST };
 enum { CRYSTAL_KEEPER_V1 = 1, CRYSTAL_VENDOR_V1 };
-enum { CRYSTAL_TIDE_NOTICE_V1 = 1 };
+enum { CRYSTAL_TIDE_NOTICE_V1 = 1, CRYSTAL_TIDE_RELEASED_V1 };
 enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1, CRYSTAL_TONIC_V1 };
-enum { CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1 };
+enum { CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1, CRYSTAL_GUARDIAN_V1 };
 enum { CRYSTAL_BATTLE_ATTACK = 1, CRYSTAL_BATTLE_CAST, CRYSTAL_BATTLE_TONIC, CRYSTAL_BATTLE_FLEE };
 enum {
     CRYSTAL_WARDEN_V1 = 1, CRYSTAL_SPARK_V1, CRYSTAL_RANGER_V1,
@@ -95,7 +99,9 @@ enum {
     CRYSTAL_SPELL_HIT = 10,
     CRYSTAL_ITEM_USED = 11,
     CRYSTAL_FLED = 12,
-    CRYSTAL_COINS_AWARDED = 13
+    CRYSTAL_COINS_AWARDED = 13,
+    CRYSTAL_GUARDIAN_DEFEATED = 14,
+    CRYSTAL_CROSSING_OPENED = 15
 };
 
 typedef struct {
@@ -166,6 +172,14 @@ typedef struct {
 } CrystalBattleSnapshot;
 
 typedef struct {
+    uint32_t size;
+    uint32_t guardian_defeated;
+    uint32_t crossing_open;
+    uint32_t quest_rewarded;
+    uint32_t crossed;
+} CrystalQuestSnapshot;
+
+typedef struct {
     uint32_t class_id;
     char name[CRYSTAL_PARTY_NAME_SIZE];
 } CrystalPartyChoice;
@@ -217,11 +231,13 @@ CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleComm
 /* A target of zero means there is no active encounter. */
 CrystalResult crystal_get_battle(const CrystalCore *core, CrystalBattleSnapshot *out,
                                 uint32_t out_size);
+CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *out,
+                               uint32_t out_size);
 
 /* Write canonical state to an exact-size caller buffer after draining the
    tick's events. A pending command or unread events return CRYSTAL_BUSY.
-   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V4
-   and CRYSTAL_ENCOUNTER_STATE_SIZE. V2/V3 writes are available while the current
+   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V5
+   and CRYSTAL_QUEST_STATE_SIZE. V2–V4 writes are available while the current
    state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
@@ -244,7 +260,8 @@ CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t
    and BATTLE_WON carry target ID. HIT and SPELL_HIT carry target ID and
    damage. Read remaining HP from the same tick's battle snapshot. ITEM_USED
    carries item ID and target slot. FLED and COINS_AWARDED carry the outcome
-   boolean or reward amount in value. Unused fields are zero. */
+   boolean or reward amount in value. GUARDIAN_DEFEATED and CROSSING_OPENED
+   carry value 1. Unused fields are zero. */
 CrystalResult crystal_poll_semantic_events(CrystalCore *core, CrystalSemanticEvent *out,
                                            uint32_t capacity, uint32_t event_size, uint32_t *count);
 
