@@ -37,7 +37,9 @@ The [Phase 01 card](https://github.com/phongtrieungo/project-crystal-1/issues/23
 
 ## ADR-002 · Godot as frontend
 
-**Proposed.** Open-source, hybrid 2D/3D engine. Demonstrate a sprite in a lit 3D scene, semantic event delivery and an actual browser export on the candidate engine. Compare an SDL frontend if the bridge blocks a target.
+**Accepted for the Phase 02 macOS ARM64 prototype · 2026-12-09.** The maintainer selected Godot `4.6.1.stable.official.14d19694e` with the Compatibility renderer, typed GDScript under ADR-017 and a thin ARM64 C GDExtension. The extension uses the public C ABI. The Crystal core owns collision, combat, RNG and quest state. The frontend sends intents and consumes snapshots and ordered semantic events.
+
+The original scene kept the doorway, keeper and battle target visible in lit and dim captures. The packaged app reproduced all six core rows on Apple Silicon using the official universal host template with an ARM64 extension. Use the bounded editor scan for this pinned prototype when the import-only command fails. Packaged release support, notarization and other target platforms require separate evidence. Evaluate SDL if the adopted path blocks a required target. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Maintainer disposition #57](https://github.com/phongtrieungo/project-crystal-1/issues/57)
 
 ## ADR-003 · Versioned C ABI
 
@@ -73,7 +75,7 @@ The [Phase 01 card](https://github.com/phongtrieungo/project-crystal-1/issues/23
 
 ## ADR-011 · Early WASM feasibility gate
 
-**Proposed.** Prevent late browser incompatibility. Compare native and browser outputs for the same fixture. Record extension packaging constraints separately from standalone WASM results.
+**Experimental for Phase 02 · 2026-12-09.** Keep the Godot 4.6.1 no-thread Compatibility Web export with JavaScriptBridge and a separately compiled Crystal Wasm module as a feasibility path. On the tested Chrome configuration, the actual export reproduced the same six semantic rows as native desktop. Browser gameplay checkpoint persistence, broader browser support and Web GDExtension packaging require their own verification. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Earlier Web audit](../../research/upstream_audit/browser-feasibility.md)
 
 ## ADR-012 · Versioned save format
 
@@ -97,7 +99,7 @@ The [Phase 01 card](https://github.com/phongtrieungo/project-crystal-1/issues/23
 
 ## ADR-017 · Typed GDScript frontend
 
-**Proposed.** Reduce language and export complexity. Prototype typed bindings, errors and export paths on desktop and browser. Revisit language choice if either export fails.
+**Accepted for the Phase 02 macOS ARM64 prototype · 2026-12-09.** Use typed GDScript for input mapping, presentation state and the frontend calls into the native extension. Keep authoritative gameplay in the C core under ADR-003 and ADR-016. Use the original Lantern Ford views and PH2-P08 to verify this separation. The Web script integration stays within ADR-011's experimental scope. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Presentation #63](https://github.com/phongtrieungo/project-crystal-1/issues/63)
 
 ## ADR-018 · No network-dependent gameplay
 
