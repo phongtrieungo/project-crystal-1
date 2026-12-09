@@ -38,6 +38,9 @@ jobs:
       - name: Verify field checkpoint recovery and crossing
         id: field
         run: python3 tests/phase-02/verify_field.py > "$RUNNER_TEMP/phase02-field-evidence.json"
+      - name: Verify versioned Enhanced targeting rule and profile isolation
+        id: targeting
+        run: python3 tests/phase-02/verify_targeting.py > "$RUNNER_TEMP/phase02-targeting-evidence.json"
       - name: Upload the public party evidence report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -72,4 +75,11 @@ jobs:
         with:
           name: phase02-field-evidence
           path: ${{ runner.temp }}/phase02-field-evidence.json
+          if-no-files-found: error
+      - name: Upload the public targeting evidence report
+        if: ${{ !cancelled() && steps.targeting.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase02-targeting-evidence
+          path: ${{ runner.temp }}/phase02-targeting-evidence.json
           if-no-files-found: error

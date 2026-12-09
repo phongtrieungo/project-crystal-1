@@ -36,6 +36,10 @@ extern "C" {
 #define CRYSTAL_QUEST_SNAPSHOT_SIZE UINT32_C(20)
 #define CRYSTAL_CANONICAL_STATE_V6 UINT32_C(6)
 #define CRYSTAL_FIELD_STATE_SIZE UINT32_C(288)
+#define CRYSTAL_CANONICAL_STATE_V7 UINT32_C(7)
+#define CRYSTAL_TARGETING_STATE_SIZE UINT32_C(300)
+#define CRYSTAL_MAX_BATTLE_TARGETS UINT32_C(2)
+#define CRYSTAL_BATTLE_TARGETS_SNAPSHOT_SIZE UINT32_C(32)
 
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
@@ -68,7 +72,8 @@ enum {
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2 };
-enum { CRYSTAL_CLASSIC_V1 = 1 };
+enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
+enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
 enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2 };
 enum {
@@ -83,7 +88,11 @@ enum { CRYSTAL_TOWN_NORTH = 1, CRYSTAL_TOWN_EAST, CRYSTAL_TOWN_SOUTH, CRYSTAL_TO
 enum { CRYSTAL_KEEPER_V1 = 1, CRYSTAL_VENDOR_V1 };
 enum { CRYSTAL_TIDE_NOTICE_V1 = 1, CRYSTAL_TIDE_RELEASED_V1 };
 enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1, CRYSTAL_TONIC_V1 };
-enum { CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1, CRYSTAL_GUARDIAN_V1 };
+enum {
+    CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1 = 2, CRYSTAL_GUARDIAN_V1 = 3,
+    CRYSTAL_REED_MOTH_V1 = 4, CRYSTAL_SILT_MOTH_V1 = 5
+};
+enum { CRYSTAL_MISS_FALLEN_V1 = 1 };
 enum { CRYSTAL_BATTLE_ATTACK = 1, CRYSTAL_BATTLE_CAST, CRYSTAL_BATTLE_TONIC, CRYSTAL_BATTLE_FLEE };
 enum {
     CRYSTAL_WARDEN_V1 = 1, CRYSTAL_SPARK_V1, CRYSTAL_RANGER_V1,
@@ -105,7 +114,9 @@ enum {
     CRYSTAL_COINS_AWARDED = 13,
     CRYSTAL_GUARDIAN_DEFEATED = 14,
     CRYSTAL_CROSSING_OPENED = 15,
-    CRYSTAL_CROSSED = 16
+    CRYSTAL_CROSSED = 16,
+    CRYSTAL_MISS = 17,
+    CRYSTAL_RETARGETED = 18
 };
 
 typedef struct {
@@ -176,6 +187,19 @@ typedef struct {
 } CrystalBattleSnapshot;
 
 typedef struct {
+    uint32_t id;
+    uint32_t hp;
+} CrystalBattleTarget;
+
+typedef struct {
+    uint32_t size;
+    uint32_t active_slot;
+    uint32_t target_count;
+    CrystalBattleTarget targets[CRYSTAL_MAX_BATTLE_TARGETS];
+    uint32_t retreat_place;
+} CrystalBattleTargetsSnapshot;
+
+typedef struct {
     uint32_t size;
     uint32_t guardian_defeated;
     uint32_t crossing_open;
@@ -232,16 +256,22 @@ CrystalResult crystal_dispatch_town(CrystalCore *core, const CrystalTownCommand 
 CrystalResult crystal_get_town(const CrystalCore *core, CrystalTownSnapshot *out,
                               uint32_t out_size);
 CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleCommand *command);
+/* Initialize a named Lantern Ford v1 fixture entry (such as fallen_target) on a
+   fresh core before any party creation or commands. Emits no events. */
+CrystalResult crystal_enter_fixture_entry(CrystalCore *core, uint32_t entry);
 /* A target of zero means there is no active encounter. */
 CrystalResult crystal_get_battle(const CrystalCore *core, CrystalBattleSnapshot *out,
                                 uint32_t out_size);
+CrystalResult crystal_get_battle_targets(const CrystalCore *core,
+                                         CrystalBattleTargetsSnapshot *out,
+                                         uint32_t out_size);
 CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *out,
                                uint32_t out_size);
 
 /* Write canonical state to an exact-size caller buffer after draining the
    tick's events. A pending command or unread events return CRYSTAL_BUSY.
-   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V6
-   and CRYSTAL_FIELD_STATE_SIZE. V2–V5 writes are available while the current
+   Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V7
+   and CRYSTAL_TARGETING_STATE_SIZE. V2–V6 writes are available while the current
    state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
@@ -265,7 +295,9 @@ CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t
    damage. Read remaining HP from the same tick's battle snapshot. ITEM_USED
    carries item ID and target slot. FLED and COINS_AWARDED carry the outcome
    boolean or reward amount in value. GUARDIAN_DEFEATED, CROSSING_OPENED and CROSSED
-   carry value 1. Unused fields are zero. */
+   carry value 1. MISS carries the selected target ID in subject and miss reason
+   in value. RETARGETED carries the selected target ID in subject and the
+   redirected living target ID in value. Unused fields are zero. */
 CrystalResult crystal_poll_semantic_events(CrystalCore *core, CrystalSemanticEvent *out,
                                            uint32_t capacity, uint32_t event_size, uint32_t *count);
 

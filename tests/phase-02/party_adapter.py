@@ -21,7 +21,12 @@ TOWN_STATE_SIZE = 260
 ENCOUNTER_STATE_SIZE = 280
 QUEST_STATE_SIZE = 284
 FIELD_STATE_SIZE = 288
+TARGETING_STATE_SIZE = 300
 CLASSIC_V1 = 1
+ENHANCED_V1 = 2
+PROFILES = {"Classic@1": CLASSIC_V1, "Enhanced@1": ENHANCED_V1}
+PROFILE_NAMES = {profile_id: name for name, profile_id in PROFILES.items()}
+ENTRIES = {None: 0, "fallen_target": 1}
 LANTERN_FORD_V1 = 2
 PARTY_CREATED = 5
 PLACES = {1: "town:0,0", 2: "town:1,0", 3: "shop:0,0", 4: "trail:0,0",
@@ -30,8 +35,9 @@ DIRECTIONS = {"north": 1, "east": 2, "south": 3, "west": 4}
 ACTORS = {"keeper": 1, "vendor": 2}
 ITEMS = {"reed_blade": 1, "iron_lantern": 2}
 ITEM_NAMES = {item_id: name for name, item_id in ITEMS.items()}
-TARGETS = {"mote": 1, "wisp": 2, "guardian": 3}
+TARGETS = {"mote": 1, "wisp": 2, "guardian": 3, "reed_moth": 4, "silt_moth": 5}
 TARGET_NAMES = {target_id: name for name, target_id in TARGETS.items()}
+MISS_REASONS = {1: "fallen"}
 INTENT_ERRORS = {5: "invalid_command", 15: "invalid_member", 16: "blocked",
                  17: "unreachable", 18: "insufficient_funds", 19: "item_unavailable",
                  20: "out_of_turn", 21: "invalid_target", 22: "no_charges", 23: "crossing_locked"}
@@ -84,6 +90,15 @@ class Battle(c.Structure):
     _fields_ = [(field, U32) for field in ("size", "active_slot", "target", "target_hp", "retreat_place")]
 
 
+class BattleTarget(c.Structure):
+    _fields_ = [("id", U32), ("hp", U32)]
+
+
+class BattleTargets(c.Structure):
+    _fields_ = [("size", U32), ("active_slot", U32), ("target_count", U32),
+                ("targets", BattleTarget * 2), ("retreat_place", U32)]
+
+
 class Quest(c.Structure):
     _fields_ = [(field, U32) for field in ("size", *QUEST_FLAGS)]
 
@@ -100,7 +115,9 @@ def load_core():
         "crystal_dispatch_town": (HANDLE, c.POINTER(TownCommand)),
         "crystal_get_town": (HANDLE, c.POINTER(Town), U32),
         "crystal_dispatch_battle": (HANDLE, c.POINTER(BattleCommand)),
+        "crystal_enter_fixture_entry": (HANDLE, U32),
         "crystal_get_battle": (HANDLE, c.POINTER(Battle), U32),
+        "crystal_get_battle_targets": (HANDLE, c.POINTER(BattleTargets), U32),
         "crystal_get_quest": (HANDLE, c.POINTER(Quest), U32),
         "crystal_poll_events": (HANDLE, c.POINTER(Event), U32, U32, c.POINTER(U32)),
         "crystal_poll_semantic_events": (HANDLE, c.POINTER(SemanticEvent), U32, U32, c.POINTER(U32)),
@@ -141,21 +158,27 @@ def enable_offline():
 
 
 class Session:
-    def __init__(self, directory, tick_delay_ms=0):
+    def __init__(self, directory, tick_delay_ms=0, profile=CLASSIC_V1):
         self.core = load_core()
         self.handle = HANDLE()
         self.seed = 0
+        self.profile = profile
         self.tick_delay_ms = tick_delay_ms
         self.packs = LocalPacks(directory / "packs")
         self.slots = CheckpointStore(
-            directory / "lantern-ford-v1", payload_size=FIELD_STATE_SIZE,
-            legacy_payload_sizes=(PARTY_STATE_SIZE, TOWN_STATE_SIZE, ENCOUNTER_STATE_SIZE, QUEST_STATE_SIZE),
+            directory / "lantern-ford-v1", payload_size=TARGETING_STATE_SIZE,
+            legacy_payload_sizes=(
+                PARTY_STATE_SIZE, TOWN_STATE_SIZE, ENCOUNTER_STATE_SIZE,
+                QUEST_STATE_SIZE, FIELD_STATE_SIZE,
+            ),
         )
 
     def reset(self, args):
         seed = args["seed"]
-        if args["profile"] != "Classic@1" or type(seed) is not int or not 0 <= seed <= 0xffffffff:
+        profile = args["profile"]
+        if profile not in PROFILES or type(seed) is not int or not 0 <= seed <= 0xffffffff:
             raise ValueError("unsupported fixture profile or seed")
+        self.profile = PROFILES[profile]
         self.seed = seed
         return result()
 
@@ -182,8 +205,13 @@ class Session:
             raise
         if manifest["pack"] != LANTERN_PACK:
             raise ValueError("unsupported party pack")
-        config = Config(c.sizeof(Config), 1, LANTERN_FORD_V1, CLASSIC_V1, self.seed)
+        entry = args.get("entry")
+        if entry not in ENTRIES:
+            raise ValueError(f"unsupported fixture entry {entry!r}")
+        config = Config(c.sizeof(Config), 1, LANTERN_FORD_V1, self.profile, self.seed)
         check(self.core.crystal_create(c.byref(config), c.byref(self.handle)))
+        if entry is not None:
+            check(self.core.crystal_enter_fixture_entry(self.handle, ENTRIES[entry]))
         return result()
 
     def party(self):
@@ -196,16 +224,22 @@ class Session:
         check(self.core.crystal_get_battle(self.handle, c.byref(battle), c.sizeof(battle)))
         return battle
 
+    def battle_targets(self):
+        battle = BattleTargets()
+        check(self.core.crystal_get_battle_targets(self.handle, c.byref(battle), c.sizeof(battle)))
+        return battle
+
     def inspect(self, args):
         party = self.party()
         town = Town()
         check(self.core.crystal_get_town(self.handle, c.byref(town), c.sizeof(town)))
         counts = {"tonic": party.tonics, "reed_blade": town.reed_blades, "iron_lantern": town.iron_lanterns}
-        battle = self.battle()
+        battle = self.battle_targets()
         quest = Quest()
         check(self.core.crystal_get_quest(self.handle, c.byref(quest), c.sizeof(quest)))
         equipment = {party.members[slot].choice.name.decode("utf-8"): ITEM_NAMES[item]
                      for slot, item in enumerate(town.equipment) if item}
+        targets = {TARGET_NAMES[t.id]: t.hp for t in battle.targets[:battle.target_count]}
         state = {
             "party": [[m.choice.name.decode("utf-8"), CLASSES[m.choice.class_id], m.hp, m.power, m.charges]
                       for m in party.members[:party.count]],
@@ -213,10 +247,10 @@ class Session:
                           "equipment": equipment},
             "place": PLACES[party.place],
             "rng": party.rng,
-            "profile": {CLASSIC_V1: "Classic@1"}[party.profile],
+            "profile": PROFILE_NAMES[party.profile],
             "pack": LANTERN_PACK,
             "battle": {"active": party.members[battle.active_slot].choice.name.decode("utf-8"),
-                       "targets": {TARGET_NAMES[battle.target]: battle.target_hp}} if battle.target else None,
+                       "targets": targets} if battle.target_count else None,
             "flags": {name: bool(getattr(quest, name)) for name in QUEST_FLAGS},
         }
         return result(state={group: state[group] for group in args["groups"]})
@@ -305,7 +339,9 @@ class Session:
             return {"encounter": [TARGET_NAMES[subject]]}
         if event.event.kind in (3, 10):
             key = "hit" if event.event.kind == 3 else "spell_hit"
-            return {key: [TARGET_NAMES[subject], value, self.battle().target_hp]}
+            battle = self.battle_targets()
+            remaining = next((t.hp for t in battle.targets[:battle.target_count] if t.id == subject), 0)
+            return {key: [TARGET_NAMES[subject], value, remaining]}
         if event.event.kind == 4:
             return {"victory": {1: "trail", 2: "trail", 3: "lookout"}[subject]}
         if event.event.kind == 6:
@@ -330,13 +366,17 @@ class Session:
             return {"crossing_open": bool(value)}
         if event.event.kind == 16:
             return {"crossed": bool(value)}
+        if event.event.kind == 17:
+            return {"miss": [TARGET_NAMES[subject], MISS_REASONS[value]]}
+        if event.event.kind == 18:
+            return {"retargeted": [TARGET_NAMES[subject], TARGET_NAMES[value]]}
         raise ValueError(f"unexpected native event {event.event.kind}")
 
     def save(self, args):
         fault = args.get("fault")
         if fault not in (None, "before_replace"):
             raise ValueError(f"unsupported save fault {fault!r}")
-        payload = (c.c_uint8 * FIELD_STATE_SIZE)()
+        payload = (c.c_uint8 * TARGETING_STATE_SIZE)()
         check(self.core.crystal_write_canonical_state(self.handle, payload, len(payload)))
         saved = self.slots.write(args["slot"], bytes(payload), before_replace=fault == "before_replace")
         return result("ok" if saved else "interrupted")
@@ -404,6 +444,7 @@ def run_request(steps, root, tick_delay_ms=0):
     segment = []
     results = []
     offline = False
+    profile = "Classic@1"
     for index, step in enumerate([*steps, None]):
         op = step["op"] if step is not None else None
         if op not in (None, "reset", "restart"):
@@ -411,7 +452,7 @@ def run_request(steps, root, tick_delay_ms=0):
             continue
         if segment:
             argv = [sys.executable, str(Path(__file__).resolve()), "--worker", str(directory),
-                    "--tick-delay-ms", str(tick_delay_ms)]
+                    "--tick-delay-ms", str(tick_delay_ms), "--profile", profile]
             if offline:
                 argv.append("--offline")
             worker = subprocess.run(argv, input=json.dumps({"version": 1, "steps": segment}),
@@ -424,6 +465,7 @@ def run_request(steps, root, tick_delay_ms=0):
         if op == "reset":
             directory = root / str(index)
             offline = False
+            profile = step["args"].get("profile", "Classic@1")
             segment.append(step)
         elif op == "restart":
             results.append(result())
@@ -434,10 +476,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--profile", default="Classic@1", help=argparse.SUPPRESS)
     parser.add_argument("--tick-delay-ms", type=int, default=0)
     args = parser.parse_args()
     if args.tick_delay_ms < 0:
         parser.error("--tick-delay-ms must be nonnegative")
+    if args.profile not in PROFILES:
+        parser.error(f"unsupported profile {args.profile!r}")
     try:
         request = json.load(sys.stdin)
         if type(request["version"]) is not int or request["version"] != 1:
@@ -446,7 +491,7 @@ def main():
         if not isinstance(steps, list):
             raise ValueError("steps must be an array")
         if args.worker is not None:
-            output = Session(args.worker, args.tick_delay_ms).run(steps, args.offline)
+            output = Session(args.worker, args.tick_delay_ms, PROFILES[args.profile]).run(steps, args.offline)
         else:
             with tempfile.TemporaryDirectory(prefix="crystal-party-") as directory:
                 output = run_request(steps, Path(directory), args.tick_delay_ms)
