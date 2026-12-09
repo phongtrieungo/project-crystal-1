@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol="crystal_frontend_init"
+compatibility_minimum="4.6.1"
+
+[libraries]
+macos.arm64="res://libcrystal_frontend.dylib"

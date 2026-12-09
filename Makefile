@@ -13,7 +13,7 @@ SHARED_FLAGS = -shared
 CLIENT_RPATH = -Wl,-rpath,'$$ORIGIN'
 endif
 
-.PHONY: phase01 phase01-check phase01-package phase02-party-check phase02-town-check phase02-encounter-check phase02-quest-check phase02-field-check
+.PHONY: phase01 phase01-check phase01-package phase02-party-check phase02-town-check phase02-encounter-check phase02-quest-check phase02-field-check phase02-presentation-check
 
 phase01: $(BUILD_DIR)/headless-adapter $(BUILD_DIR)/abi-client
 
@@ -70,3 +70,7 @@ phase02-quest-check: phase02-encounter-check
 
 phase02-field-check: phase02-quest-check
 	$(PYTHON) specs/phase-02/check.py --case PH2-P07 -- "$(abspath $(BUILD_DIR)/party-adapter)"
+
+phase02-presentation-check:
+	@test -n "$(GODOT)" || (echo "Set GODOT=/path/to/Godot (4.6.1.stable.official.14d19694e)" >&2; exit 1)
+	$(PYTHON) tests/phase-02/verify_presentation.py --godot "$(GODOT)"
