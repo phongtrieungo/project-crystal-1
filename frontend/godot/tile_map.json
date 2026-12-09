@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "fixture": "lantern-ford@1",
+  "note": "Visual tile-to-3D placement only. Collision, transitions and rules remain owned by CrystalCore.",
+  "places": {
+    "1": {"id": "town:0,0", "pos": [-3.0, 0.0, 1.0], "terrain": "terrain.cobble", "zone": "town"},
+    "2": {"id": "town:1,0", "pos": [-0.5, 0.0, 1.0], "terrain": "terrain.cobble", "zone": "town"},
+    "3": {"id": "shop:0,0", "pos": [2.2, 0.0, -0.4], "terrain": "terrain.shop_floor", "zone": "shop"},
+    "4": {"id": "trail:0,0", "pos": [-0.5, 0.0, 3.4], "terrain": "terrain.grass", "zone": "trail"},
+    "5": {"id": "trail:1,0", "pos": [1.9, 0.0, 3.4], "terrain": "terrain.grass", "zone": "trail"},
+    "6": {"id": "trail:2,0", "pos": [4.3, 0.0, 3.4], "terrain": "terrain.grass", "zone": "trail"},
+    "7": {"id": "trail:3,0", "pos": [6.7, 0.0, 3.4], "terrain": "terrain.grass", "zone": "trail"},
+    "8": {"id": "lookout:0,0", "pos": [1.9, 0.0, 1.2], "terrain": "terrain.stone", "zone": "lookout"},
+    "9": {"id": "far_bank:0,0", "pos": [6.7, 0.0, 5.8], "terrain": "terrain.bridge", "zone": "far_bank"}
+  }
+}

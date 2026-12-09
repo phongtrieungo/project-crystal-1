@@ -1,0 +1,17 @@
+config_version=5
+
+[application]
+
+config/name="Project Crystal · Lantern Ford HD-2D"
+run/main_scene="res://main.tscn"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.11, 0.16, 0.22, 1)
