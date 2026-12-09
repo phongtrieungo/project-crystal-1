@@ -1,0 +1,11 @@
+config_version=5
+[application]
+config/name="Crystal Phase 02 Probe"
+run/main_scene="res://probe.tscn"
+[display]
+window/size/viewport_width=800
+window/size/viewport_height=520
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.13, 0.21, 0.25, 1)

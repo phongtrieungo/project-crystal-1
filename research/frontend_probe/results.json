@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "issue": 57,
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "steps": [
+    {
+      "name": "revision",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "godot-version",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "emcc-version",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "cc-version",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "dump-interface",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "compile-native",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "desktop-editor-scan",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "missing-native-library",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true
+    },
+    {
+      "name": "desktop-rendered",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "macos-arm64-only-export",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true
+    },
+    {
+      "name": "macos-universal-host-export",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "macos-unpack",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "macos-signature",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "macos-extension-architecture",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "macos-packaged-runtime",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "compile-wasm",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "web-import",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "web-export",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    },
+    {
+      "name": "wrong-browser-intent",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true
+    },
+    {
+      "name": "browser-replay",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true
+    }
+  ],
+  "revision": "cbc5ce723642074598ac2c25d2bf5d24ff1a7b4e",
+  "godot": "4.6.1.stable.official.14d19694e",
+  "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.21 (d6f42310010ddec0753a69bab01a4b33aae255b7)",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "web_template_sha256": "565e7f86067175b76e953223c5dc84179709e2417b1aece8d6cfcca8baa91bc6",
+  "desktop_renderer": "OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M3 Pro",
+  "desktop_trace_rows": 6,
+  "macos_package": {
+    "trace_rows": 6,
+    "archive_bytes": 62449653,
+    "template_sha256": "a6d51d2b650091ab7073c15e9e6faf01c0e972648edb2e99952735c6befae00e",
+    "arm64_lit_sha256": "bfcf54d2a0ab8c04eca487cf366effba268f45c948bd9268dadaebc473180315"
+  },
+  "browser": "Browser Chrome/158.0.8127.108",
+  "browser_trace_rows": 6,
+  "wasm_bytes": {
+    "core.wasm": 20638,
+    "index.wasm": 37685705
+  },
+  "captures": {
+    "entry.png": "659e5b6379d97c58a395fbf72f40b9e6443657f77faf225af141e5be9c752faf",
+    "lit.png": "bfcf54d2a0ab8c04eca487cf366effba268f45c948bd9268dadaebc473180315",
+    "dim.png": "b635ee503307b829362248bea971e08a49e212a94c4f7ad11a2e495e7826ff90",
+    "browser.png": "2c9bf94894f0f0fd5300b79368af120ee514e7f00870a995d31c652c5a07157f"
+  },
+  "passed": true,
+  "core_baseline": "2b6a65c65ded2139badfd0aa07dd538b748f421e",
+  "manual_capture_check": {
+    "size": "800x520",
+    "visible_in_native_lit_and_dim": [
+      "doorway",
+      "keeper marker",
+      "actor marker",
+      "battle target",
+      "HUD"
+    ]
+  },
+  "separate_import_only_observation": {
+    "revision": "b262b16cca998d0e53e5d8787091bad6185f22eb",
+    "actual_exit": 134,
+    "diagnostic": "SIGSEGV during editor cleanup in EditorHelp::_gen_extensions_docs"
+  }
+}
