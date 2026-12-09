@@ -559,6 +559,15 @@ func run_scripted_showcase() -> void:
 	if cap_dir != "":
 		await capture_png(cap_dir.path_join("battle_night_reduced.png"))
 
+	var metrics := {
+		"resolution": [get_viewport().size.x, get_viewport().size.y],
+		"fps": Performance.get_monitor(Performance.TIME_FPS),
+		"process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		"static_memory_bytes": OS.get_static_memory_usage(),
+		"static_memory_peak_bytes": OS.get_static_memory_peak_usage(),
+		"uptime_ms": Time.get_ticks_msec(),
+	}
+	print("SHOWCASE_METRICS " + JSON.stringify(metrics))
 	print("SHOWCASE_TRACE " + JSON.stringify(showcase_trace))
 	get_tree().quit(0)
 
