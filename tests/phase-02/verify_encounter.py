@@ -32,7 +32,7 @@ def with_saves(rows, offset=0, prefix="tick"):
 
 def state_hash(slots, name):
     payload = (slots / f"{name}.checkpoint").read_bytes()[40:]
-    require((len(payload), payload[0]), (288, 6), "current canonical payload")
+    require((len(payload), payload[0]), (300, 7), "current canonical payload")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -93,7 +93,7 @@ def check_rng_fault(checks, built, mutant):
     for name in ("party-adapter", "checkpoint_store.py", "local_import.py"):
         shutil.copy2(built / name, mutant)
     source = CORE.read_text(encoding="utf-8")
-    boundary = "if (command->target != core->battle_target) {"
+    boundary = "if (find_battle_target(core, command->target) < 0) {"
     if source.count(boundary) != 1:
         raise RuntimeError("could not locate invalid-target rejection for fault injection")
     modified = mutant / "crystal_rejected_target_draw.c"

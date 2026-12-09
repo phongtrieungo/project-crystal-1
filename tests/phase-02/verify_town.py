@@ -80,7 +80,7 @@ def check_persistence(adapter, root):
                               ("before_purchase", "after_purchase")):
             require(checkpoint(before), checkpoint(after), f"rejected command changed canonical state ({before})")
         saved = checkpoint("camp")
-        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (328, 6), "current envelope format")
+        require((len(saved), struct.unpack_from("<I", saved, 40)[0]), (340, 7), "current envelope format")
         require((slots / "camp.previous").read_bytes()[40:44], struct.pack("<I", 2), "V2 previous-good slot")
 
         restored = worker(adapter, directory, [
