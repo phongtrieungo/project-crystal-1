@@ -12,6 +12,7 @@ PROBE = Path(__file__).resolve().parent
 ROOT = PROBE.parents[1]
 ENGINE = "4.6.1.stable.official.14d19694e"
 TEMPLATE_SHA256 = "565e7f86067175b76e953223c5dc84179709e2417b1aece8d6cfcca8baa91bc6"
+MAC_TEMPLATE_SHA256 = "a6d51d2b650091ab7073c15e9e6faf01c0e972648edb2e99952735c6befae00e"
 
 
 def digest(path):
@@ -38,13 +39,51 @@ def last_trace(output):
     return json.loads(traces[-1]) if traces else []
 
 
+def verify_macos_package(args, work, steps, desktop, expected):
+    if digest(args.mac_template) != MAC_TEMPLATE_SHA256:
+        raise RuntimeError("macOS export template does not match the tested member")
+    project = desktop / "project.godot"
+    with project.open("a", encoding="utf-8") as stream:
+        stream.write("textures/vram_compression/import_etc2_astc=true\n")
+    preset = (PROBE / "macos_export.cfg").read_text(encoding="utf-8")
+    preset += f'custom_template/release="{args.mac_template}"\n'
+    path = desktop / "export_presets.cfg"
+    archive = work / "CrystalProbe.zip"
+    command = [args.godot, "--headless", "--path", desktop,
+               "--log-file", work / "macos-export.log", "--export-release", "macOS", archive]
+    path.write_text(preset + 'binary_format/architecture="arm64"\n', encoding="utf-8")
+    run(work, steps, "macos-arm64-only-export", command,
+        expected=1, contains='Requested template binary "godot_macos_release.arm64" not found')
+    path.write_text(preset + 'binary_format/architecture="universal"\n', encoding="utf-8")
+    run(work, steps, "macos-universal-host-export", command)
+    destination = work / "unpacked"
+    run(work, steps, "macos-unpack", ["ditto", "-x", "-k", archive, destination])
+    bundle = destination / "Crystal Phase 02 Probe.app"
+    run(work, steps, "macos-signature", ["codesign", "--verify", "--deep", "--strict", bundle])
+    run(work, steps, "macos-extension-architecture",
+        ["lipo", "-archs", bundle / "Contents/Frameworks/libcrystal_probe.dylib"], contains="arm64")
+    captures = work / "packaged-captures"
+    captures.mkdir()
+    output = run(work, steps, "macos-packaged-runtime", [
+        bundle / "Contents/MacOS/Crystal Phase 02 Probe", "--resolution", "800x520", "--position", "30,30",
+        "--log-file", work / "packaged.log", "--quit-after", 600, "--",
+        "--scripted", "--capture-dir", captures,
+    ])
+    if last_trace(output) != expected or not (captures / "lit.png").is_file():
+        raise RuntimeError("packaged app did not produce the expected native trace and rendered capture")
+    return {"trace_rows": len(expected), "archive_bytes": archive.stat().st_size,
+            "template_sha256": MAC_TEMPLATE_SHA256, "arm64_lit_sha256": digest(captures / "lit.png")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("godot", "emcc", "web-template", "chrome", "work"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--mac-template", type=Path, help="official matching templates/macos.zip")
     args = parser.parse_args()
     for name, path in vars(args).items():
-        setattr(args, name, path.resolve())
+        if path is not None:
+            setattr(args, name, path.resolve())
     work = args.work
     work.mkdir(parents=True, exist_ok=True)
     if any(work.iterdir()):
@@ -107,6 +146,8 @@ def main():
             if not (captures / name).is_file():
                 raise RuntimeError(f"missing desktop capture {name}")
         report["desktop_trace_rows"] = len(native_trace)
+        if args.mac_template is not None:
+            report["macos_package"] = verify_macos_package(args, work, steps, desktop, expected)
 
         run(work, steps, "compile-wasm", [
             args.emcc, "-O2", include, *engine_sources, "--no-entry", "-sMODULARIZE=1",
