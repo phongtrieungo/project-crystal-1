@@ -46,4 +46,4 @@ For Phase 02, use the [opening-slice contract](../../specs/phase-02/README.md) t
 
 For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [checker evidence](campaign-contract.md) for the synthetic checkpoints and remaining regional and private checks.
 
-For Phase 04, see the [platform and release contract](../../specs/phase-04/README.md) and its [synthetic checker evidence](platform-release-contract.md).
+Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits.

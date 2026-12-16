@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "records": {
+    "A01-S01": {
+      "origin": "project-original",
+      "author": "synthetic author",
+      "sources": "fixture/source-inventory",
+      "rights": "fixture/review",
+      "evidence": "fixture/checks",
+      "negative": "fixture/missing-source",
+      "result": "pass"
+    }
+  }
+}

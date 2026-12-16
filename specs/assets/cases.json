@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "cases": {
+    "A01-S01": {
+      "title": "Specify the original asset production contract",
+      "requires": [],
+      "accept": "Map all 36 scenarios to independently authored acceptance checks, review responsibilities and phase dependencies. Separate manifest checks from visual, audio, integration and clearance evidence.",
+      "regression": "Reject unknown origin, an omitted source reference and a missing prerequisite. Verify a corrected synthetic record with first-failure diagnostics."
+    },
+    "A01-S02": {
+      "title": "Approve the pixel scale, palette and camera guide",
+      "requires": [
+        "A01-S01"
+      ],
+      "accept": "Review four facing directions at a doorway, terrain edge and battle target in daylight and night. Check nearest sampling, silhouettes and stable foot contact at the proposed orthographic camera angles.",
+      "regression": "Demonstrate a half-pixel drift or low-contrast outline, then show the corrected result at two scales. Treat the proposed sizes as trials."
+    },
+    "A01-S03": {
+      "title": "Build a repeatable source-to-pack validation pipeline",
+      "requires": [
+        "A01-S02"
+      ],
+      "accept": "Export an original synthetic sprite, mesh and sound twice from clean inputs. Compare normalized manifests and payload hashes and round-trip IDs through a local offline loader.",
+      "regression": "Reject duplicate IDs, missing provenance, wrong frame bounds and broken pack references before replacing a working pack."
+    },
+    "A02-S01": {
+      "title": "Design six original class silhouettes and promotions",
+      "requires": [
+        "A01-S03"
+      ],
+      "accept": "Review twelve labeled silhouettes on light and dark backgrounds. Distinguish each role and promotion using shape, value and equipment cues at game scale.",
+      "regression": "Remove color cues and flag any ambiguous class pair or promotion that changes foot position."
+    },
+    "A02-S02": {
+      "title": "Animate four-direction party and NPC movement",
+      "requires": [
+        "A02-S01"
+      ],
+      "accept": "Play a square route, stop, reverse and cross a doorway with multiple party orders. Verify continuous foot anchors, facing and stable sorting behind scenery.",
+      "regression": "Catch a missing direction or drifting pivot. Confirm speed changes preserve the same tile trace."
+    },
+    "A02-S03": {
+      "title": "Animate battle actions and verify the character atlas",
+      "requires": [
+        "A02-S02"
+      ],
+      "accept": "Replay a seeded encounter at normal and reduced motion. Check party order, gear anchors, event ordering and atlas coverage for every role.",
+      "regression": "Reject an unmapped action and prove animation completion cannot award an extra turn or advance RNG."
+    },
+    "A03-S01": {
+      "title": "Create seamless ground, path and shoreline tiles",
+      "requires": [
+        "A01-S03"
+      ],
+      "accept": "Render a synthetic adjacency grid including inner corners, slopes and repeated edges. Inspect seams at approved scales and compare the collision grid with the source.",
+      "regression": "Deliberately omit one corner variant and report its terrain key and grid coordinate."
+    },
+    "A03-S02": {
+      "title": "Generate forests, rocks and mountain silhouettes",
+      "requires": [
+        "A03-S01"
+      ],
+      "accept": "Repeat two seeds and compare per-seed output hashes, walkable paths and actor visibility by day and night.",
+      "regression": "Place a canopy over a required interaction. Restore visibility without moving the interaction tile."
+    },
+    "A03-S03": {
+      "title": "Animate rivers, sea and coastal transitions",
+      "requires": [
+        "A03-S02"
+      ],
+      "accept": "Demonstrate continuous flow from a river to the sea, including shore edges, bridge shadows and a landing marker. Compare two quality settings and frame timings.",
+      "regression": "Detect scrolling seams and obscured landing tiles. Disable reflections and verify unchanged travel eligibility."
+    },
+    "A04-S01": {
+      "title": "Build modular houses, shops and castle exteriors",
+      "requires": [
+        "A03-S03"
+      ],
+      "accept": "Assemble a house, shop, inn and castle entrance. Check roof cutaway, door pivots, foreground sorting and aligned thresholds from both approaches.",
+      "regression": "Report an off-grid entrance and prove the corrected mesh respects core-owned collision."
+    },
+    "A04-S02": {
+      "title": "Furnish readable interiors and interaction points",
+      "requires": [
+        "A04-S01"
+      ],
+      "accept": "Enter and exit a house, inn and shop. Verify entrance alignment, camera framing, visible NPCs and usable counters at two text sizes.",
+      "regression": "Catch a prop hiding a vendor or return path. Confirm repeated visits preserve inventory and purchase results."
+    },
+    "A04-S03": {
+      "title": "Assemble streets, bridges and a playable town route",
+      "requires": [
+        "A04-S02"
+      ],
+      "accept": "Walk from the town edge into a furnished house, return and cross the bridge. Compare locked and unlocked states and verify visibility under both lighting setups.",
+      "regression": "Show a mismatched bridge state is detected. Assert the renderer cannot unlock the crossing or duplicate rewards."
+    },
+    "A05-S01": {
+      "title": "Model cave mouths, tunnels and elevation changes",
+      "requires": [
+        "A03-S03"
+      ],
+      "accept": "Traverse the entrance both ways and follow a winding path under the approved camera. Check actor visibility and tile-edge continuity.",
+      "regression": "Detect occlusion at a tight corner and verify the fix leaves walkable coordinates unchanged."
+    },
+    "A05-S02": {
+      "title": "Create ruins, temples and interactive dungeon props",
+      "requires": [
+        "A05-S01"
+      ],
+      "accept": "Dress a ruin and a temple room. Replay open, closed and restored prop states and verify each semantic flag selects the intended appearance.",
+      "regression": "Detect a restored chest rendered as unopened. Confirm presentation cannot issue rewards."
+    },
+    "A05-S03": {
+      "title": "Verify lava, underground water and low-light routes",
+      "requires": [
+        "A05-S02"
+      ],
+      "accept": "Follow a complete cave-to-ruin route in dim light, reduced motion and low quality. Identify hazards, exits and interactive props without color alone.",
+      "regression": "Disable glow and particles to expose unreadable boundaries. Preserve collision, damage events and replay hashes."
+    },
+    "A06-S01": {
+      "title": "Design original enemy families and size tiers",
+      "requires": [
+        "A02-S03"
+      ],
+      "accept": "Render a mixed formation at minimum supported size. Verify each target and selection marker remains distinguishable from the terrain and neighboring actors.",
+      "regression": "Catch a cropped large opponent and ambiguous overlapping target anchors."
+    },
+    "A06-S02": {
+      "title": "Animate enemy actions, impacts and defeat",
+      "requires": [
+        "A06-S01"
+      ],
+      "accept": "Replay simultaneous targets, a miss, a hit and a defeat. Compare normal and shortened animation with identical actor selection and remaining HP.",
+      "regression": "Detect a second defeat cue or a disappearing active target. Verify a skipped clip cannot change battle state."
+    },
+    "A06-S03": {
+      "title": "Stage original boss encounters and readable transitions",
+      "requires": [
+        "A06-S02"
+      ],
+      "accept": "Check the largest formation, target cursor, action cues and HUD on narrow and wide layouts, then replay with reduced motion.",
+      "regression": "Reject a blocked target or repeated transition after restoring a checkpoint. Require identical reward and event traces."
+    },
+    "A07-S01": {
+      "title": "Create skiffs, ships and water travel animation",
+      "requires": [
+        "A03-S03"
+      ],
+      "accept": "Show turns, idle and travel across a river and the sea. Keep the hull aligned to the travel tile with wakes off and on.",
+      "regression": "Detect a wake detached from its boat and prevent boarding visuals on a rejected move."
+    },
+    "A07-S02": {
+      "title": "Build airship flight and landing visuals",
+      "requires": [
+        "A07-S01"
+      ],
+      "accept": "Render takeoff, travel and landing over valid, blocked and coastal tiles. Match height cues and shadow anchors to movement events.",
+      "regression": "Simulate an invalid landing. Check that no landing animation implies a successful state change."
+    },
+    "A07-S03": {
+      "title": "Connect docks, landmarks and travel state changes",
+      "requires": [
+        "A07-S02"
+      ],
+      "accept": "Follow a synthetic foot-to-skiff-to-flight route, restore at a regional boundary and compare ownership, active vehicle, landmark states and camera anchors.",
+      "regression": "Detect duplicate vehicles after restore or a landmark visible before its activation event."
+    },
+    "A08-S01": {
+      "title": "Define spell, hit and status cue timing",
+      "requires": [
+        "A06-S03"
+      ],
+      "accept": "Trace one successful hit, a miss, a redirected attack and an interruption. Identify cue start, peak, end and the reduced-motion alternative.",
+      "regression": "Reject a cue for a fallen or wrong target and verify skipped animation never schedules gameplay actions."
+    },
+    "A08-S02": {
+      "title": "Author elemental, healing and status effects",
+      "requires": [
+        "A08-S01"
+      ],
+      "accept": "Preview each effect against light and dark terrain and mixed formations. Keep damage labels, cursors and silhouettes clear at both quality levels.",
+      "regression": "Remove color and particles and verify essential effect identity remains visible. Flag effects that outlive the resolved status."
+    },
+    "A08-S03": {
+      "title": "Verify battle and ambient effects across motion settings",
+      "requires": [
+        "A08-S02"
+      ],
+      "accept": "Replay a busy encounter at two speeds and two quality levels. Compare frame costs, event order, cleanup and canonical state across transitions.",
+      "regression": "Catch a leaked emitter after scene change or an extra impact after resume. Confirm a quiet alternative to repeated flashes."
+    },
+    "A09-S01": {
+      "title": "Design a scalable menu and HUD component kit",
+      "requires": [
+        "A01-S03"
+      ],
+      "accept": "Inspect import, formation, shop, battle and save screens on narrow and wide layouts. Verify large text, keyboard focus and controller navigation.",
+      "regression": "Catch truncated long labels and a hidden focus ring. Supply an alternate layout that preserves every action."
+    },
+    "A09-S02": {
+      "title": "Draw equipment, inventory, spell and status icon sets",
+      "requires": [
+        "A09-S01"
+      ],
+      "accept": "Review the proposed 24×24 grid at native and scaled sizes. Check every fixture key, high contrast and distinguishable states without hue.",
+      "regression": "Reject duplicate IDs and misleading icons for unknown items. Confirm a visible fallback with a readable label."
+    },
+    "A09-S03": {
+      "title": "Integrate portraits and verify interface accessibility",
+      "requires": [
+        "A09-S02"
+      ],
+      "accept": "Test rearranged party order, promotion, save reload, large text and reduced motion. Verify portrait identity, controller focus and touch hit areas.",
+      "regression": "Inject a swapped portrait or a narrow layout hiding confirmation. Require a specific diagnostic and corrected navigation route."
+    },
+    "A10-S01": {
+      "title": "Define an original sound palette and event map",
+      "requires": [
+        "A01-S03"
+      ],
+      "accept": "Trace one town, cave and battle sequence. Identify simultaneous voices, music transitions, mute behavior and independent visual equivalents for required cues.",
+      "regression": "Detect an unowned sample or a mandatory audio-only interaction. Require a source record and accessible alternative."
+    },
+    "A10-S02": {
+      "title": "Compose and export original area and battle themes",
+      "requires": [
+        "A10-S01"
+      ],
+      "accept": "Render twice from recorded inputs. Compare duration, approved loudness limits, loop endpoints and transitions over multiple repeats.",
+      "regression": "Flag clipping, audible loop seams or an unrecorded sample source before packaging."
+    },
+    "A10-S03": {
+      "title": "Synthesize sound effects and verify the runtime mix",
+      "requires": [
+        "A10-S02"
+      ],
+      "accept": "Exercise simultaneous actions, pause, mute, restart and scene changes. Verify bus persistence, voice bounds and identical gameplay with all audio disabled.",
+      "regression": "Detect a doubled hit sound or a stale loop after scene change. Confirm visible feedback remains with sound off."
+    },
+    "A11-S01": {
+      "title": "Integrate an original playable HD-2D showcase",
+      "requires": [
+        "A04-S03",
+        "A05-S03",
+        "A07-S03",
+        "A08-S03",
+        "A09-S03",
+        "A10-S03"
+      ],
+      "accept": "Walk indoors and back, board a skiff, enter a cave and resolve an encounter. Verify each asset lookup and compare the core trace with a headless replay.",
+      "regression": "Remove a mapped asset and report its first missing ID. Confirm camera or presentation settings cannot change the route."
+    },
+    "A11-S02": {
+      "title": "Polish day and night lighting, camera and depth",
+      "requires": [
+        "A11-S01"
+      ],
+      "accept": "Review matched day and night frames at a doorway, pier, cave turn and battle formation. Test standard and low settings with scaled text.",
+      "regression": "Disable bloom and dynamic shadows. Reject occluded targets, unreadable paths and unstable foot or shadow anchors."
+    },
+    "A11-S03": {
+      "title": "Profile the integrated route and verify replay parity",
+      "requires": [
+        "A11-S02"
+      ],
+      "accept": "Record sustained runs at identical checkpoints and compare hashes, event sequences and input reachability across quality, sound and motion settings. Report measured gaps separately from targets.",
+      "regression": "Detect an injected over-budget frame sequence and a divergent semantic hash. Do not claim untested platform support."
+    },
+    "A12-S01": {
+      "title": "Reconcile every source, generated file and rights record",
+      "requires": [
+        "A11-S03"
+      ],
+      "accept": "Resolve every shipped derivative to approved project-authored sources. Match manifest digests to the candidate and prepare required notices for each asset category.",
+      "regression": "Reject an unknown source, external sample, missing notice or changed digest and report the offending ID. Keep unapproved files quarantined."
+    },
+    "A12-S02": {
+      "title": "Run clean rebuilds and visual and audio regressions",
+      "requires": [
+        "A12-S01"
+      ],
+      "accept": "Include all eleven preceding phase inventories, two quality profiles, day and night, reduced motion, silent mode and a fresh-process restore. Record thresholds and first differences.",
+      "regression": "Introduce one missing frame and one damaged loop. Fail each independently and verify the unmodified pack passes with the same underlying game trace."
+    },
+    "A12-S03": {
+      "title": "Hand the verified asset pack to Phase 04 packaging",
+      "requires": [
+        "A12-S02"
+      ],
+      "accept": "Install the candidate offline in a clean staging build. Confirm final inventory matches the clearance list, previous-good recovery works and known gaps have owners. Link sign-off to #26.",
+      "regression": "Tamper with the staged pack or omit a notice. Refuse the handoff until corrected. This story does not authorize publishing."
+    }
+  }
+}
