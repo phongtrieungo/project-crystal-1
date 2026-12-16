@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "cases": {
+    "PH3-C01": ["classic", "passage"],
+    "PH3-C02": ["classic", "passage", "training"],
+    "PH3-C03": ["classic", "passage", "training", "summit"],
+    "PH3-C04": ["classic", "passage", "training", "summit", "ending"],
+    "PH3-C05": ["classic", "passage", "training", "summit", "ending",
+                "enhanced", "passage", "training", "redirect", "ending"]
+  },
+  "segments": {
+    "classic": [
+      ["start", {"pack":"windward@1","seed":7,"profile":"Classic@1"}, "ok", ["arrived"], {
+        "profile":"Classic@1","place":"quay","skiff":false,"class":"spark",
+        "charges":1,"rod":"bag","hp":null,"turn":null,"draws":0,
+        "seal":false,"coins":0,"ended":false
+      }]
+    ],
+    "enhanced": [
+      ["start", {"pack":"windward@1","seed":7,"profile":"Enhanced@1"}, "ok", ["arrived"], {
+        "profile":"Enhanced@1","place":"quay","skiff":false,"class":"spark",
+        "charges":1,"rod":"bag","hp":null,"turn":null,"draws":0,
+        "seal":false,"coins":0,"ended":false
+      }]
+    ],
+    "passage": [
+      ["sail", {}, "skiff_required", [], {}],
+      ["claim_skiff", {}, "ok", ["skiff_acquired"], {"skiff":true}],
+      ["claim_skiff", {}, "already_owned", [], {}],
+      ["sail", {}, "ok", ["sailed","arrived"], {"place":"spire"}],
+      ["open_gate", {}, "seal_required", [], {}]
+    ],
+    "training": [
+      ["equip", {"member":"Neri","item":"rod"}, "class_required", [], {}],
+      ["promote", {"member":"Neri"}, "ok", ["promoted"], {"class":"conductor"}],
+      ["equip", {"member":"Neri","item":"rod"}, "ok", ["equipped"], {"rod":"Neri"}],
+      ["challenge", {}, "ok", ["battle_started"], {"hp":[0,8],"turn":"Neri"}],
+      ["cast", {"target":1}, "ok", ["charge_spent","hit"], {"charges":0,"hp":[0,4],"turn":"Ira","draws":1}],
+      ["wait", {}, "ok", ["waited"], {"turn":"Neri"}],
+      ["cast", {"target":1}, "no_charges", [], {}]
+    ],
+    "summit": [
+      ["wait", {}, "ok", ["waited"], {"turn":"Ira"}],
+      ["attack", {"target":0}, "ok", ["miss"], {"turn":"Neri"}],
+      ["attack", {"target":1}, "ok", ["hit","victory","seal_awarded","coins_awarded"], {
+        "hp":null,"turn":null,"draws":2,"seal":true,"coins":5
+      }],
+      ["challenge", {}, "cleared", [], {}]
+    ],
+    "redirect": [
+      ["wait", {}, "ok", ["waited"], {"turn":"Ira"}],
+      ["attack", {"target":0}, "ok", ["retargeted","hit","victory","seal_awarded","coins_awarded"], {
+        "hp":null,"turn":null,"draws":2,"seal":true,"coins":5
+      }],
+      ["challenge", {}, "cleared", [], {}]
+    ],
+    "ending": [
+      ["save", {"slot":1}, "ok", [], {}],
+      ["restart", {"slot":1}, "ok", [], {}],
+      ["challenge", {}, "cleared", [], {}],
+      ["open_gate", {}, "ok", ["arrived","ending"], {"place":"beacon","ended":true}],
+      ["open_gate", {}, "finished", [], {}]
+    ]
+  }
+}
