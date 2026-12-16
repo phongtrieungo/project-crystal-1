@@ -1,4 +1,4 @@
-name: Phase 03 dependency sync
+name: Project story dependency sync
 
 on:
   schedule:
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Reconcile Phase 03 Project fields
+      - name: Reconcile Phase 03, Phase 04 and A01–A12 dependencies
         env:
           GH_TOKEN: ${{ secrets.PHASE03_PROJECT_TOKEN }}
         run: |
@@ -47,4 +47,4 @@ jobs:
             echo "::error::Set the PHASE03_PROJECT_TOKEN Actions secret before running sync."
             exit 1
           fi
-          python3 tools/phase03_dependencies.py --apply
+          python3 tools/phase03_dependencies.py --all-views --apply
