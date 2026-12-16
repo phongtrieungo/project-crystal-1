@@ -1,24 +1,32 @@
-# Phase 03 dependency sync
+# Project story dependency sync
 
-[Operations #100](https://github.com/phongtrieungo/project-crystal-1/issues/100) moves the local dependency refresh for [Phase 03](https://github.com/users/phongtrieungo/projects/9/views/3) to [GitHub Actions](../../.github/workflows/phase03-dependencies.yml). Baseline `972b2bc5b02986db7b6913172dd2e66839b9d3d4`. This changes tracking only.
+[Operations #173](https://github.com/phongtrieungo/project-crystal-1/issues/173) extends the [Phase 03 workflow from #100](https://github.com/phongtrieungo/project-crystal-1/issues/100) at `b5385af550001181021a062140d6609eae4befe2`. The [workflow](../../.github/workflows/phase03-dependencies.yml) keeps its filename, credential and concurrency group so existing dispatches keep working.
+
+| Project scope | Direct parent issues | Views |
+|---|---|---|
+| Campaign | [#25](https://github.com/phongtrieungo/project-crystal-1/issues/25) | [Phase 03](https://github.com/users/phongtrieungo/projects/9/views/3) |
+| Platform and release | [#26](https://github.com/phongtrieungo/project-crystal-1/issues/26) | [Phase 04](https://github.com/users/phongtrieungo/projects/9/views/4) |
+| Original assets | #120 through #131 | [A01–A12 view index](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) |
+
+The [script](../../tools/phase03_dependencies.py) reads open and completed stories in these 14 views. New direct children enter scope when added to the Project. Parent cards, unrelated items and review issues outside the views stay unchanged. Edit native issue relationships to change dependencies. For example, #117 lists #169 under **Depends on** and #169 lists #117 under **Required by**. Removing the relationship updates both sides. An empty set displays an em dash.
 
 ## Operation
 
-The [sync script](../../tools/phase03_dependencies.py) reads direct children of #25 in the Project, including completed stories. Native issue relationships own both columns. An issue's prerequisites populate **Depends on** and its downstream issues populate **Required by**. Empty sets display an em dash. The job compares before writing and checks updated values against fresh reads. It never edits relationships, status or membership.
+Scheduled runs are requested at minutes 13 and 43 of each hour. GitHub may delay them. Manual and scheduled jobs share a concurrency group. Only the main branch of this repository can run the write job. Pull requests exercise synthetic tests without Project credentials.
 
-The schedule requests runs at minutes 13 and 43 UTC. GitHub may delay scheduled jobs. For an immediate refresh, run `gh workflow run phase03-dependencies.yml --ref main` after merge. Scheduled and manual jobs share one concurrency group. Pull requests run only synthetic tests. No laptop is needed after activation.
+1. Store a dedicated, expiring classic token with the `project` scope in the repository Actions secret `PHASE03_PROJECT_TOKEN`. All views belong to the same private Project. Keep credentials out of issue bodies, logs and local files. See [GitHub Project authentication](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions).
+2. After merge, run `gh workflow run phase03-dependencies.yml --ref main` or wait for the schedule. Verify the **sync** job succeeded and checked 14 views. Compare the story count to the current Project and record the run URL and revision on #173. The original local fallback covers only Phase 03.
+3. On failure check token expiry, Project access and the view filters. All views must pass validation before writes begin. An empty view, changed parent filter, missing field, duplicate item, private dependency or incomplete connection stops the plan. If a view was deliberately recreated, review its new ID and update the mapping before retrying. A failed mutation can leave partial updates. Rerun to reconcile remaining differences. Verify read-back before relying on the columns.
 
-1. The maintainer stores a dedicated, expiring classic token with the `project` scope as the repository Actions secret `PHASE03_PROJECT_TOKEN`. This user-owned Project is private and the source repository is public. Keep credentials out of issue bodies, logs and local files. See [GitHub Project authentication](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions).
-2. After review and merge, dispatch on main. Check the **sync** job ran, its story count matches the view and it verified the result. Record the run URL and SHA on #100. Pause the local Codex automation **Sync Phase 03 dependencies** only after that success.
-3. On failure check token expiry, Project access, view filter and field identities. Incomplete reads or private dependencies halt the plan before any writes. For partial writes, correct the cause and rerun. If necessary disable this workflow and resume the local fallback. Rotate the credential before expiry.
+## Verification
 
-## Evidence and limits
-
-From the repository root with Python 3 and authenticated GitHub CLI, run the following checks.
+From the repository root with Python 3 and authenticated GitHub CLI, run these checks.
 
 ```sh
 python3 -m unittest discover -s tests -p test_phase03_dependencies.py -v
-python3 tools/phase03_dependencies.py
+python3 tools/phase03_dependencies.py --all-views
 ```
 
-The first command exercises synthetic additions, deletions, pagination, scope checks and unsuccessful read-back. Five tests passed on macOS ARM64. The synthetic comparison initially returns 1 with three stale cells. Applying the changes updates three cells, removing one edge updates two, and a repeat writes zero. The second command is read-only and exits 1 on differences or error. The live comparison found 12 stories and zero differences. Only the Actions run with the dedicated secret can establish hosted operation. Record the candidate and review links on #100.
+The second command is read-only and exits 1 on differences or error. Add `--apply` to reconcile and verify changed cells. Omitting `--all-views` preserves the original Phase 03 CLI scope.
+
+The original comparison visited only parent #25 in a synthetic 14-view fixture. The expanded scope detected three stale cells, fixed them, removed two obsolete references after deleting one edge and wrote zero on repeat. A wrong filter in A12 prevented all writes. On macOS ARM64 the live comparison checked 63 stories across 14 views with zero differences. Live counts change as stories enter or leave the Project. Hosted writes still need the dedicated credential and a successful main run.

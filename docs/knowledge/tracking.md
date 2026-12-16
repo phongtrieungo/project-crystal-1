@@ -38,4 +38,4 @@ Write an issue body with the outcome, scope, dependencies, and observable accept
 
 Pass `--type` to `gh issue create` or `gh issue edit`. Pass the exact `--milestone` name and applicable `--label` values to `gh issue create` or `gh pr create`. Use a body file for the filled-in template. After creation, read the issue or PR back and confirm type where supported, milestone, labels, links and any ownership or Project fields you set. If creation succeeded with partial metadata, edit that item in place. [GitHub Project](https://github.com/users/phongtrieungo/projects/9) · [Milestones](https://github.com/phongtrieungo/project-crystal-1/milestones) · [Review procedure](review.md)
 
-See [Phase 03 dependency sync](phase03-dependencies.md) for the Project columns, hosted schedule, credential setup and cutover checks.
+See [Project dependency sync for Phase 03, Phase 04 and A01–A12](phase03-dependencies.md) for the Project columns, hosted schedule, credential setup and cutover checks.
