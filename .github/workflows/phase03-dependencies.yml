@@ -1,0 +1,50 @@
+name: Phase 03 dependency sync
+
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/phase03-dependencies.yml
+      - tools/phase03_dependencies.py
+      - tests/test_phase03_dependencies.py
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_phase03_dependencies.py -v
+
+  sync:
+    needs: test
+    if: >-
+      github.repository == 'phongtrieungo/project-crystal-1' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase03-dependency-sync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Reconcile Phase 03 Project fields
+        env:
+          GH_TOKEN: ${{ secrets.PHASE03_PROJECT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Set the PHASE03_PROJECT_TOKEN Actions secret before running sync."
+            exit 1
+          fi
+          python3 tools/phase03_dependencies.py --apply
