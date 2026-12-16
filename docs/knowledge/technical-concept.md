@@ -43,3 +43,5 @@ At Gate 1, the reviewer verifies that comparison against the current baseline. A
 For Phase 01 issue triage and implementation, use the [executable architecture specification](../../specs/phase-01/README.md) for expected behavior, scenario IDs and machine-verifiable completion criteria. The scenarios do not establish implementation evidence.
 
 For Phase 02, use the [opening-slice contract](../../specs/phase-02/README.md) to scope P03–P10, apply the paired rules-profile checks and identify required native, frontend and private evidence. The synthetic fixture defines acceptance expectations for the prototype.
+
+For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [checker evidence](campaign-contract.md) for the synthetic checkpoints and remaining regional and private checks.
