@@ -1,0 +1,5 @@
+# Phase 04 evidence checker
+
+Planning proposal [#103](https://github.com/phongtrieungo/project-crystal-1/issues/103) under [#26](https://github.com/phongtrieungo/project-crystal-1/issues/26). Baseline `eba7e0866e66187dc2a987abb866d78c31e4ba57` supplies the [campaign contract](campaign-contract.md) and [Phase 02 evidence](phase-02-proof.md). The [Phase 04 specification](../../specs/phase-04/README.md) checks report consistency and preserves the existing platform, profile, save and provenance limits. No game or ADR changes.
+
+On macOS ARM64 with Python 3.15.2, `python3 specs/phase-04/check.py --self-test` exits 0 with the original synthetic report. It checks missing rows and four inconsistent records. In a temporary copy of synthetic.json, change PH4-T01 storage to false. Running `python3 specs/phase-04/check.py --case PH4-T01 /path/to/copy.json` exits 1 with `PH4-T01: storage failed or missing`. The unmodified fixture exits 0. Neither run uses real hardware measurements, private observations or a distributable package. Candidate and review links belong on #103.

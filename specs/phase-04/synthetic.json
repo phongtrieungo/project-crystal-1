@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cases": {
+    "PH4-S02": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-S02"
+    },
+    "PH4-S03": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-S03"
+    },
+    "PH4-S04": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-S04"
+    },
+    "PH4-S05": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-S05"
+    },
+    "PH4-S06": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-S06"
+    },
+    "PH4-T01": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-T01",
+      "target": "macOS",
+      "device": "synthetic ARM64",
+      "build": "mock",
+      "install": true,
+      "controls": true,
+      "storage": true,
+      "offline": true,
+      "replay": true,
+      "accessibility": true,
+      "performance": true
+    },
+    "PH4-T02": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "excluded",
+      "evidence": "synthetic-only/PH4-T02",
+      "target": "Windows",
+      "reason": "Synthetic exclusion",
+      "owner": "fixture"
+    },
+    "PH4-T03": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "excluded",
+      "evidence": "synthetic-only/PH4-T03",
+      "target": "Linux",
+      "reason": "Synthetic exclusion",
+      "owner": "fixture"
+    },
+    "PH4-T04": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "excluded",
+      "evidence": "synthetic-only/PH4-T04",
+      "target": "Android",
+      "reason": "Synthetic exclusion",
+      "owner": "fixture"
+    },
+    "PH4-T05": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "excluded",
+      "evidence": "synthetic-only/PH4-T05",
+      "target": "iOS",
+      "reason": "Synthetic exclusion",
+      "owner": "fixture"
+    },
+    "PH4-T06": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "excluded",
+      "evidence": "synthetic-only/PH4-T06",
+      "target": "Web",
+      "reason": "Synthetic exclusion",
+      "owner": "fixture"
+    },
+    "PH4-R01": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-R01"
+    },
+    "PH4-R02": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-R02",
+      "supported": [
+        "macOS"
+      ]
+    },
+    "PH4-R03": {
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "evidence": "synthetic-only/PH4-R03"
+    }
+  }
+}
