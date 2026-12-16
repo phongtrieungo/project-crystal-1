@@ -45,3 +45,5 @@ For Phase 01 issue triage and implementation, use the [executable architecture s
 For Phase 02, use the [opening-slice contract](../../specs/phase-02/README.md) to scope P03–P10, apply the paired rules-profile checks and identify required native, frontend and private evidence. The synthetic fixture defines acceptance expectations for the prototype.
 
 For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [checker evidence](campaign-contract.md) for the synthetic checkpoints and remaining regional and private checks.
+
+Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits.
