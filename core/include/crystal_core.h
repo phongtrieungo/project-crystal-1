@@ -79,11 +79,12 @@ enum {
     CRYSTAL_ALREADY_OWNED = 25,
     CRYSTAL_SEAL_REQUIRED = 26,
     CRYSTAL_CLASS_REQUIRED = 27,
-    CRYSTAL_CLEARED = 28
+    CRYSTAL_CLEARED = 28,
+    CRYSTAL_FINISHED = 29
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
-enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2 };
+enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2, CRYSTAL_BEACON_V1 = 3 };
 enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
 enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
@@ -138,7 +139,8 @@ enum {
     CRYSTAL_PROMOTED = 22,
     CRYSTAL_CHARGE_SPENT = 23,
     CRYSTAL_WAITED = 24,
-    CRYSTAL_SEAL_AWARDED = 25
+    CRYSTAL_SEAL_AWARDED = 25,
+    CRYSTAL_ENDING = 26
 };
 
 typedef struct {
@@ -313,9 +315,14 @@ CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *o
    state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA.
    Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) outside battle or V9
    (CRYSTAL_TRAINING_STATE_SIZE) including battle targets for replay only.
-   Checkpoint restore is not supported for Windward. */
+   Only the cleared spire V8 state is a Windward checkpoint. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
+
+/* Write a drained, post-victory Windward V8 checkpoint before entering the
+   beacon. Other locations and in-progress battles return CRYSTAL_INVALID_COMMAND. */
+CrystalResult crystal_write_spire_checkpoint(const CrystalCore *core, uint8_t *out,
+                                             uint32_t out_size);
 
 /* Validate and apply a canonical payload at a drained tick boundary.
    The caller owns the bytes and verifies the storage envelope before calling.

@@ -6,7 +6,7 @@ After the [passage](windward-passage.md), the public core promotes Neri in slot 
 
 The [ABI](../../core/include/crystal_core.h) uses Windward command IDs 9–11 for promotion, equipment and challenge. The battle interface takes the active party slot and a zero-based target index. A cast emits charge spent (slot, remaining charges) followed by hit (target, damage). Waiting emits the actor slot without consuming a draw.
 
-V8 remains available outside combat. Active battles require the 272-byte V9 replay layout. After the schema word changes to 9, the V8 fields are followed by six little-endian 32-bit values for actor slot, target count, and two ordered ID/HP pairs. A V8 request during battle returns incompatible schema. Restoration remains separate.
+V8 remains available outside combat. Active battles require the 272-byte V9 replay layout. After the schema word changes to 9, the V8 fields are followed by six little-endian 32-bit values for actor slot, target count, and two ordered ID/HP pairs. A V8 request during battle returns incompatible schema. See [spire checkpoints](windward-beacon.md) for V8 restore eligibility.
 
 ## Local verification
 

@@ -28,7 +28,16 @@ python3 -B specs/phase-03/test_checker.py
 python3 specs/phase-03/check.py --case PH3-C04 -- /absolute/path/to/campaign-adapter
 ```
 
-The first two commands check the oracle and its process protocol. The last requires a future delivery. Run `make phase03-passage-check` for the delivered PH3-C01 client and adapter. See [passage verification](../../docs/knowledge/windward-passage.md) for offline replay and the early-sail fault. Run `make phase03-training-check` for PH3-C02 and see [training verification](../../docs/knowledge/windward-training.md) for charge, equipment and replay checks. Run `make phase03-summit-check` for PH3-C03 and see [summit verification](../../docs/knowledge/windward-summit.md) for the repeat reward and event queue checks. Repeat `--case` to select multiple scenarios or omit it for all five. Each case runs twice in separate adapter processes with a 60 second limit per run. A failure, timeout, invalid JSON, missing or extra row, or unequal projection exits nonzero. Report the first mismatching step with its one-based index.
+The first two commands check the oracle and its process protocol. The last exercises the delivered beacon route. Use these targets to build and check individual scenarios.
+
+| Scenario | Command | Additional evidence |
+|---|---|---|
+| PH3-C01 | `make phase03-passage-check` | [Offline replay and early sailing](../../docs/knowledge/windward-passage.md) |
+| PH3-C02 | `make phase03-training-check` | [Charges and equipment](../../docs/knowledge/windward-training.md) |
+| PH3-C03 | `make phase03-summit-check` | [Repeated rewards and ordered events](../../docs/knowledge/windward-summit.md) |
+| PH3-C04 | `make phase03-beacon-check` | [Offline restart, recovery and ending](../../docs/knowledge/windward-beacon.md) |
+
+Repeat `--case` to select multiple scenarios or omit it for all five. Each case runs twice in separate adapter processes with a 60 second limit per run. A failure, timeout, invalid JSON, missing or extra row, or unequal projection exits nonzero. Report the first mismatching step with its one-based index.
 
 [Cases](cases.json) concatenate ordered segments. Each row specifies operation, arguments, result code, ordered event IDs and changed snapshot fields. Start supplies all fields. Other omitted fields retain their previous values. The checker expands the hand-authored deltas before comparison. For example, the first rejected sail must still report the complete quay state.
 

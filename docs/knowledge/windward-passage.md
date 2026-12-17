@@ -6,7 +6,7 @@ The [adapter](../../tests/phase-03/campaign_adapter.py) imports the original syn
 
 At seed 7 the party arrives at the quay on tick 0. One claim advances to tick 1. Sailing retains the skiff and emits sailed then arrived on tick 2. Early sailing, a duplicate claim and opening the sealed gate leave the bytes and event queue unchanged. No draws occur.
 
-V8 serializes 248 bytes at a drained command boundary. The 232-byte party layout carries the Windward fixture and schema, followed by little-endian 32-bit skiff ownership, rod count in bag, seal and completion fields. This supports replay comparison only. Checkpoint work belongs to [#92](https://github.com/phongtrieungo/project-crystal-1/issues/92). Existing Lantern Ford saves keep their schemas.
+V8 serializes 248 bytes at a drained command boundary. The 232-byte party layout carries the Windward fixture and schema, followed by little-endian 32-bit skiff ownership, rod count in bag, seal and completion fields. The [spire checkpoint](windward-beacon.md) uses this layout after victory. Existing Lantern Ford saves keep their schemas.
 
 ## Reproduce
 
