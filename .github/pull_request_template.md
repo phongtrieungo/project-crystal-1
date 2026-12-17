@@ -12,4 +12,6 @@ Link the machine-readable report or durable evidence. Include the exact candidat
 ## Compatibility and handoff
 Link the relevant technical-concept entries or proposed update, plus any migration, blocker or follow-up.
 
+For player-facing changes, link the tested Mac route and visual evidence or name the remaining gap. See [when to suggest a playtest](https://github.com/phongtrieungo/project-crystal-1/blob/main/docs/knowledge/review.md#when-to-suggest-a-mac-playtest).
+
 <!-- Reviewer: post the test results and verdict in a PR comment using docs/knowledge/review.md#review-gates. -->

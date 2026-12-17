@@ -16,4 +16,6 @@ Add every issue and PR, including drafts, to [Project Crystal](https://github.co
 
 For Project Crystal gameplay, presentation, technical discovery or delivery review, use the [project development skill](.agents/skills/project-crystal-game-dev/SKILL.md).
 
+At gameplay, art and frontend handoffs, apply the [Mac playtest guidance](docs/knowledge/review.md#when-to-suggest-a-mac-playtest). Tell the maintainer when a visually coherent scenario is worth playing and how to try it.
+
 For phase planning, triage, implementation and handoff, follow the [phase workflow](docs/knowledge/review.md#phase-work-from-planning-to-handoff). For Phase 01 work, follow the [executable architecture specification](specs/phase-01/README.md). Cite affected scenario IDs in the issue and run the scoped oracle against the delivered adapter before claiming completion.
