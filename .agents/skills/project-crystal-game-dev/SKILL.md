@@ -11,6 +11,8 @@ When creating a GitHub issue or PR, follow the [tracking workflow](../../../docs
 
 For phase work, use the [phase workflow](../../../docs/knowledge/review.md#phase-work-from-planning-to-handoff) to locate the executable contract, triage dependencies and verify the assigned scenarios. For Phase 01, start with the [assignment sequence](../../../docs/knowledge/review.md#finding-the-next-phase-01-assignment).
 
+At player-facing handoffs, check the [Mac playtest criteria](../../../docs/knowledge/review.md#when-to-suggest-a-mac-playtest). Record the assessment in the PR comment and proactively suggest a playtest in chat when the packaged route and graphics are ready.
+
 ## Choose the path for the issue
 
 - **Technical discovery.** Read the [upstream audit plan](../../../research/upstream_audit/plan.md) and [ADRs](../../../docs/adr/README.md). Pin the candidate revision for the experiment and record commands, versions, expected and actual results, and blockers. Treat FF1-recomp and Godot as candidates while their ADRs are proposed. A standalone browser probe and a frontend export support different claims.

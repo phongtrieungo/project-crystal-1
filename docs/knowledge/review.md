@@ -12,6 +12,17 @@ Review each PR in a single comment with test results and a verdict for the exact
 4. **Verify the delivery.** Apply the [machine-verifiable definition of done](#machine-verifiable-definition-of-done) to the delivered component. Record a failing case and its corrected outcome, exact SHA, commands, environment and fixture provenance. Run the additional checks assigned to the issue. A checker self-test verifies the checker alone. If actual and expected behavior disagree, reproduce the difference and fix the implementation or seek review of a justified contract change. Keep missing private evidence visible and publish only sanitized outcomes.
 5. **Hand off reviewed evidence.** Link the proposed knowledge entry and post the [three-gate review](#review-gates) on the PR. After merge, link the verified claim and final revision on the issue. Update dependencies and the phase card with remaining gaps and the next eligible work. For phase exit, run the full definition of done at one candidate revision. The maintainer records the phase disposition.
 
+### When to suggest a Mac playtest
+
+At a gameplay, art or presentation handoff, check whether the Mac build offers a new experience worth playing. Revisit this when separate changes come together. Recommend a playtest to the maintainer in chat once the same build meets both conditions.
+
+- **A complete scenario.** Launch the packaged app on Apple Silicon. Using normal controls, follow a goal communicated in the game, make a meaningful choice or overcome an obstacle, and reach a visible result. Confirm the player can continue or restart. For example, take a request from the Keeper, win the encounter, unlock the crossing and walk across. A headless pass or a scripted first attack alone leaves the outcome unverified.
+- **Readable, cohesive graphics.** Inspect the actual route and its key interactions at normal window size against the [art direction](../art-direction/hd-2d.md). Characters, destinations, obstacles, active actors, targets and outcomes should be easy to distinguish. Check HUD contrast, camera occlusion and motion in the relevant lighting and settings. Rough assets are fine where they support the intended look and feedback. Wait if missing art or debug displays obscure what the player should do.
+
+Record the build revision, route, observed outcome and visual evidence in the existing PR review comment. If either condition is missing, note the specific gap and the next opportunity to check it. Keep this recommendation separate from the technical verdict. A core change can pass review while the playable route is still under construction.
+
+When ready, lead the handoff with **Worth playtesting on Mac**. Link the tested app or provide its launch command, describe what changed, give the starting point, controls, goal, expected finish and estimated time, and ask one focused feedback question. Flag known rough edges. Keep machine paths in the local handoff and use sanitized evidence on GitHub. Suggest the same route again only after a meaningful change or a fix to a reported problem.
+
 ### Finding the next Phase 01 assignment
 
 Start at [phase card #23](https://github.com/phongtrieungo/project-crystal-1/issues/23) for live status and use the [Phase 01 contract](../../specs/phase-01/README.md) for expected behavior. Check [specification review #28](https://github.com/phongtrieungo/project-crystal-1/issues/28) and the [current ADR-001 disposition](../adr/README.md#adr-001--reuse-ff1-recomp-conditionally), recorded in [#40](https://github.com/phongtrieungo/project-crystal-1/issues/40). Start with [the headless API in #30](https://github.com/phongtrieungo/project-crystal-1/issues/30) once the disposition is on main. Follow the linked dependencies through replay, checkpoint recovery and import to [phase verification #34](https://github.com/phongtrieungo/project-crystal-1/issues/34). Check the live issues again on each handoff.
@@ -61,6 +72,8 @@ Review the gates in order and post one comment on the PR for each reviewed revis
 **Test results**
 - <command or check> on <environment> — <expected and actual result, exit status>
 - <failed, skipped or blocked checks, impact and evidence link>
+
+**Mac playtest** — <For player-facing work, recommend or defer with the route, evidence and reason.>
 
 **Review gates**
 1. Scope and conflicts — <pass or changes requested, reason>
