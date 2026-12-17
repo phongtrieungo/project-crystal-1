@@ -34,7 +34,7 @@ enum {
     MOTE_COINS = 3, SPELL_DAMAGE = 3, TONIC_HEALING = 3, QUEST_COINS = 9
 };
 
-enum { IRA_SLOT = 0, NERI_SLOT = 1 };
+enum { IRA_SLOT = 0, NERI_SLOT = 1, SPIRE_COINS = 5 };
 
 enum { QUEST_LOCKED, QUEST_GUARDIAN_DEFEATED, QUEST_CROSSING_OPEN };
 
@@ -111,6 +111,7 @@ CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
             if (!core->windward.rods_in_bag) return CRYSTAL_ITEM_UNAVAILABLE;
             break;
         case CRYSTAL_CHALLENGE:
+            if (core->windward.seal) return CRYSTAL_CLEARED;
             if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
             break;
         case CRYSTAL_CLAIM_SKIFF:
@@ -123,7 +124,7 @@ CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
             break;
         case CRYSTAL_OPEN_GATE:
             if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
-            return CRYSTAL_SEAL_REQUIRED;
+            return core->windward.seal ? CRYSTAL_INVALID_COMMAND : CRYSTAL_SEAL_REQUIRED;
         default:
             return CRYSTAL_INVALID_COMMAND;
         }
@@ -449,6 +450,10 @@ CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleComm
             if (command->target >= core->battle_target_count ||
                 !core->battle_targets[command->target].hp) return CRYSTAL_INVALID_TARGET;
             if (core->party.rng_draws == UINT32_MAX) return CRYSTAL_COUNTER_LIMIT;
+        } else if (command->kind == CRYSTAL_BATTLE_ATTACK) {
+            if (command->target >= core->battle_target_count) return CRYSTAL_INVALID_TARGET;
+            if (core->battle_targets[command->target].hp && core->party.rng_draws == UINT32_MAX)
+                return CRYSTAL_COUNTER_LIMIT;
         } else if (command->kind == CRYSTAL_BATTLE_WAIT) {
             if (command->target != 0) return CRYSTAL_INVALID_TARGET;
         } else {
@@ -698,6 +703,43 @@ static void step_battle(CrystalCore *core)
     core->battle_slot = (core->battle_slot + 1) % core->party.count;
 }
 
+static void step_spire_battle(CrystalCore *core)
+{
+    const CrystalBattleCommand *command = &core->pending_battle;
+    const uint32_t index = command->target;
+    CrystalBattleTarget *target = &core->battle_targets[index];
+    if (command->kind == CRYSTAL_BATTLE_WAIT) {
+        emit_data(core, CRYSTAL_WAITED, core->battle_slot, 0);
+    } else if (!target->hp) {
+        /* Classic spends the turn on the selected fallen target without a draw. */
+        emit_data(core, CRYSTAL_MISS, index, CRYSTAL_MISS_FALLEN_V1);
+    } else {
+        uint32_t damage = core->party.members[core->battle_slot].power;
+        if (command->kind == CRYSTAL_BATTLE_CAST) {
+            CrystalPartyMember *neri = &core->party.members[NERI_SLOT];
+            damage = SPELL_DAMAGE + (core->windward.rods_in_bag == 0);
+            --neri->charges;
+            emit_data(core, CRYSTAL_CHARGE_SPENT, NERI_SLOT, neri->charges);
+        }
+        ++core->party.rng_draws;
+        target->hp = damage < target->hp ? target->hp - damage : 0;
+        emit_data(core, CRYSTAL_HIT, index, damage);
+        if (!core->battle_targets[0].hp && !core->battle_targets[1].hp) {
+            core->state.mode = CRYSTAL_WORLD;
+            core->battle_slot = 0;
+            core->battle_target_count = 0;
+            memset(core->battle_targets, 0, sizeof(core->battle_targets));
+            core->windward.seal = 1;
+            core->party.coins += SPIRE_COINS;
+            emit_data(core, CRYSTAL_BATTLE_WON, index, 0);
+            emit_data(core, CRYSTAL_SEAL_AWARDED, 0, 1);
+            emit_data(core, CRYSTAL_COINS_AWARDED, 0, SPIRE_COINS);
+            return;
+        }
+    }
+    core->battle_slot = core->battle_slot == NERI_SLOT ? IRA_SLOT : NERI_SLOT;
+}
+
 static void step_windward(CrystalCore *core)
 {
     CrystalPartyMember *neri = &core->party.members[NERI_SLOT];
@@ -730,19 +772,7 @@ static void step_windward(CrystalCore *core)
         emit_data(core, CRYSTAL_BATTLE_STARTED, NERI_SLOT, core->battle_target_count);
         break;
     case BATTLE_ACTION:
-        if (core->pending_battle.kind == CRYSTAL_BATTLE_WAIT) {
-            emit_data(core, CRYSTAL_WAITED, core->battle_slot, 0);
-        } else {
-            const uint32_t index = core->pending_battle.target;
-            CrystalBattleTarget *target = &core->battle_targets[index];
-            const uint32_t damage = SPELL_DAMAGE + (core->windward.rods_in_bag == 0);
-            --neri->charges;
-            ++core->party.rng_draws;
-            target->hp = damage < target->hp ? target->hp - damage : 0;
-            emit_data(core, CRYSTAL_CHARGE_SPENT, NERI_SLOT, neri->charges);
-            emit_data(core, CRYSTAL_HIT, index, damage);
-        }
-        core->battle_slot = core->battle_slot == NERI_SLOT ? IRA_SLOT : NERI_SLOT;
+        step_spire_battle(core);
         break;
     }
 }

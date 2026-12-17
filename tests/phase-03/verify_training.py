@@ -16,10 +16,7 @@ CASE = "PH3-C02"
 ORACLE = [sys.executable, "specs/phase-03/check.py", "--case", CASE, "--"]
 
 
-def check_replay(adapter):
-    spec = json.loads((ROOT / "specs/phase-03/cases.json").read_text())
-    steps = [{"op": op, "args": args} for name in spec["cases"][CASE]
-             for op, args, *_ in spec["segments"][name]]
+def training_trace():
     # Encode the expected public layout independently, including inactive members.
     expected = []
     for tick in (0, 0, 1, 1, 2, 2, 2, 3, 4, 5, 6, 7, 7):
@@ -37,6 +34,14 @@ def check_replay(adapter):
     events = [[[19, 0, 1, 0]], [], [[20, 1, 0, 0]], [], [[21, 2, 2, 0], [19, 2, 2, 0]],
               [], [], [[22, 3, 1, 7]], [[9, 4, 1, 4]], [[2, 5, 1, 2]],
               [[23, 6, 1, 0], [3, 6, 1, 4]], [[24, 7, 0, 0]], []]
+    return expected, events
+
+
+def check_replay(adapter, case=CASE, trace=None):
+    expected, events = trace if trace is not None else training_trace()
+    spec = json.loads((ROOT / "specs/phase-03/cases.json").read_text())
+    steps = [{"op": op, "args": args} for name in spec["cases"][case]
+             for op, args, *_ in spec["segments"][name]]
     for delay in (0, 10):
         result = subprocess.run([str(adapter), "--trace", "--tick-delay-ms", str(delay)],
                                 input=json.dumps({"version": 1, "steps": steps}), text=True,
@@ -46,7 +51,7 @@ def check_replay(adapter):
         for i, row in enumerate(rows):
             require(row["sha256"] == expected[i] and row["semantic"] == events[i],
                     f"step {i + 1} state or events differ at {delay} ms")
-    print("13 full state hashes and events match at 0/10 ms", *expected)
+    print(f"{len(expected)} full state hashes and events match at 0/10 ms", *expected)
 
 
 def check_guards(adapter):
