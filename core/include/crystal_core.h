@@ -41,6 +41,10 @@ extern "C" {
 #define CRYSTAL_MAX_BATTLE_TARGETS UINT32_C(2)
 #define CRYSTAL_BATTLE_TARGETS_SNAPSHOT_SIZE UINT32_C(32)
 
+#define CRYSTAL_CANONICAL_STATE_V8 UINT32_C(8)
+#define CRYSTAL_WINDWARD_STATE_SIZE UINT32_C(248)
+#define CRYSTAL_WINDWARD_SNAPSHOT_SIZE UINT32_C(20)
+
 typedef struct CrystalCore CrystalCore;
 typedef int32_t CrystalResult;
 
@@ -68,14 +72,19 @@ enum {
     CRYSTAL_OUT_OF_TURN = 20,
     CRYSTAL_INVALID_TARGET = 21,
     CRYSTAL_NO_CHARGES = 22,
-    CRYSTAL_CROSSING_LOCKED = 23
+    CRYSTAL_CROSSING_LOCKED = 23,
+    CRYSTAL_SKIFF_REQUIRED = 24,
+    CRYSTAL_ALREADY_OWNED = 25,
+    CRYSTAL_SEAL_REQUIRED = 26
 };
 
-enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2 };
+enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
+enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2 };
 enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
 enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
-enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2 };
+enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2,
+       CRYSTAL_CLAIM_SKIFF = 6, CRYSTAL_SAIL = 7, CRYSTAL_OPEN_GATE = 8 };
 enum {
     CRYSTAL_LANTERN_TOWN_V1 = 1, CRYSTAL_LANTERN_TOWN_KEEPER_V1 = 2,
     CRYSTAL_LANTERN_SHOP_V1 = 3, CRYSTAL_LANTERN_TRAIL_ENTRY_V1 = 4,
@@ -116,7 +125,10 @@ enum {
     CRYSTAL_CROSSING_OPENED = 15,
     CRYSTAL_CROSSED = 16,
     CRYSTAL_MISS = 17,
-    CRYSTAL_RETARGETED = 18
+    CRYSTAL_RETARGETED = 18,
+    CRYSTAL_ARRIVED = 19,
+    CRYSTAL_SKIFF_ACQUIRED = 20,
+    CRYSTAL_SAILED = 21
 };
 
 typedef struct {
@@ -236,6 +248,20 @@ typedef struct {
     CrystalPartyMember members[CRYSTAL_PARTY_CAPACITY];
 } CrystalPartySnapshot;
 
+typedef struct {
+    uint32_t size;
+    uint32_t skiff;
+    uint32_t rods_in_bag;
+    uint32_t seal;
+    uint32_t ended;
+} CrystalWindwardSnapshot;
+
+/* Windward starts with an ARRIVED event at tick zero. ARRIVED and SAILED
+   carry the destination in subject. Drain before dispatching travel commands.
+   Read the party (including place and RNG draws) with crystal_get_party. */
+CrystalResult crystal_get_windward(const CrystalCore *core, CrystalWindwardSnapshot *out,
+                                   uint32_t out_size);
+
 /* Creation clears *out before validation and transfers the handle on success.
    Configuration and commands are copied. Destroy accepts NULL. */
 CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out);
@@ -246,7 +272,7 @@ CrystalResult crystal_step(CrystalCore *core);
 CrystalResult crystal_get_snapshot(const CrystalCore *core, CrystalSnapshot *out,
                                    uint32_t out_size);
 
-/* Lantern Ford v1 only. Dispatch copies a validated submission and step commits
+/* Party submission is Lantern Ford v1 only. Dispatch copies a validated submission and step commits
    it once. Slot order is character identity within the party. Names must be
    nonempty, NUL-terminated UTF-8 within CRYSTAL_PARTY_NAME_SIZE bytes. */
 CrystalResult crystal_dispatch_party(CrystalCore *core, const CrystalPartySubmission *submission);
@@ -272,7 +298,9 @@ CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *o
    tick's events. A pending command or unread events return CRYSTAL_BUSY.
    Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V7
    and CRYSTAL_TARGETING_STATE_SIZE. V2–V6 writes are available while the current
-   state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA. */
+   state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA.
+   Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) for replay comparison only.
+   Checkpoint restore is not supported for Windward. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
 

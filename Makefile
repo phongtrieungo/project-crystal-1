@@ -80,3 +80,19 @@ phase02-integrated-check: phase02-targeting-check
 phase02-presentation-check:
 	@test -n "$(GODOT)" || (echo "Set GODOT=/path/to/Godot (4.6.1.stable.official.14d19694e)" >&2; exit 1)
 	$(PYTHON) tests/phase-02/verify_presentation.py --godot "$(GODOT)"
+
+.PHONY: phase03-passage-check
+
+$(BUILD_DIR)/party_adapter.py: tests/phase-02/party_adapter.py $(BUILD_DIR)/checkpoint_store.py
+	cp "$<" "$@"
+
+$(BUILD_DIR)/campaign-adapter: tests/phase-03/campaign_adapter.py $(CORE_LIBRARY) $(BUILD_DIR)/party_adapter.py $(BUILD_DIR)/local_import.py
+	cp "$<" "$@"
+	chmod +x "$@"
+
+$(BUILD_DIR)/passage-client: tests/phase-03/passage_client.c core/include/crystal_core.h $(CORE_LIBRARY)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(CORE_INCLUDE) $(LDFLAGS) $(CLIENT_RPATH) -o "$@" "$<" -L"$(BUILD_DIR)" -lcrystal_core
+
+phase03-passage-check: $(BUILD_DIR)/campaign-adapter $(BUILD_DIR)/passage-client
+	$(BUILD_DIR)/passage-client
+	$(PYTHON) specs/phase-03/check.py --case PH3-C01 -- "$(abspath $(BUILD_DIR)/campaign-adapter)"

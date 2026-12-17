@@ -19,9 +19,13 @@ LANTERN_SOURCE = b"lantern-ford-source@1"
 LANTERN_REVISION = "synthetic:lantern-ford-v1"
 LANTERN_PACK = "lantern-ford@1"
 LANTERN_IDS = ("town", "warden", "spark", "ranger", "medic", "skiffhand", "lanternist", "tonic")
+WINDWARD_SOURCE = b"windward-source@1"
+WINDWARD_PACK = "windward@1"
+WINDWARD_IDS = ("quay", "spire", "skiff", "rod", "warden", "spark", "ranger", "medic")
 SYNTHETIC_PACKS = {
     PACK: (SYNTHETIC_SOURCE, SYNTHETIC_REVISION, IDS),
     LANTERN_PACK: (LANTERN_SOURCE, LANTERN_REVISION, LANTERN_IDS),
+    WINDWARD_PACK: (WINDWARD_SOURCE, "synthetic:windward-v1", WINDWARD_IDS),
 }
 MANIFEST_LIMIT = 4096
 PRIVATE_SOURCE_LIMIT = 32 * 1024
