@@ -49,4 +49,4 @@ Success requires all of the following:
 | Native dependencies | The core and separate client have the expected Mach-O dependency lists. |
 | Revision and evidence | The tracked tree stays clean at the same revision. The JSON contains each command, expected and actual exit, stdout and stderr and an aggregate `passed` field. The build directory is cleaned up and the report remains. |
 
-The runner exits 1 if a required check fails. Link the report or its sanitized evidence to the PR and delivery review. The report covers the synthetic macOS replay path. The separate future save and import criteria still apply.
+The runner exits 1 if a required check fails. Link the report or its sanitized evidence in the PR review comment. The report covers the synthetic macOS replay path. The separate future save and import criteria still apply.

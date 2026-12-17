@@ -8,7 +8,7 @@
 |---|---|
 | What should the game do? | The applicable versioned product or behavior specification. A decision record supplies the rationale and approved exceptions. |
 | What is currently implemented and verified? | A reviewed claim on main, indexed by technical-concept, with an exact tested revision, an observable assertion and reproducible evidence. |
-| What work is approved, blocked or in review? | The work issue and delivery review, linked to their milestone. The Project card records the maintainer's phase decision. |
+| What work is approved, blocked or in review? | The work issue and PR share a milestone. The PR comment records the verdict. The Project card records the maintainer's phase decision. |
 | How can a reader find the answer? | The Wiki is a generated guide to accepted claims. Its links resolve back to versioned files and verification evidence. |
 
 Keep implementation and its knowledge record in the same PR. Preserve old results by linking their successors. Record disagreements as triage items with links to both sources. A discrepancy between expected and observed behavior requires a finding or an approved decision before it becomes a new contract.
@@ -24,7 +24,7 @@ Start with one Markdown file per independently verifiable claim. Use machine-rea
 | Dependencies and conflicts | Owning spec or ADR, affected contracts, and any claim superseded by this record. |
 | Expected result | Observable passing criteria agreed at triage. Record important negative cases and non-goals. |
 | Evidence | Fixture or input identity, test or reproduction command, environment, expected and observed outcomes, immutable tested revision, CI run or durable report, and coverage limits. |
-| Traceability | Work issue, delivery PR, delivery review, and milestone. GitHub supplies the reviewed head SHA and merged revision. Record a distinct upstream SHA when the experiment uses a dependency. |
+| Traceability | Work issue, delivery PR, review comment, and milestone. GitHub supplies the reviewed head SHA and merged revision. Record a distinct upstream SHA when the experiment uses a dependency. |
 
 Use durable summaries and links to tests in the repository. CI artifacts can expire, so preserve the reproducer and the evidence needed to repeat high-value results. Store sanitized findings for private inputs.
 

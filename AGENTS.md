@@ -8,11 +8,11 @@ For authorized research, identify the input revision, cite the routine or observ
 
 Keep ROMs, extracted tables, images, dialogue, save states, raw traces and reference checkouts outside the repository. Use synthetic fixtures in public tests. Record commands, revision, environment, results and unresolved failures in handoffs. Update the owning specification and ADR if evidence changes a decision.
 
-Before drafting or implementing a feature issue, complete the [technical-concept compatibility check](docs/knowledge/technical-concept.md#feature-compatibility-check). Record the baseline revision, affected entries and verification in the issue. Consult the [knowledge base](docs/knowledge/README.md) and related open work for other changes. At delivery review, open or reuse a Delivery review issue and follow the [three gates](docs/knowledge/review.md). Link the knowledge update, exact revision and evidence.
+Before drafting or implementing a feature issue, complete the [technical-concept compatibility check](docs/knowledge/technical-concept.md#feature-compatibility-check). Record the baseline revision, affected entries and verification in the issue. Consult the [knowledge base](docs/knowledge/README.md) and related open work for other changes. Review the [three gates](docs/knowledge/review.md#review-gates) in one comment on the PR. Include the tested revision, test results, evidence and overall verdict. Do not create a separate review issue.
 
 Before editing files for a GitHub issue, follow the [issue branch workflow](docs/knowledge/review.md#starting-issue-work). Create a dedicated branch from the latest `origin/main` for a new issue, or resume its existing branch.
 
-When publishing a GitHub issue or PR, apply and verify the [tracking fields](docs/knowledge/tracking.md) before handing it off.
+Add every issue and PR, including drafts, to [Project Crystal](https://github.com/users/phongtrieungo/projects/9). Apply and verify the [tracking fields](docs/knowledge/tracking.md) before handing it off.
 
 For Project Crystal gameplay, presentation, technical discovery or delivery review, use the [project development skill](.agents/skills/project-crystal-game-dev/SKILL.md).
 
