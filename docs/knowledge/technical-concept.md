@@ -27,6 +27,7 @@ Use this section to check proposed features against Project Crystal's current te
 | Project Crystal Phase 02 proof | `verify_phase02.py` verifies `PH2-P03`–`PH2-P10` and the Phase 01 baseline on one candidate revision, including `PH2-P10` import/crossing fault detection, offline 0/10 ms restore parity, cleared inventory, `PH2-P08` desktop readability and macOS ARM64 load/memory telemetry (~1.23 s wall-clock, ~241 MiB peak RSS). | Scoped to macOS ARM64 with original Lantern Ford v1 fixtures and experimental Chrome Wasm probe status. Sustained 1080p FPS, browser gameplay saves, other platforms, notarization and private ROM parity remain separate. [Phase 02 proof](phase-02-proof.md) |
 | Windward passage | PH3-C01 exercises one skiff claim, travel to the spire and the locked gate through the public ABI. | Original Windward v1, Classic@1 only. V8 is replay-only. [Passage evidence](windward-passage.md) |
 | Windward training | PH3-C02 verifies Neri’s promotion, the rod bonus and the first cast through the public ABI. Waiting costs no draws and exhausted casts preserve the turn. | Classic@1, Windward v1 only. V9 adds active battle replay. [Training evidence](windward-training.md) |
+| Windward summit | PH3-C03 verifies a Classic fallen-target miss without a draw, victory and a single seal and coin payout. | Windward v1, Classic@1 only. [Summit evidence](windward-summit.md) |
 
 ## Decisions and coverage
 

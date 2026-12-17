@@ -12,7 +12,7 @@ extern "C" {
 #define CRYSTAL_COMMAND_SIZE UINT32_C(8)
 #define CRYSTAL_SNAPSHOT_SIZE UINT32_C(24)
 #define CRYSTAL_EVENT_SIZE UINT32_C(8)
-#define CRYSTAL_MAX_EVENTS_PER_TICK UINT32_C(2)
+#define CRYSTAL_MAX_EVENTS_PER_TICK UINT32_C(5)
 #define CRYSTAL_CANONICAL_STATE_V1 UINT32_C(1)
 #define CRYSTAL_CANONICAL_STATE_SIZE UINT32_C(32)
 #define CRYSTAL_CANONICAL_STATE_V2 UINT32_C(2)
@@ -30,7 +30,7 @@ extern "C" {
 #define CRYSTAL_ENCOUNTER_STATE_SIZE UINT32_C(280)
 #define CRYSTAL_BATTLE_COMMAND_SIZE UINT32_C(16)
 #define CRYSTAL_BATTLE_SNAPSHOT_SIZE UINT32_C(20)
-#define CRYSTAL_MAX_SEMANTIC_EVENTS_PER_TICK UINT32_C(3)
+#define CRYSTAL_MAX_SEMANTIC_EVENTS_PER_TICK CRYSTAL_MAX_EVENTS_PER_TICK
 #define CRYSTAL_CANONICAL_STATE_V5 UINT32_C(5)
 #define CRYSTAL_QUEST_STATE_SIZE UINT32_C(284)
 #define CRYSTAL_QUEST_SNAPSHOT_SIZE UINT32_C(20)
@@ -78,7 +78,8 @@ enum {
     CRYSTAL_SKIFF_REQUIRED = 24,
     CRYSTAL_ALREADY_OWNED = 25,
     CRYSTAL_SEAL_REQUIRED = 26,
-    CRYSTAL_CLASS_REQUIRED = 27
+    CRYSTAL_CLASS_REQUIRED = 27,
+    CRYSTAL_CLEARED = 28
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
@@ -136,7 +137,8 @@ enum {
     CRYSTAL_SAILED = 21,
     CRYSTAL_PROMOTED = 22,
     CRYSTAL_CHARGE_SPENT = 23,
-    CRYSTAL_WAITED = 24
+    CRYSTAL_WAITED = 24,
+    CRYSTAL_SEAL_AWARDED = 25
 };
 
 typedef struct {
@@ -266,7 +268,7 @@ typedef struct {
 
 /* Windward starts with an ARRIVED event at tick zero. ARRIVED and SAILED
    carry the destination in subject. Drain before dispatching travel commands.
-   Spire training uses Neri (slot 1) and Ira (slot 0). Dispatch CAST with
+   Spire training uses Neri (slot 1) and Ira (slot 0). Dispatch ATTACK or CAST with
    a zero-based target index or WAIT with target 0 via crystal_dispatch_battle.
    Read the party (including place and RNG draws) with crystal_get_party. */
 CrystalResult crystal_get_windward(const CrystalCore *core, CrystalWindwardSnapshot *out,
@@ -334,7 +336,8 @@ CrystalResult crystal_poll_events(CrystalCore *core, CrystalEvent *out, uint32_t
    damage. Read remaining HP from the same tick's battle snapshot. ITEM_USED
    carries item ID and target slot. FLED and COINS_AWARDED carry the outcome
    boolean or reward amount in value. GUARDIAN_DEFEATED, CROSSING_OPENED and CROSSED
-   carry value 1. MISS carries the selected target ID in subject and miss reason
+   carry value 1. SEAL_AWARDED carries the seal count in value.
+   MISS carries the selected target ID in subject and miss reason
    in value. RETARGETED carries the selected target ID in subject and the
    redirected living target ID in value. Unused fields are zero. */
 CrystalResult crystal_poll_semantic_events(CrystalCore *core, CrystalSemanticEvent *out,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate Windward v1 operations and public core snapshots for PH3-C01 and PH3-C02."""
+"""Translate Windward v1 operations and public core snapshots for PH3-C01 through PH3-C03."""
 
 import argparse
 import ctypes as c
@@ -21,11 +21,13 @@ WINDWARD_CLASSES = CLASSES + ("conductor",)
 ACTIONS = {"claim_skiff": 6, "sail": 7, "open_gate": 8, "promote": 9,
            "equip": 10, "challenge": 11}
 ARGS = {"promote": {"member": "Neri"}, "equip": {"member": "Neri", "item": "rod"}}
+BATTLE_ACTIONS = {"attack": 1, "cast": 2, "wait": 5}
 EVENTS = {19: "arrived", 20: "skiff_acquired", 21: "sailed", 22: "promoted",
-          9: "equipped", 2: "battle_started", 23: "charge_spent", 3: "hit", 24: "waited"}
+          9: "equipped", 2: "battle_started", 23: "charge_spent", 3: "hit", 24: "waited",
+          17: "miss", 4: "victory", 25: "seal_awarded", 13: "coins_awarded"}
 RESULTS = {0: "ok", 17: "unreachable", 24: "skiff_required", 25: "already_owned", 26: "seal_required",
            27: "class_required", 19: "item_unavailable", 22: "no_charges", 21: "invalid_target",
-           5: "invalid_command"}
+           5: "invalid_command", 28: "cleared"}
 PLACES = {1: "quay", 2: "spire"}
 
 
@@ -90,7 +92,7 @@ class Campaign:
                 "coins": party.coins, "ended": bool(world.ended)}
 
     def drain(self):
-        events = (SemanticEvent * 3)()
+        events = (SemanticEvent * 5)()
         count = U32()
         poll = self.core.crystal_poll_semantic_events
         check(poll(self.handle, events, len(events), c.sizeof(SemanticEvent), c.byref(count)))
@@ -113,12 +115,12 @@ class Campaign:
         else:
             if not self.handle:
                 raise ValueError("start required")
-            if op in ("cast", "wait"):
+            if op in BATTLE_ACTIONS:
                 target = args.get("target", 0)
-                if (args != ({"target": target} if op == "cast" else {}) or
+                if (args != ({"target": target} if op != "wait" else {}) or
                         type(target) is not int or not 0 <= target <= 0xffffffff):
                     raise ValueError("invalid battle arguments")
-                cmd = BattleCommand(c.sizeof(BattleCommand), 2 if op == "cast" else 5,
+                cmd = BattleCommand(c.sizeof(BattleCommand), BATTLE_ACTIONS[op],
                                     self.battle().active_slot, target)
                 code = self.core.crystal_dispatch_battle(self.handle, c.byref(cmd))
             else:
