@@ -104,22 +104,26 @@ def verify(checks, root):
            offline + [sys.executable, str(Path(__file__).resolve()), str(adapter)])
 
 
+def report_case(case, issue, verify_case):
+    report = {"scenario": case, "issue": issue, "platform": platform.platform(),
+              "python": sys.version.split()[0], "fixture": "original Windward v1",
+              "native_network_denial": sys.platform == "darwin", "checks": [], "passed": False}
+    try:
+        checks = report["checks"]
+        report["revision"] = record(checks, "revision", ["git", "rev-parse", "HEAD"])
+        record(checks, "clean tracked files", ["git", "status", "--porcelain", "-uno"],
+               predicate=lambda run: not run.stdout)
+        report["compiler"] = record(checks, "compiler", ["cc", "--version"]).splitlines()[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            verify_case(checks, Path(tmp))
+        report["passed"] = True
+    finally:
+        print(json.dumps(report, indent=2))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         check_sessions(Path(sys.argv[1]))
         check_replay(Path(sys.argv[1]))
     else:
-        report = {"scenario": CASE, "issue": 89, "platform": platform.platform(),
-                  "python": sys.version.split()[0], "fixture": "original Windward v1",
-                  "native_network_denial": sys.platform == "darwin", "checks": []}
-        try:
-            checks = report["checks"]
-            report["revision"] = record(checks, "revision", ["git", "rev-parse", "HEAD"])
-            record(checks, "clean tracked files", ["git", "status", "--porcelain", "-uno"],
-                   predicate=lambda run: not run.stdout)
-            report["compiler"] = record(checks, "compiler", ["cc", "--version"]).splitlines()[0]
-            with tempfile.TemporaryDirectory() as tmp:
-                verify(checks, Path(tmp))
-            report["passed"] = True
-        finally:
-            print(json.dumps(report, indent=2))
+        report_case(CASE, 89, verify)
