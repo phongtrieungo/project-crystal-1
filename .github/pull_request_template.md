@@ -1,5 +1,5 @@
 ## Work and delivery
-Link the work issue or direct request, delivery review if available, and roadmap milestone. Apply the relevant milestone and labels in GitHub.
+Link the work issue or direct request and roadmap milestone. Add this PR to [Project Crystal](https://github.com/users/phongtrieungo/projects/9), including while in draft. Verify the Project, milestone and labels in GitHub.
 
 ## Changes
 Describe the outcome, why it was needed, and any intentional effect on existing behavior.
@@ -11,3 +11,5 @@ Link the machine-readable report or durable evidence. Include the exact candidat
 
 ## Compatibility and handoff
 Link the relevant technical-concept entries or proposed update, plus any migration, blocker or follow-up.
+
+<!-- Reviewer: post the test results and verdict in a PR comment using docs/knowledge/review.md#review-gates. -->

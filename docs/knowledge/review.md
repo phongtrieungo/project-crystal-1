@@ -1,8 +1,8 @@
 # Reviewing a delivery
 
-The human-facing [Project](https://github.com/users/phongtrieungo/projects/9) owns phase outcomes. Repository work issues own agent assignments. Open a repository **Delivery review** issue when an implementation, audit report or process change has evidence ready for review. One review can cover a coherent delivery across multiple work issues. Search for an existing review of the same delivery first and reuse it for revisions.
+Add every issue and PR, including drafts, to [Project Crystal](https://github.com/users/phongtrieungo/projects/9) and verify the [tracking fields](tracking.md). Keep phase outcomes on roadmap cards and assignments on work issues.
 
-Use the [tracking workflow](tracking.md) when publishing the work issue, PR and delivery review. Carry the milestone and relevant labels through the handoff.
+Review each PR in a single comment with test results and a verdict for the exact head revision. Do not create a separate review issue. Existing reviews retain their history. For work delivered without a PR, record the results and verdict on the original work issue.
 
 ## Phase work from planning to handoff
 
@@ -10,7 +10,7 @@ Use the [tracking workflow](tracking.md) when publishing the work issue, PR and 
 2. **Triage the whole phase.** Map each exit criterion to a new or existing work issue. For each issue record the backlog ID, baseline SHA, affected findings and ADRs, specification revision, scenario IDs, command, expected result and exclusions. Include required checks outside the oracle. Set the parent phase card, milestone, Project fields and actual dependency links under the [tracking workflow](tracking.md). Record whether the scope is ready for assignment or blocked, with the outstanding decision or evidence and its owner. Issues may be scoped against a proposed specification while its review remains an explicit blocker.
 3. **Pick up authorized work.** Read the live blockers and merged specification before starting an assigned implementation issue. Check that the recorded ADR permits the planned approach. A closed discovery issue or a Project status alone cannot supply that decision. If blocked, record what would unblock the issue and leave implementation pending. Otherwise follow [Starting issue work](#starting-issue-work).
 4. **Verify the delivery.** Apply the [machine-verifiable definition of done](#machine-verifiable-definition-of-done) to the delivered component. Record a failing case and its corrected outcome, exact SHA, commands, environment and fixture provenance. Run the additional checks assigned to the issue. A checker self-test verifies the checker alone. If actual and expected behavior disagree, reproduce the difference and fix the implementation or seek review of a justified contract change. Keep missing private evidence visible and publish only sanitized outcomes.
-5. **Hand off reviewed evidence.** Open or reuse the delivery review, link the proposed knowledge entry and follow the [three gates](#review-gates). After merge, link the verified claim and final revision on the issue. Update dependencies and the phase card with remaining gaps and the next eligible work. For phase exit, run the full definition of done at one candidate revision. The maintainer records the phase disposition.
+5. **Hand off reviewed evidence.** Link the proposed knowledge entry and post the [three-gate review](#review-gates) on the PR. After merge, link the verified claim and final revision on the issue. Update dependencies and the phase card with remaining gaps and the next eligible work. For phase exit, run the full definition of done at one candidate revision. The maintainer records the phase disposition.
 
 ### Finding the next Phase 01 assignment
 
@@ -20,7 +20,7 @@ Start at [phase card #23](https://github.com/phongtrieungo/project-crystal-1/iss
 
 1. Check the live issue, its GitHub dependency links, and the latest `origin/main`. Verify that the dependency's delivery is on main, the merged contract and ADR permit the scope, and any separate inputs for the assigned scenarios are available. Check open issues and PRs for overlap. Record the baseline SHA, compatibility findings, scenario IDs, verification commands and exclusions on the issue.
 2. If the issue is blocked, record the missing decision or evidence and its owner. If it is ready, apply `ready for implementation`. Move its Project card to **In Progress** when implementation starts. The label records the triage result. Project status records execution.
-3. Start from the issue branch described below. Reuse existing behavior that already meets the scenario and implement the remaining acceptance criteria. Run the [machine-verifiable definition of done](#machine-verifiable-definition-of-done), then open a PR with the exact revision, evidence and proposed knowledge entry. Open or reuse a delivery review and apply the three gates.
+3. Start from the issue branch described below. Reuse existing behavior that already meets the scenario and implement the remaining acceptance criteria. Run the [machine-verifiable definition of done](#machine-verifiable-definition-of-done), then open a PR with the exact revision, evidence and proposed knowledge entry. Post the test results and verdict in a [PR comment](#review-gates).
 4. After merge, verify the result on main, remove `ready for implementation`, and record the completed delivery and next eligible assignment on the phase card. Triage that next issue again against the new baseline when it is assigned.
 
 ## Machine-verifiable definition of done
@@ -29,7 +29,7 @@ At triage, turn each in-scope acceptance criterion into a check with a fixture, 
 
 Before review, run the scoped checks against a clean candidate revision. Make the runnable check exit nonzero when any required assertion fails. For a negative test, assert the expected failure code and first useful diagnostic, then rerun the unmodified path. A compile, a checker self-test and a manual observation can supplement this evidence. Identify which behavior each actually verifies.
 
-Link the report from the PR and the delivery review. Record the exact revision, environment, scenario IDs, fixture provenance, commands, expected and actual results, exit codes, and sanitized stdout and stderr or a durable artifact. Mark skipped or blocked checks explicitly. At Gate 2, the reviewer checks that the evidence matches the candidate and the acceptance criteria, and reruns or inspects it. A successful run supplies evidence for review.
+Link the report in the PR and its review comment. Record the exact revision, environment, scenario IDs, fixture provenance, commands, expected and actual results, exit codes, and sanitized stdout and stderr or a durable artifact. Mark skipped or blocked checks explicitly. At Gate 2, the reviewer checks that the evidence matches the candidate and the acceptance criteria, and reruns or inspects it. A successful run supplies evidence for review.
 
 For example, [#31 canonical replay](canonical-replay.md#machine-verifiable-definition-of-done) builds the native library and client in a temporary directory, drives the adapter with the original synthetic fixture, checks a replay divergence and emits JSON evidence. For the next issue, use the same pattern with its own scoped scenarios and negative case. This follows PStack’s practice of exercising the delivered interface and retaining reproducible evidence. [PStack verification guidance](https://github.com/Cloeille/pstack/blob/main/docs/guide/06-verify-and-ship.md#verify-the-feature-in-the-running-app)
 
@@ -43,7 +43,7 @@ For feature work, check the latest [technical-concept](technical-concept.md#feat
 
 ## Review gates
 
-The submitter links the work issue, phase card, candidate PR or exact revision, and affected knowledge entries. Describe the proposed knowledge change and its scope. For the first change in an area, name the areas and terms searched and link the nearest baseline. Link each work issue back to the review. Existing Phase 0 issues enter this process when their reports are ready.
+The submitter links the work issue, phase card, candidate PR or exact revision, and affected knowledge entries. Describe the proposed knowledge change and its scope. For the first change in an area, name the areas and terms searched and link the nearest baseline. Link each work issue back to the PR comment. Existing Phase 0 issues enter this process when their reports are ready.
 
 For discovery, record the review verdict, each probe's outcome and the maintainer's roadmap decision separately. If an accepted report leaves a work issue's acceptance criteria unmet, keep that work issue open with the blocker and next owner. See the [browser audit example](delivery-review.md).
 
@@ -53,6 +53,23 @@ For discovery, record the review verdict, each probe's outcome and the maintaine
 | 2 · Verification | Does evidence at the candidate revision support every claimed result? | Reproduce or inspect relevant checks against the testing strategy. Record expected and actual results, tested platforms and gaps. Check fixture provenance. An audit reporting a blocked experiment can pass as a truthful report when its agreed deliverable is met. Platform support or adoption still requires its own evidence. |
 | 3 · Workflow and handoff | Can a future contributor determine what changed, why, and what comes next? | Review the proposed knowledge entry and any technical-concept changes against the verified scope. Check links to work and evidence, superseded entries, dependent issues, and any necessary ADR or roadmap update. Record who owns remaining work. Phase closure and adoption stay with the maintainer. |
 
-Review gates in order. Record each verdict in an issue comment with gate number, pass or changes requested, reviewer, exact revision, evidence link and reasoning. A reviewer checks the submitter's evidence. The maintainer can act as reviewer on a solo project. The checklist summarizes those comments. An unchecked or failed gate keeps the review open. Link the correction, request a new review, and repeat any gates affected by the change. If main advances in the affected area, refresh the conflict check before acceptance.
+Review the gates in order and post one comment on the PR for each reviewed revision. Include the actual test results and an explicit verdict. Use `gh pr comment "$PR_URL" --body-file "$REVIEW_FILE"` or the PR conversation. Verify the posted comment and retain its permalink. The maintainer can review on a solo project.
 
-After all three pass, apply `ready to merge` under the [tracking rules](tracking.md#review-status-labels). Verify the current head and required checks before merging. After merge, clear the PR label, confirm the entry and evidence on main, link the final revision in the review and close it. If the work produced a verified technical-concept entry, link it on the work issue and apply `technical-concept accepted`. Update the work issue and human phase card with the result or outstanding blockers. These gates and labels are managed manually.
+```markdown
+### Review of <full head SHA> by <reviewer>
+
+**Test results**
+- <command or check> on <environment> — <expected and actual result, exit status>
+- <failed, skipped or blocked checks, impact and evidence link>
+
+**Review gates**
+1. Scope and conflicts — <pass or changes requested, reason>
+2. Verification — <pass or changes requested, reason>
+3. Workflow and handoff — <pass or changes requested, reason>
+
+**Verdict** — <Pass or Changes requested>. <Required fixes or remaining limits>
+```
+
+A pass requires all three gates and evidence for every required check. Record local results when CI is disabled. Identify any missing required evidence and request changes. After a fix or head change, verify the new revision, rerun affected checks and post an updated comment. Refresh the conflict check if main advances in the affected area.
+
+Apply `ready to merge` only under the [tracking rules](tracking.md#review-status-labels). Verify the current head and required checks before merging. After merge, clear the PR label, confirm the entry and evidence on main, and link the final revision and review comment from the work issue. For a verified technical-concept entry, link the claim and apply `technical-concept accepted`. Update the phase card with the result or outstanding blockers.
