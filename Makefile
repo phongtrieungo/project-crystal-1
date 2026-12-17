@@ -96,3 +96,7 @@ $(BUILD_DIR)/passage-client: tests/phase-03/passage_client.c core/include/crysta
 phase03-passage-check: $(BUILD_DIR)/campaign-adapter $(BUILD_DIR)/passage-client
 	$(BUILD_DIR)/passage-client
 	$(PYTHON) specs/phase-03/check.py --case PH3-C01 -- "$(abspath $(BUILD_DIR)/campaign-adapter)"
+
+.PHONY: phase03-training-check
+phase03-training-check: $(BUILD_DIR)/campaign-adapter
+	$(PYTHON) specs/phase-03/check.py --case PH3-C02 -- "$(abspath $(BUILD_DIR)/campaign-adapter)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate Windward v1 operations and public core snapshots for PH3-C01."""
+"""Translate Windward v1 operations and public core snapshots for PH3-C01 and PH3-C02."""
 
 import argparse
 import ctypes as c
@@ -11,14 +11,21 @@ import tempfile
 import time
 
 from local_import import LocalPacks, WINDWARD_PACK, WINDWARD_SOURCE
-from party_adapter import (BattleTargets, CLASSES, CLASSIC_V1, Config, HANDLE, Party, PROFILE_NAMES,
+from party_adapter import (BattleCommand, BattleTargets, CLASSES, CLASSIC_V1, Config, HANDLE, Party, PROFILE_NAMES,
                            SemanticEvent, U32, check, enable_offline, load_core)
 
 WINDWARD_V1 = 3
 STATE_SIZE = 248
-ACTIONS = {"claim_skiff": 6, "sail": 7, "open_gate": 8}
-EVENTS = {19: "arrived", 20: "skiff_acquired", 21: "sailed"}
-RESULTS = {0: "ok", 17: "unreachable", 24: "skiff_required", 25: "already_owned", 26: "seal_required"}
+TRAINING_SIZE = 272
+WINDWARD_CLASSES = CLASSES + ("conductor",)
+ACTIONS = {"claim_skiff": 6, "sail": 7, "open_gate": 8, "promote": 9,
+           "equip": 10, "challenge": 11}
+ARGS = {"promote": {"member": "Neri"}, "equip": {"member": "Neri", "item": "rod"}}
+EVENTS = {19: "arrived", 20: "skiff_acquired", 21: "sailed", 22: "promoted",
+          9: "equipped", 2: "battle_started", 23: "charge_spent", 3: "hit", 24: "waited"}
+RESULTS = {0: "ok", 17: "unreachable", 24: "skiff_required", 25: "already_owned", 26: "seal_required",
+           27: "class_required", 19: "item_unavailable", 22: "no_charges", 21: "invalid_target",
+           5: "invalid_command"}
 PLACES = {1: "quay", 2: "spire"}
 
 
@@ -63,18 +70,22 @@ class Campaign:
         self.close()
         self.handle = fresh
 
+    def battle(self):
+        battle = BattleTargets()
+        check(self.core.crystal_get_battle_targets(self.handle, c.byref(battle), c.sizeof(battle)))
+        return battle
+
     def state(self):
         party, world = Party(), Windward()
         check(self.core.crystal_get_party(self.handle, c.byref(party), c.sizeof(party)))
         check(self.core.crystal_get_windward(self.handle, c.byref(world), c.sizeof(world)))
-        battle = BattleTargets()
-        check(self.core.crystal_get_battle_targets(self.handle, c.byref(battle), c.sizeof(battle)))
+        battle = self.battle()
         hp = [target.hp for target in battle.targets[:battle.target_count]]
         actor = party.members[battle.active_slot].choice.name.decode() if hp else None
         neri = party.members[1]
         return {"profile": PROFILE_NAMES[party.profile], "place": PLACES[party.place],
-                "skiff": bool(world.skiff), "class": CLASSES[neri.choice.class_id],
-                "charges": neri.charges, "rod": {0: None, 1: "bag"}[world.rods],
+                "skiff": bool(world.skiff), "class": WINDWARD_CLASSES[neri.choice.class_id],
+                "charges": neri.charges, "rod": {0: "Neri", 1: "bag"}[world.rods],
                 "hp": hp or None, "turn": actor, "draws": party.rng, "seal": bool(world.seal),
                 "coins": party.coins, "ended": bool(world.ended)}
 
@@ -90,7 +101,8 @@ class Campaign:
         return rows
 
     def canonical(self):
-        data = (c.c_uint8 * STATE_SIZE)()
+        size = TRAINING_SIZE if self.battle().target_count else STATE_SIZE
+        data = (c.c_uint8 * size)()
         check(self.core.crystal_write_canonical_state(self.handle, data, len(data)))
         return bytes(data)
 
@@ -99,10 +111,21 @@ class Campaign:
             self.start(args)
             code = 0
         else:
-            if not self.handle or op not in ACTIONS or args != {}:
-                raise ValueError("invalid campaign command")
-            cmd = Command(c.sizeof(Command), ACTIONS[op])
-            code = self.core.crystal_dispatch(self.handle, c.byref(cmd))
+            if not self.handle:
+                raise ValueError("start required")
+            if op in ("cast", "wait"):
+                target = args.get("target", 0)
+                if (args != ({"target": target} if op == "cast" else {}) or
+                        type(target) is not int or not 0 <= target <= 0xffffffff):
+                    raise ValueError("invalid battle arguments")
+                cmd = BattleCommand(c.sizeof(BattleCommand), 2 if op == "cast" else 5,
+                                    self.battle().active_slot, target)
+                code = self.core.crystal_dispatch_battle(self.handle, c.byref(cmd))
+            else:
+                if op not in ACTIONS or args != ARGS.get(op, {}):
+                    raise ValueError("invalid campaign command")
+                cmd = Command(c.sizeof(Command), ACTIONS[op])
+                code = self.core.crystal_dispatch(self.handle, c.byref(cmd))
             if code == 0:
                 check(self.core.crystal_step(self.handle))
         events = self.drain()

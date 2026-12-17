@@ -43,6 +43,8 @@ extern "C" {
 
 #define CRYSTAL_CANONICAL_STATE_V8 UINT32_C(8)
 #define CRYSTAL_WINDWARD_STATE_SIZE UINT32_C(248)
+#define CRYSTAL_CANONICAL_STATE_V9 UINT32_C(9)
+#define CRYSTAL_TRAINING_STATE_SIZE UINT32_C(272)
 #define CRYSTAL_WINDWARD_SNAPSHOT_SIZE UINT32_C(20)
 
 typedef struct CrystalCore CrystalCore;
@@ -75,7 +77,8 @@ enum {
     CRYSTAL_CROSSING_LOCKED = 23,
     CRYSTAL_SKIFF_REQUIRED = 24,
     CRYSTAL_ALREADY_OWNED = 25,
-    CRYSTAL_SEAL_REQUIRED = 26
+    CRYSTAL_SEAL_REQUIRED = 26,
+    CRYSTAL_CLASS_REQUIRED = 27
 };
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
@@ -84,7 +87,8 @@ enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
 enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };
 enum { CRYSTAL_EAST = 1, CRYSTAL_ATTACK = 2,
-       CRYSTAL_CLAIM_SKIFF = 6, CRYSTAL_SAIL = 7, CRYSTAL_OPEN_GATE = 8 };
+       CRYSTAL_CLAIM_SKIFF = 6, CRYSTAL_SAIL = 7, CRYSTAL_OPEN_GATE = 8,
+       CRYSTAL_PROMOTE_NERI = 9, CRYSTAL_EQUIP_ROD = 10, CRYSTAL_CHALLENGE = 11 };
 enum {
     CRYSTAL_LANTERN_TOWN_V1 = 1, CRYSTAL_LANTERN_TOWN_KEEPER_V1 = 2,
     CRYSTAL_LANTERN_SHOP_V1 = 3, CRYSTAL_LANTERN_TRAIL_ENTRY_V1 = 4,
@@ -96,16 +100,17 @@ enum { CRYSTAL_TOWN_MOVE = 1, CRYSTAL_TOWN_INTERACT, CRYSTAL_TOWN_BUY, CRYSTAL_T
 enum { CRYSTAL_TOWN_NORTH = 1, CRYSTAL_TOWN_EAST, CRYSTAL_TOWN_SOUTH, CRYSTAL_TOWN_WEST };
 enum { CRYSTAL_KEEPER_V1 = 1, CRYSTAL_VENDOR_V1 };
 enum { CRYSTAL_TIDE_NOTICE_V1 = 1, CRYSTAL_TIDE_RELEASED_V1 };
-enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1, CRYSTAL_TONIC_V1 };
+enum { CRYSTAL_REED_BLADE_V1 = 1, CRYSTAL_IRON_LANTERN_V1, CRYSTAL_TONIC_V1, CRYSTAL_ROD_V1 };
 enum {
     CRYSTAL_MOTE_V1 = 1, CRYSTAL_WISP_V1 = 2, CRYSTAL_GUARDIAN_V1 = 3,
     CRYSTAL_REED_MOTH_V1 = 4, CRYSTAL_SILT_MOTH_V1 = 5
 };
 enum { CRYSTAL_MISS_FALLEN_V1 = 1 };
-enum { CRYSTAL_BATTLE_ATTACK = 1, CRYSTAL_BATTLE_CAST, CRYSTAL_BATTLE_TONIC, CRYSTAL_BATTLE_FLEE };
+enum { CRYSTAL_BATTLE_ATTACK = 1, CRYSTAL_BATTLE_CAST, CRYSTAL_BATTLE_TONIC, CRYSTAL_BATTLE_FLEE,
+       CRYSTAL_BATTLE_WAIT };
 enum {
     CRYSTAL_WARDEN_V1 = 1, CRYSTAL_SPARK_V1, CRYSTAL_RANGER_V1,
-    CRYSTAL_MEDIC_V1, CRYSTAL_SKIFFHAND_V1, CRYSTAL_LANTERNIST_V1
+    CRYSTAL_MEDIC_V1, CRYSTAL_SKIFFHAND_V1, CRYSTAL_LANTERNIST_V1, CRYSTAL_CONDUCTOR_V1
 };
 enum {
     CRYSTAL_MOVED = 1,
@@ -128,7 +133,10 @@ enum {
     CRYSTAL_RETARGETED = 18,
     CRYSTAL_ARRIVED = 19,
     CRYSTAL_SKIFF_ACQUIRED = 20,
-    CRYSTAL_SAILED = 21
+    CRYSTAL_SAILED = 21,
+    CRYSTAL_PROMOTED = 22,
+    CRYSTAL_CHARGE_SPENT = 23,
+    CRYSTAL_WAITED = 24
 };
 
 typedef struct {
@@ -251,13 +259,15 @@ typedef struct {
 typedef struct {
     uint32_t size;
     uint32_t skiff;
-    uint32_t rods_in_bag;
+    uint32_t rods_in_bag; /* One rod total. Zero in the bag means equipped on Neri. */
     uint32_t seal;
     uint32_t ended;
 } CrystalWindwardSnapshot;
 
 /* Windward starts with an ARRIVED event at tick zero. ARRIVED and SAILED
    carry the destination in subject. Drain before dispatching travel commands.
+   Spire training uses Neri (slot 1) and Ira (slot 0). Dispatch CAST with
+   a zero-based target index or WAIT with target 0 via crystal_dispatch_battle.
    Read the party (including place and RNG draws) with crystal_get_party. */
 CrystalResult crystal_get_windward(const CrystalCore *core, CrystalWindwardSnapshot *out,
                                    uint32_t out_size);
@@ -299,7 +309,8 @@ CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *o
    Corridor uses V1 and CRYSTAL_CANONICAL_STATE_SIZE. Lantern Ford supports V7
    and CRYSTAL_TARGETING_STATE_SIZE. V2–V6 writes are available while the current
    state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA.
-   Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) for replay comparison only.
+   Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) outside battle or V9
+   (CRYSTAL_TRAINING_STATE_SIZE) including battle targets for replay only.
    Checkpoint restore is not supported for Windward. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
