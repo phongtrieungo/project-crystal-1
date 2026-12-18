@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "pack": "fading-light@1",
+  "cases": {
+    "CH01-01": {
+      "issue": 194,
+      "title": "Specify the chapter story, game design and playable checkpoints",
+      "requires": [
+        99
+      ],
+      "checks": [
+        "Publish an original beat sheet, quest flags, map and asset handoffs and twelve verifiable scenarios. Preserve the Phase 03 fixture.",
+        "Reject a premature harbor opening, duplicate reward and missing checkpoint with useful diagnostics. Restore and pass the planning check. Seek maintainer story approval before implementation."
+      ]
+    },
+    "CH01-02": {
+      "issue": 195,
+      "title": "Design connected maps for Lantern Ford, Reedwood and Echo Cave",
+      "requires": [
+        194
+      ],
+      "checks": [
+        "Validate all legal exits in both directions and a route from spawn to the finale. Detect an unreachable return tile.",
+        "Document locked exits and spawn safety. A map preview shows the route and both floors without debug-only shortcuts."
+      ]
+    },
+    "CH01-03": {
+      "issue": 196,
+      "title": "Bring the party and village NPCs to life",
+      "requires": [
+        138,
+        194
+      ],
+      "checks": [
+        "Check four directions, grounded feet, readable silhouettes and interaction poses at normal and reduced motion.",
+        "Reject a missing frame. Retain editable source IDs and hashes. Movement timing must not change core outcomes."
+      ]
+    },
+    "CH01-04": {
+      "issue": 197,
+      "title": "Dress the village, forest and two cave floors",
+      "requires": [
+        141,
+        145,
+        146,
+        195
+      ],
+      "checks": [
+        "Verify entrance, chest, exit and obstacle visibility at gameplay zoom. Test occlusion on the forest and cave paths.",
+        "Compare collision and exits before and after dressing. Record original source IDs and inspect both lighting states."
+      ]
+    },
+    "CH01-05": {
+      "issue": 198,
+      "title": "Implement walkable exploration, transitions and field saves",
+      "requires": [
+        195
+      ],
+      "checks": [
+        "Reject wall movement and a closed road without changing state. Walk through a building and return to a safe tile.",
+        "Save outside battle, restart offline and compare canonical state and event order. Reject prototype saves without overwriting them."
+      ]
+    },
+    "CH01-06": {
+      "issue": 199,
+      "title": "Make Lantern Ford playable from New Game to the forest gate",
+      "requires": [
+        196,
+        197,
+        198
+      ],
+      "checks": [
+        "Walk into the hall, shop, inn and houses. Verify prices, insufficient funds and a repeat conversation with no second pass.",
+        "On a packaged Mac build, a player can identify the objective, leave town and return without a guide. Capture the lantern and a readable shop transaction."
+      ]
+    },
+    "CH01-07": {
+      "issue": 200,
+      "title": "Fight active enemies and earn the first level in Reedwood",
+      "requires": [
+        139,
+        150,
+        198
+      ],
+      "checks": [
+        "Check seeded attack, item, spell, failed and successful flee, defeat and retry. Award XP and coins once for victory only.",
+        "Replay both profiles at different pacing. Verify a level gain survives a restart and combat cannot replace a field save."
+      ]
+    },
+    "CH01-08": {
+      "issue": 201,
+      "title": "Explore Echo Cave and defeat the lens guardian",
+      "requires": [
+        151,
+        197,
+        200
+      ],
+      "checks": [
+        "Prove the chest cannot pay twice, a loss retains the pre-fight save and a win grants the lens exactly once.",
+        "Verify a safe route back to the village. Winning alone must leave the lantern dark and the harbor road closed."
+      ]
+    },
+    "CH01-09": {
+      "issue": 202,
+      "title": "Integrate the story, lantern restoration and harbor ending",
+      "requires": [
+        199,
+        201
+      ],
+      "checks": [
+        "Skip and replay scenes without duplicating consequences. Show the changed village, open the road once and end at the signpost.",
+        "Test pre-lens return, post-victory return, repeated hand-in and reload after completion. Keep the next chapter out of scope."
+      ]
+    },
+    "CH01-10": {
+      "issue": 203,
+      "title": "Score the chapter and connect sound to gameplay events",
+      "requires": [
+        163,
+        194
+      ],
+      "checks": [
+        "Verify transitions, volume, mute, visual equivalents and no double playback on restore. Link source and export evidence.",
+        "Compare the same inputs muted and audible. Require identical canonical state and ordered gameplay events."
+      ]
+    },
+    "CH01-11": {
+      "issue": 204,
+      "title": "Polish chapter menus, dialogue, controls and readability",
+      "requires": [
+        160,
+        199,
+        200
+      ],
+      "checks": [
+        "Exercise keyboard and controller mappings, enlarged text and reduced motion. Verify target identity, costs and HP at 1280 × 720.",
+        "Detect clipped dialogue or unreachable actions. Retain visible feedback without sound and compare simulation outcomes across settings."
+      ]
+    },
+    "CH01-12": {
+      "issue": 205,
+      "title": "Verify the complete offline chapter on Apple Silicon",
+      "requires": [
+        202,
+        203,
+        204
+      ],
+      "checks": [
+        "Run both profiles, fresh-process recovery, negative controls and prior phase regressions. Check hashes, ordered events, provenance and display settings.",
+        "Record a first-time player session against the 30–60 minute target, blockers and fixes. Require maintainer acceptance after three review gates. No distribution claim."
+      ]
+    }
+  },
+  "playtests": {
+    "PT-01": [
+      "CH01-02",
+      "CH01-03",
+      "CH01-04",
+      "CH01-05",
+      "CH01-06"
+    ],
+    "PT-02": [
+      "CH01-07",
+      "CH01-11"
+    ],
+    "PT-03": [
+      "CH01-08"
+    ],
+    "PT-04": [
+      "CH01-09",
+      "CH01-10",
+      "CH01-12"
+    ]
+  }
+}

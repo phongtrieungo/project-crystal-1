@@ -25,6 +25,7 @@ The first command checks the public interface, replay, recovery and import. The 
 
 | Track | Scope | Follow progress |
 |---|---|---|
+| Chapter 01 · The Fading Light | [Story and game design](specs/chapter-01/README.md) for a walkable village, forest and two-floor cave. First playtest target is Lantern Ford. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
 | A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning contract](https://github.com/phongtrieungo/project-crystal-1/pull/133) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
 | Phase 04 · Platforms and release | The [release contract](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
 
