@@ -40,7 +40,7 @@ If the player has bounced off a locked road, the restored light should make the 
 
 ## World and systems
 
-[CH01-02](https://github.com/phongtrieungo/project-crystal-1/issues/195) owns tile coordinates, collision, camera bounds and a tested exit manifest. Each connection below is walkable in both directions, except the final chapter boundary. Arrival tiles must be clear of doors and encounter triggers. The cave return shortcut opens after victory and must also be usable after reload.
+[CH01-02](https://github.com/phongtrieungo/project-crystal-1/issues/195) defines [tile coordinates, collision, camera bounds and the interactive atlas](maps.md). Each connection below is walkable in both directions, except the final chapter boundary. Arrival tiles must be clear of doors and encounter triggers. The cave return shortcut opens after victory and must also be usable after reload.
 
 | Area | Required route and interactions |
 |---|---|
