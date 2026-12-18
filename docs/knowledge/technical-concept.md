@@ -59,4 +59,4 @@ For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [c
 
 Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits.
 
-For Chapter 01, use [The Fading Light](../../specs/chapter-01/README.md) with the [map contract](../../specs/chapter-01/maps.md) and [planning checks](chapter-01.md). The chapter has a separate proposed content identity. Phase 03 results cover the prototype only.
+For Chapter 01, use [The Fading Light](../../specs/chapter-01/README.md) with the [map contract](../../specs/chapter-01/maps.md) and [planning checks](chapter-01.md). Use [the field ABI and offline replay](chapter-01-field.md) for movement and isolated `fading-light@1` slots on Apple Silicon. Phase 03 results cover the prototype only.

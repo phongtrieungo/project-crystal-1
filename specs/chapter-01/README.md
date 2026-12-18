@@ -60,7 +60,7 @@ These are tuning proposals for CH01-06 through CH01-08. Review the combat tables
 
 ## Quest contract
 
-Use an independent original pack, proposed ID `fading-light@1`. Never import progress implicitly from the [Tideway prototype](../phase-03/tideway.md). Its single-tile travel, early skiff and lens interactions remain regression fixtures. Keep chapter slots isolated by pack and profile. Pin a versioned schema and rejection cases before writing chapter saves. No new ADR disposition follows from this proposal.
+Use an independent original pack, ID `fading-light@1`. Never import progress implicitly from the [Tideway prototype](../phase-03/tideway.md). Its single-tile travel, early skiff and lens interactions remain regression fixtures. Keep chapter slots isolated by pack and profile. Use [field schema v1 and the rejection tests](../../docs/knowledge/chapter-01-field.md) under ADR-012.
 
 | Core milestone | Prerequisite | First committed result | Repeat or denied action |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Use an independent original pack, proposed ID `fading-light@1`. Never import pro
 | Restoration | Return to Sen carrying the lens | Consume lens, restore tower, dock ferry, open road and award 9 coins atomically | No lens gives directions. After restoration greet only |
 | Completion | Confirm departure at the open road | Mark chapter complete once | Stay, blocked or already completed leaves progress unchanged |
 
-The core owns position, actor turns, RNG, quest state, rewards and ordered events. The frontend sends intents and shows snapshots. Keep the Classic miss and Enhanced retarget behavior under [ADR-008](../../docs/adr/README.md#adr-008--separate-classic-and-enhanced-rules). The proposed chapter frontend uses the [existing Mac approach](../../docs/knowledge/tideway-desktop.md), subject to maintainer confirmation of scope under ADR-002 and ADR-017. The [asset contract](../assets/README.md) governs original sources and provenance. No external assets, private reference input, release target or dependency adoption is required for planning.
+The core owns position, actor turns, RNG, quest state, rewards and ordered events. The frontend sends intents and shows snapshots. Keep the Classic miss and Enhanced retarget behavior under [ADR-008](../../docs/adr/README.md#adr-008--separate-classic-and-enhanced-rules). The maintainer approved Godot 4.6.1 Compatibility, typed GDScript and the thin C bridge on Apple Silicon under [ADR-002 and ADR-017](../../docs/adr/README.md). The [asset contract](../assets/README.md) governs original sources and provenance. No external assets, private reference input, release target or dependency adoption is required for planning.
 
 ## Production handoffs
 
