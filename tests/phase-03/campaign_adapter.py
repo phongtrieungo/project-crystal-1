@@ -20,6 +20,7 @@ from party_adapter import (TARGETING_STATE_SIZE, BattleCommand, BattleTargets, C
 
 TIDEWAY_V1 = 4
 REGION_SIZE = 260
+REGION_BATTLE_SIZE = 284
 # Reviewed synthetic departures only. Each pair is a region and a set of
 # acquired flags. Destinations, rules and event outcomes belong to the core.
 PASS, SKIFF, LENS, EMBER, PEARL, SEAL, BLESSING = (1 << i for i in range(7))
@@ -45,10 +46,12 @@ STATE_SIZE = 248
 TRAINING_SIZE = 272
 WINDWARD_CLASSES = CLASSES + ("conductor",)
 ACTIONS = {"claim_skiff": 6, "sail": 7, "open_gate": 8, "promote": 9,
-           "equip": 10, "challenge": 11}
+           "equip": 10, "challenge": 11, "take_pass": 13, "focus": 14, "stoke": 15,
+           "thaw": 16, "pray": 17, "light": 18}
 ARGS = {"promote": {"member": "Neri"}, "equip": {"member": "Neri", "item": "rod"}}
 BATTLE_ACTIONS = {"attack": 1, "cast": 2, "wait": 5}
-EVENTS = {27: "walked", 19: "arrived", 20: "skiff_acquired", 21: "sailed", 22: "promoted",
+EVENTS = {28: "pass_received", 29: "lens_found", 30: "ember_lit", 31: "pearl_found", 32: "blessed",
+          27: "walked", 19: "arrived", 20: "skiff_acquired", 21: "sailed", 22: "promoted",
           9: "equipped", 2: "battle_started", 23: "charge_spent", 3: "hit", 24: "waited",
           17: "miss", 18: "retargeted", 4: "victory", 25: "seal_awarded", 13: "coins_awarded", 26: "ending"}
 RESULTS = {30: "pass_required", 31: "lens_required", 32: "ember_required", 33: "pearl_required",
@@ -135,6 +138,8 @@ class Campaign:
 
     def save(self, *, before_replace=False):
         if self.pack == TIDEWAY_PACK:
+            if self.battle().target_count:
+                raise ValueError("battle replay is not a checkpoint")
             return self.slots().write("1", self.canonical(), before_replace=before_replace)
         data = (c.c_uint8 * STATE_SIZE)()
         check(self.core.crystal_write_spire_checkpoint(self.handle, data, len(data)))
@@ -210,9 +215,11 @@ class Campaign:
         return rows
 
     def canonical(self):
-        size = TRAINING_SIZE if self.battle().target_count else STATE_SIZE
+        active = self.battle().target_count
         if self.pack == TIDEWAY_PACK:
-            size = REGION_SIZE
+            size = REGION_BATTLE_SIZE if active else REGION_SIZE
+        else:
+            size = TRAINING_SIZE if active else STATE_SIZE
         data = (c.c_uint8 * size)()
         check(self.core.crystal_write_canonical_state(self.handle, data, len(data)))
         return bytes(data)
