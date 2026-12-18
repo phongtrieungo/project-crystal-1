@@ -1,4 +1,4 @@
-/* Godot 4.6.1 C GDExtension binding for the Project Crystal Phase 02 frontend.
+/* Godot 4.6.1 C GDExtension binding for the Project Crystal desktop frontend.
    gdextension_interface.h is generated from the pinned Godot editor at build time. */
 #include "gdextension_interface.h"
 
@@ -41,7 +41,7 @@ static void dispatch_line(void *userdata, GDExtensionClassInstancePtr instance,
 
     GodotString input;
     to_string(&input, (GDExtensionVariantPtr)args[0]);
-    char buffer[512];
+    char buffer[1024];
     GDExtensionInt written = string_to_utf8(&input, buffer, (GDExtensionInt)(sizeof(buffer) - 1));
     if (written < 0) {
         written = 0;

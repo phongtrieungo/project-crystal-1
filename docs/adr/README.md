@@ -41,6 +41,8 @@ The [Phase 01 card](https://github.com/phongtrieungo/project-crystal-1/issues/23
 
 The original scene kept the doorway, keeper and battle target visible in lit and dim captures. The packaged app reproduced all six core rows on Apple Silicon using the official universal host template with an ARM64 extension. Use the bounded editor scan for this pinned prototype when the import-only command fails. Packaged release support, notarization and other target platforms require separate evidence. Evaluate SDL if the adopted path blocks a required target. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Maintainer disposition #57](https://github.com/phongtrieungo/project-crystal-1/issues/57)
 
+**Phase 03 Apple Silicon prototype extension · 2026-12-18.** The maintainer approved continuing the pinned 4.6.1 Compatibility frontend and thin public-ABI extension for [Tideway #97](https://github.com/phongtrieungo/project-crystal-1/issues/97). The local Mac playtest covers this route only. Release packaging, final assets and other platforms remain separate.
+
 ## ADR-003 · Versioned C ABI
 
 **Accepted design.** Isolate frontend from upstream internals. Version structure sizes, ownership and error codes. A headless harness and the frontend must consume the same interface.
@@ -100,6 +102,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 ## ADR-017 · Typed GDScript frontend
 
 **Accepted for the Phase 02 macOS ARM64 prototype · 2026-12-09.** Use typed GDScript for input mapping, presentation state and the frontend calls into the native extension. Keep authoritative gameplay in the C core under ADR-003 and ADR-016. Use the original Lantern Ford views and PH2-P08 to verify this separation. The Web script integration stays within ADR-011's experimental scope. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Presentation #63](https://github.com/phongtrieungo/project-crystal-1/issues/63)
+
+**Phase 03 Apple Silicon prototype extension · 2026-12-18.** The same maintainer decision on [#97](https://github.com/phongtrieungo/project-crystal-1/issues/97) extends typed GDScript to Tideway input, UI and local slot handling. The C core validates restores and commands. Compare [desktop traces](../knowledge/tideway-desktop.md) with the headless adapter.
 
 ## ADR-018 · No network-dependent gameplay
 
