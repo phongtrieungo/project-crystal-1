@@ -46,6 +46,7 @@ def verify(args, report, output):
     run("build", ["make", f"BUILD_DIR={adapter.parent}", adapter])
     run("inventory", PYTHON + ["specs/phase-03/regions.py"])
     oracle = OFFLINE + PYTHON + ["specs/phase-03/check.py"]
+    run("lost seal and recovery", PYTHON + ["tests/phase-03/verify_beacon.py"])
     run("Windward", oracle + ["--", adapter])
     results = run("all", oracle + ["--suite", "all", "--", adapter])
     incomplete = [line for line in results if not line.startswith("PH3-G13 ")]

@@ -168,9 +168,12 @@ def verify(checks, root):
     shutil.copytree(built, mutant)
     source = (ROOT / "core/src/crystal_core.c").read_text()
     commit = "*core = next;"
-    require(source.count(commit) == 1, "missing spire restore commit")
+    start = source.index("static CrystalResult restore_spire(")
+    end = source.index("\n}", start)
+    require(source.count(commit, start, end) == 1, "missing spire restore commit")
+    offset = source.index(commit, start, end) + len(commit)
     broken = mutant / "lost.c"
-    broken.write_text(source.replace(commit, commit + " core->windward.seal = 0;"))
+    broken.write_text(source[:offset] + " core->windward.seal = 0;" + source[offset:])
     mac = sys.platform == "darwin"
     lib = mutant / ("libcrystal_core.dylib" if mac else "libcrystal_core.so")
     record(checks, "build lost-seal mutant", [
