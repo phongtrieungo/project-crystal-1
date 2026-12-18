@@ -15,7 +15,7 @@ Planning proposal [#103](https://github.com/phongtrieungo/project-crystal-1/issu
 | PH4-T01 / T02 / T03 | Desktop owners test macOS ARM64, Windows x86-64 and Linux x86-64 respectively on clean installations. |
 | PH4-T04 / T05 / T06 | Target owners test Android ARM64, iOS and Web respectively. Exercise lifecycle, persistence and offline restart on named device and browser versions. |
 | PH4-R01 | Packaging owner reproduces candidate artifacts, checks digests and notices, and reruns smoke tests on each final package. |
-| PH4-R02 | Maintainer reconciles the [campaign](../phase-03/README.md) exit, target evidence, gaps, release notes and supported list on one candidate. |
+| PH4-R02 | Maintainer reconciles the [accepted campaign evidence](../../docs/knowledge/phase-03-proof.md), target evidence, gaps, release notes and supported list on one candidate. |
 | PH4-R03 | Release owner verifies explicit approval, published downloads, notices and offline smoke results. Stop before distribution without authorization. |
 
 ## Report protocol

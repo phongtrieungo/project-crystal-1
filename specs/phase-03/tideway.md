@@ -2,6 +2,8 @@
 
 [PH3-R01 #94](https://github.com/phongtrieungo/project-crystal-1/issues/94) extends the [Phase 03 oracle](README.md) for the larger original campaign selected by the maintainer. The merged contract fixes the public scope through one ending. Run `make phase03-travel-check` for the [R02 adapter and restore checks](../../docs/knowledge/tideway-travel.md).
 
+The [accepted Phase 03 evidence](../../docs/knowledge/phase-03-proof.md) covers all four journeys in Classic and Enhanced across the direct and shrine routes. See the [desktop guide](../../docs/knowledge/tideway-desktop.md) to play the same routes.
+
 Run `make phase03-progression-check` for the [connected R03 cases and profile comparison](../../docs/knowledge/tideway-progression.md).
 
 ## Opening and route
@@ -37,7 +39,7 @@ For **every** Gnn and Tnn, the behavior ID is `tideway@1/Gnn` or `tideway@1/Tnn`
 - [R02 #95](https://github.com/phongtrieungo/project-crystal-1/issues/95) owns tiles, exits, blocking, vehicle retention and regional saves. T01–T27 isolate the first Classic traversal of each exit. A named start fixture (Tnn or !Tnn) selects the reviewed state immediately before that step in the authored route. Supply fixtures independently in the test adapter. Never read checker results in the game. A blocked probe precedes success in a separate start where available.
 - [R03 #96](https://github.com/phongtrieungo/project-crystal-1/issues/96) owns party, encounters, progression, gates and rewards. G01–G15 run connected Classic prefixes through first arrival and restore or through the local action when present. G14 includes victory. A01/A02 cover direct Classic/Enhanced runs and A03/A04 add the reef branch. Each starts once and carries the preceding exit into the next region.
 - [R04 #97](https://github.com/phongtrieungo/project-crystal-1/issues/97) owns connected desktop travel, control mapping and visible feedback for every checkpoint in both graphics modes. Replay A01–A04 with ordinary controls offline. Compare uninterrupted runs with the restored runs at every arrival including the opening and beacon.
-- The [maintainer #98](https://github.com/phongtrieungo/project-crystal-1/issues/98) owns authorized private comparisons. See the [original-only disposition and shared mechanics register](../../docs/knowledge/tideway-comparison.md). IDs reserve coverage only. Record missing or inapplicable observations explicitly, keep raw inputs private and follow the [behavior template](../behavior-template.md). [V02 #99](https://github.com/phongtrieungo/project-crystal-1/issues/99) reconciles all IDs with actual evidence on one build.
+- The [maintainer #98](https://github.com/phongtrieungo/project-crystal-1/issues/98) owns authorized private comparisons. See the [original-only disposition and shared mechanics register](../../docs/knowledge/tideway-comparison.md). IDs reserve coverage only. Record missing or inapplicable observations explicitly, keep raw inputs private and follow the [behavior template](../behavior-template.md). [V02 #99](https://github.com/phongtrieungo/project-crystal-1/issues/99) reconciled all IDs against the reviewed build.
 
 ## Data and verification
 

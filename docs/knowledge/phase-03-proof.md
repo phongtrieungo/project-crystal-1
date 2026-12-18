@@ -1,6 +1,15 @@
 # Phase 03 campaign verification
 
-[PH3-V02 #99](https://github.com/phongtrieungo/project-crystal-1/issues/99) links the tested revision, results and PR review. The maintainer records the decision on [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [campaign contract](../../specs/phase-03/README.md) and [regional inventory](../../specs/phase-03/tideway.md) define the expected behavior.
+[PH3-V02 #99](https://github.com/phongtrieungo/project-crystal-1/issues/99) links the tested revision, results and PR review. The maintainer accepted the Apple Silicon prototype on [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [campaign contract](../../specs/phase-03/README.md) and [regional inventory](../../specs/phase-03/tideway.md) define the expected behavior.
+
+## Accepted result · 2026-12-18
+
+[PR #191](https://github.com/phongtrieungo/project-crystal-1/pull/191) merged as [`2eb5676`](https://github.com/phongtrieungo/project-crystal-1/commit/2eb56763ef13fdde003ff530de5f21a69f4c1296) with the same tree as [tested revision `8875d36`](https://github.com/phongtrieungo/project-crystal-1/commit/8875d3627d1ef9ee74cc32e36c07d6a6c81f6171). The [review](https://github.com/phongtrieungo/project-crystal-1/pull/191#issuecomment-7836503448) passed all three gates. The complete run used an Apple M3 Pro on macOS 27.2.1, Python 3.15.2 and Godot 4.6.1 Compatibility.
+
+- All 51 public cases passed twice. Removing PH3-G13 produced exit 1 with the missing ID. The intact inventory and Phase 01 and 02 regressions passed.
+- Eight rendered journeys reached Dawn Beacon and started again. Separate offline restore tests matched 1,124 rows across 304 process replacements. The verifier requested frames explicitly after two incomplete capture attempts on an earlier revision.
+- The [comparison register](tideway-comparison.md) accounts for all 46 original-only cases as inapplicable to exact NES comparison. It claims zero exact matches. Reference combat, RNG, persistence and progression remain unresolved.
+- [Phase 04 #118](https://github.com/phongtrieungo/project-crystal-1/issues/118) must still reconcile packaging, physical controls, supported devices and distribution evidence on the release candidate.
 
 ## Reproduce the candidate
 
