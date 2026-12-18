@@ -94,6 +94,16 @@ void crystal_destroy(CrystalCore *core)
     free(core);
 }
 
+typedef struct { uint32_t place, flag, event; } RegionAction;
+static const RegionAction region_actions[] = {
+    [CRYSTAL_TAKE_PASS] = {1, CRYSTAL_PASS, CRYSTAL_PASS_RECEIVED},
+    [CRYSTAL_FOCUS] = {3, CRYSTAL_LENS, CRYSTAL_LENS_FOUND},
+    [CRYSTAL_STOKE] = {8, CRYSTAL_EMBER, CRYSTAL_EMBER_LIT},
+    [CRYSTAL_THAW] = {11, CRYSTAL_PEARL, CRYSTAL_PEARL_FOUND},
+    [CRYSTAL_PRAY] = {13, CRYSTAL_BLESSING, CRYSTAL_BLESSED},
+    [CRYSTAL_LIGHT] = {15, 0, CRYSTAL_ENDING}
+};
+
 CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
 {
     if (core == NULL || command == NULL || command->size != CRYSTAL_COMMAND_SIZE) {
@@ -102,46 +112,50 @@ CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command)
     if (core->pending != 0 || core->event_count != 0) {
         return CRYSTAL_BUSY;
     }
-    if (core->fixture == CRYSTAL_TIDEWAY_V1) {
-        if (command->kind != CRYSTAL_CLAIM_SKIFF) return CRYSTAL_INVALID_COMMAND;
-        if (core->party.place != 4) return CRYSTAL_UNREACHABLE;
-        if (core->region.flags & CRYSTAL_SKIFF) return CRYSTAL_ALREADY_OWNED;
-        if (core->state.tick == UINT32_MAX) return CRYSTAL_COUNTER_LIMIT;
-        core->pending = command->kind;
-        return CRYSTAL_OK;
-    }
-    if (core->fixture == CRYSTAL_WINDWARD_V1) {
+    const int regional = core->fixture == CRYSTAL_TIDEWAY_V1;
+    if (regional || core->fixture == CRYSTAL_WINDWARD_V1) {
+        const uint32_t spire = regional ? 14 : CRYSTAL_SPIRE_V1;
         if (core->state.mode == CRYSTAL_BATTLE) return CRYSTAL_INVALID_COMMAND;
         if (core->windward.ended) return CRYSTAL_FINISHED;
         const CrystalPartyMember *neri = &core->party.members[NERI_SLOT];
         switch (command->kind) {
         case CRYSTAL_PROMOTE_NERI:
-            if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
+            if (core->party.place != spire) return CRYSTAL_UNREACHABLE;
             if (neri->choice.class_id != CRYSTAL_SPARK_V1) return CRYSTAL_CLASS_REQUIRED;
             break;
         case CRYSTAL_EQUIP_ROD:
-            if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
+            if (core->party.place != spire) return CRYSTAL_UNREACHABLE;
             if (neri->choice.class_id != CRYSTAL_CONDUCTOR_V1) return CRYSTAL_CLASS_REQUIRED;
             if (!core->windward.rods_in_bag) return CRYSTAL_ITEM_UNAVAILABLE;
             break;
         case CRYSTAL_CHALLENGE:
             if (core->windward.seal) return CRYSTAL_CLEARED;
-            if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
+            if (core->party.place != spire) return CRYSTAL_UNREACHABLE;
             break;
         case CRYSTAL_CLAIM_SKIFF:
+            if (regional && core->party.place != 4) return CRYSTAL_UNREACHABLE;
             if (core->windward.skiff) return CRYSTAL_ALREADY_OWNED;
-            if (core->party.place != CRYSTAL_QUAY_V1) return CRYSTAL_UNREACHABLE;
+            if (!regional && core->party.place != CRYSTAL_QUAY_V1) return CRYSTAL_UNREACHABLE;
             break;
         case CRYSTAL_SAIL:
+            if (regional) return CRYSTAL_INVALID_COMMAND;
             if (core->party.place != CRYSTAL_QUAY_V1) return CRYSTAL_UNREACHABLE;
             if (!core->windward.skiff) return CRYSTAL_SKIFF_REQUIRED;
             break;
         case CRYSTAL_OPEN_GATE:
-            if (core->party.place != CRYSTAL_SPIRE_V1) return CRYSTAL_UNREACHABLE;
+            if (regional) return CRYSTAL_INVALID_COMMAND;
+            if (core->party.place != spire) return CRYSTAL_UNREACHABLE;
             if (!core->windward.seal) return CRYSTAL_SEAL_REQUIRED;
             break;
-        default:
-            return CRYSTAL_INVALID_COMMAND;
+        default: {
+            if (!regional || command->kind < CRYSTAL_TAKE_PASS || command->kind > CRYSTAL_LIGHT)
+                return CRYSTAL_INVALID_COMMAND;
+            const RegionAction *action = &region_actions[command->kind];
+            if (core->party.place != action->place) return CRYSTAL_UNREACHABLE;
+            if (core->region.flags & action->flag) return CRYSTAL_CLEARED;
+            if (command->kind == CRYSTAL_LIGHT && !core->windward.seal) return CRYSTAL_SEAL_REQUIRED;
+            break;
+        }
         }
         if (core->state.tick == UINT32_MAX) return CRYSTAL_COUNTER_LIMIT;
         core->pending = command->kind;
@@ -460,8 +474,7 @@ CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleComm
     if (core->pending != 0 || core->event_count != 0) {
         return CRYSTAL_BUSY;
     }
-    if ((core->fixture != CRYSTAL_LANTERN_FORD_V1 && core->fixture != CRYSTAL_WINDWARD_V1) ||
-        core->state.mode != CRYSTAL_BATTLE) {
+    if (core->fixture == CRYSTAL_CORRIDOR_V1 || core->state.mode != CRYSTAL_BATTLE) {
         return CRYSTAL_INVALID_COMMAND;
     }
     if (command->actor >= core->party.count) {
@@ -471,7 +484,7 @@ CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleComm
         return CRYSTAL_OUT_OF_TURN;
     }
 
-    if (core->fixture == CRYSTAL_WINDWARD_V1) {
+    if (core->fixture == CRYSTAL_WINDWARD_V1 || core->fixture == CRYSTAL_TIDEWAY_V1) {
         if (command->kind == CRYSTAL_BATTLE_CAST) {
             if (command->actor != NERI_SLOT) return CRYSTAL_INVALID_COMMAND;
             if (!core->party.members[NERI_SLOT].charges) return CRYSTAL_NO_CHARGES;
@@ -633,6 +646,8 @@ CrystalResult crystal_dispatch_travel(CrystalCore *core, uint32_t kind, uint32_t
     if (!core) return CRYSTAL_INVALID_ARGUMENT;
     if (core->fixture != CRYSTAL_TIDEWAY_V1) return CRYSTAL_UNSUPPORTED_FIXTURE;
     if (core->pending || core->event_count) return CRYSTAL_BUSY;
+    if (core->state.mode == CRYSTAL_BATTLE) return CRYSTAL_INVALID_COMMAND;
+    if (core->windward.ended) return CRYSTAL_FINISHED;
     if (!id || id >= sizeof(passages)/sizeof(passages[0])) return CRYSTAL_INVALID_COMMAND;
     const Passage *edge = &passages[id];
     if (edge->from != core->party.place) return CRYSTAL_UNREACHABLE;
@@ -655,12 +670,29 @@ CrystalResult crystal_dispatch_travel(CrystalCore *core, uint32_t kind, uint32_t
     return CRYSTAL_OK;
 }
 
+static void step_campaign(CrystalCore *core);
+
 static void step_region(CrystalCore *core)
 {
+    if (core->pending >= CRYSTAL_TAKE_PASS && core->pending <= CRYSTAL_LIGHT) {
+        const RegionAction *action = &region_actions[core->pending];
+        core->region.flags |= action->flag;
+        emit(core, action->event);
+        if (core->pending == CRYSTAL_LIGHT) core->windward.ended = 1;
+        if (core->pending == CRYSTAL_PRAY) {
+            core->party.coins += 2;
+            emit_data(core, CRYSTAL_COINS_AWARDED, 0, 2);
+        }
+        return;
+    }
     if (core->pending == CRYSTAL_CLAIM_SKIFF) {
         core->region.flags |= CRYSTAL_SKIFF;
         core->windward.skiff = 1;
         emit(core, CRYSTAL_SKIFF_ACQUIRED);
+        return;
+    }
+    if (!core->pending_exit) {
+        step_campaign(core);
         return;
     }
     uint32_t destination = passages[core->pending_exit].to;
@@ -876,6 +908,7 @@ static void step_spire_battle(CrystalCore *core)
             core->battle_target_count = 0;
             memset(core->battle_targets, 0, sizeof(core->battle_targets));
             core->windward.seal = 1;
+            if (core->fixture == CRYSTAL_TIDEWAY_V1) core->region.flags |= CRYSTAL_SEAL;
             core->party.coins += SPIRE_COINS;
             emit_data(core, CRYSTAL_BATTLE_WON, index, 0);
             emit_data(core, CRYSTAL_SEAL_AWARDED, 0, 1);
@@ -886,7 +919,7 @@ static void step_spire_battle(CrystalCore *core)
     core->battle_slot = core->battle_slot == NERI_SLOT ? IRA_SLOT : NERI_SLOT;
 }
 
-static void step_windward(CrystalCore *core)
+static void step_campaign(CrystalCore *core)
 {
     CrystalPartyMember *neri = &core->party.members[NERI_SLOT];
     switch (core->pending) {
@@ -941,7 +974,7 @@ CrystalResult crystal_step(CrystalCore *core)
     CrystalSnapshot *state = &core->state;
     ++state->tick;
     if (core->fixture == CRYSTAL_WINDWARD_V1) {
-        step_windward(core);
+        step_campaign(core);
     } else if (core->fixture == CRYSTAL_TIDEWAY_V1) {
         step_region(core);
     } else if (core->pending == CREATE_PARTY) {
@@ -1138,13 +1171,14 @@ CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *ou
     }
     if (core->fixture == CRYSTAL_WINDWARD_V1 || core->fixture == CRYSTAL_TIDEWAY_V1) {
         const int regional = core->fixture == CRYSTAL_TIDEWAY_V1;
-        const int training = out_size == CRYSTAL_TRAINING_STATE_SIZE;
-        if (regional ? out_size != CRYSTAL_TIDEWAY_STATE_SIZE :
-            (!training && out_size != CRYSTAL_WINDWARD_STATE_SIZE)) return CRYSTAL_INVALID_ARGUMENT;
+        const int training = out_size == (regional ? CRYSTAL_REGION_BATTLE_SIZE : CRYSTAL_TRAINING_STATE_SIZE);
+        const uint32_t field_size = regional ? CRYSTAL_TIDEWAY_STATE_SIZE : CRYSTAL_WINDWARD_STATE_SIZE;
+        if (!training && out_size != field_size) return CRYSTAL_INVALID_ARGUMENT;
         if (core->pending || core->event_count) return CRYSTAL_BUSY;
         if (!training && core->battle_target_count) return CRYSTAL_INCOMPATIBLE_SCHEMA;
-        write_party_state(core, out, regional ? CRYSTAL_CANONICAL_STATE_V10 :
-                          training ? CRYSTAL_CANONICAL_STATE_V9 : CRYSTAL_CANONICAL_STATE_V8);
+        uint32_t schema = regional ? CRYSTAL_CANONICAL_STATE_V10 : CRYSTAL_CANONICAL_STATE_V8;
+        if (training) schema = regional ? CRYSTAL_CANONICAL_STATE_V11 : CRYSTAL_CANONICAL_STATE_V9;
+        write_party_state(core, out, schema);
         uint8_t *tail = out + CRYSTAL_PARTY_STATE_SIZE;
         write_le32(tail, core->windward.skiff);
         write_le32(tail + 4, core->windward.rods_in_bag);
@@ -1154,12 +1188,14 @@ CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *ou
             write_le32(tail + 16, core->region.x);
             write_le32(tail + 20, core->region.y);
             write_le32(tail + 24, core->region.flags);
-        } else if (training) {
-            write_le32(tail + 16, core->battle_slot);
-            write_le32(tail + 20, core->battle_target_count);
+        }
+        if (training) {
+            uint8_t *battle = out + field_size;
+            write_le32(battle, core->battle_slot);
+            write_le32(battle + 4, core->battle_target_count);
             for (uint32_t i = 0; i < CRYSTAL_MAX_BATTLE_TARGETS; ++i) {
-                write_le32(tail + 24 + 8 * i, core->battle_targets[i].id);
-                write_le32(tail + 28 + 8 * i, core->battle_targets[i].hp);
+                write_le32(battle + 8 + 8 * i, core->battle_targets[i].id);
+                write_le32(battle + 12 + 8 * i, core->battle_targets[i].hp);
             }
         }
         return CRYSTAL_OK;
@@ -1497,6 +1533,25 @@ static CrystalResult restore_region(CrystalCore *core, const uint8_t *data)
     };
     start_region(&next, place, flags);
     next.event_count = 0;
+    /* A field save can follow training without a fight, or a victory without
+       a cast. Rebuild variable party fields before validating every byte. */
+    const uint8_t *stats = data + 40 + NERI_SLOT * (CRYSTAL_PARTY_NAME_SIZE + 16)
+                           + CRYSTAL_PARTY_NAME_SIZE;
+    CrystalPartyMember *neri = &next.party.members[NERI_SLOT];
+    const int promoted = read_le32(stats) == CRYSTAL_CONDUCTOR_V1;
+    next.windward.rods_in_bag = read_le32(data + CRYSTAL_PARTY_STATE_SIZE + 4);
+    next.windward.ended = read_le32(data + CRYSTAL_PARTY_STATE_SIZE + 12);
+    next.party.rng_draws = read_le32(data + 24);
+    neri->charges = read_le32(stats + 12);
+    if (next.windward.rods_in_bag > 1 || (!next.windward.rods_in_bag && !promoted) ||
+        (promoted && !(flags & CRYSTAL_PEARL)) || neri->charges > 1 ||
+        next.windward.ended > 1 || (next.windward.ended && place != 15))
+        return CRYSTAL_INVALID_SAVE;
+    if (next.windward.seal) {
+        if (next.party.rng_draws < 2 || next.party.rng_draws > 4) return CRYSTAL_INVALID_SAVE;
+    } else if (next.party.rng_draws || !neri->charges) return CRYSTAL_INVALID_SAVE;
+    neri->choice.class_id = promoted ? CRYSTAL_CONDUCTOR_V1 : CRYSTAL_SPARK_V1;
+    neri->power = promoted ? 3 + !next.windward.rods_in_bag : 2;
     uint8_t expected[CRYSTAL_TIDEWAY_STATE_SIZE];
     if (crystal_write_canonical_state(&next, expected, sizeof(expected)) != CRYSTAL_OK ||
         memcmp(data, expected, sizeof(expected))) return CRYSTAL_INVALID_SAVE;

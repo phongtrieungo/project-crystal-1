@@ -43,6 +43,8 @@ extern "C" {
 
 #define CRYSTAL_CANONICAL_STATE_V10 UINT32_C(10)
 #define CRYSTAL_TIDEWAY_STATE_SIZE UINT32_C(260)
+#define CRYSTAL_CANONICAL_STATE_V11 UINT32_C(11)
+#define CRYSTAL_REGION_BATTLE_SIZE UINT32_C(284)
 #define CRYSTAL_REGION_SNAPSHOT_SIZE UINT32_C(16)
 
 #define CRYSTAL_CANONICAL_STATE_V8 UINT32_C(8)
@@ -91,7 +93,7 @@ enum {
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3, CRYSTAL_TIDEWAY_V1 = 4 };
 enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2, CRYSTAL_BEACON_V1 = 3 };
-/* Lantern Ford and Windward support both profiles. On a fallen physical
+/* Lantern Ford, Windward and Tideway support both profiles. On a fallen physical
    target Classic misses and Enhanced redirects once to the first living target. */
 enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
 enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
@@ -148,7 +150,9 @@ enum {
     CRYSTAL_CHARGE_SPENT = 23,
     CRYSTAL_WAITED = 24,
     CRYSTAL_SEAL_AWARDED = 25,
-    CRYSTAL_ENDING = 26, CRYSTAL_WALKED = 27
+    CRYSTAL_ENDING = 26, CRYSTAL_WALKED = 27,
+    CRYSTAL_PASS_RECEIVED = 28, CRYSTAL_LENS_FOUND = 29, CRYSTAL_EMBER_LIT = 30,
+    CRYSTAL_PEARL_FOUND = 31, CRYSTAL_BLESSED = 32
 };
 
 typedef struct {
@@ -294,7 +298,10 @@ void crystal_destroy(CrystalCore *core);
    constructor starts at G01. The entry constructor is for synthetic fixtures. */
 enum { CRYSTAL_PASS = 1, CRYSTAL_SKIFF = 2, CRYSTAL_LENS = 4, CRYSTAL_EMBER = 8,
        CRYSTAL_PEARL = 16, CRYSTAL_SEAL = 32, CRYSTAL_BLESSING = 64 };
-enum { CRYSTAL_WALK = 12 };
+/* Travel uses crystal_dispatch_travel. Submit the remaining actions through
+   crystal_dispatch at G01, G03, G08, G11, G13 and G15 respectively. */
+enum { CRYSTAL_WALK = 12, CRYSTAL_TAKE_PASS, CRYSTAL_FOCUS, CRYSTAL_STOKE,
+       CRYSTAL_THAW, CRYSTAL_PRAY, CRYSTAL_LIGHT };
 typedef struct { uint32_t size, x, y, flags; } CrystalRegionSnapshot;
 CrystalResult crystal_create_region_entry(const CrystalConfig *config, uint32_t region,
                                           uint32_t flags, CrystalCore **out);
@@ -339,7 +346,8 @@ CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *o
    Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) outside battle or V9
    (CRYSTAL_TRAINING_STATE_SIZE) including battle targets for replay only.
    Only the cleared spire V8 state is a Windward checkpoint.
-   Tideway writes V10 (CRYSTAL_TIDEWAY_STATE_SIZE) at drained field boundaries. */
+   Tideway writes V10 (CRYSTAL_TIDEWAY_STATE_SIZE) at drained field boundaries.
+   During combat use V11 (CRYSTAL_REGION_BATTLE_SIZE) for replay only. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
 

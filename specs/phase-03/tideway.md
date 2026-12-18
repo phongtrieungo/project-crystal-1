@@ -2,6 +2,8 @@
 
 [PH3-R01 #94](https://github.com/phongtrieungo/project-crystal-1/issues/94) extends the [Phase 03 oracle](README.md) for the larger original campaign selected by the maintainer. The merged contract fixes the public scope through one ending. Run `make phase03-travel-check` for the [R02 adapter and restore checks](../../docs/knowledge/tideway-travel.md).
 
+Run `make phase03-progression-check` for the [connected R03 cases and profile comparison](../../docs/knowledge/tideway-progression.md).
+
 ## Opening and route
 
 Start offline with `tideway@1`, seed 7, the Windward party order and the [initial projection](regions.json) plus the selected profile. No imported data, save bridge, prior victory or pack conversion. Names shared with earlier examples carry no state. Keep slots isolated by pack and profile. Reject cross-pack loads without mutation.
