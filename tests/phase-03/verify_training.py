@@ -16,12 +16,12 @@ CASE = "PH3-C02"
 ORACLE = [sys.executable, "specs/phase-03/check.py", "--case", CASE, "--"]
 
 
-def training_trace():
+def training_trace(profile=1):
     # Encode the expected public layout independently, including inactive members.
     expected = []
     for tick in (0, 0, 1, 1, 2, 2, 2, 3, 4, 5, 6, 7, 7):
         battle = tick >= 5
-        header = struct.pack("<10I", 9 if battle else 8, 3, 1, 7, tick,
+        header = struct.pack("<10I", 9 if battle else 8, 3, profile, 7, tick,
                              2 if tick >= 2 else 1, int(tick >= 6), 4, 0, 0)
         party = b"".join(struct.pack("<32s4I", *m) for m in (
             (b"Ira", 1, 12, 4, 0),

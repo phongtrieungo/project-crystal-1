@@ -29,6 +29,7 @@ Use this section to check proposed features against Project Crystal's current te
 | Windward training | PH3-C02 verifies Neri’s promotion, the rod bonus and the first cast through the public ABI. Waiting costs no draws and exhausted casts preserve the turn. | Classic@1, Windward v1 only. V9 adds active battle replay. [Training evidence](windward-training.md) |
 | Windward summit | PH3-C03 verifies a Classic fallen-target miss without a draw, victory and a single seal and coin payout. | Windward v1, Classic@1 only. [Summit evidence](windward-summit.md) |
 | Windward spire checkpoint | PH3-C04 restores slot 1 in a fresh offline worker and reaches the beacon once. The V8 field payload preserves the party, gear, draws, seal and coins. | Original Windward v1, Classic@1 and local POSIX files only. V9 is replay-only. [Beacon evidence](windward-beacon.md) |
+| Windward paired endings | PH3-C05 compares the same fallen-target attack in both profiles. Enhanced redirects once and reaches the same reward and ending one turn earlier. | Original Windward v1 only. Separate slot 1 files, V8 fields and V9 battle replay. [Profile comparison](windward-profiles.md) |
 
 ## Decisions and coverage
 

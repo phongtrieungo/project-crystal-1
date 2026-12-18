@@ -18,9 +18,9 @@ CASE = "PH3-C04"
 ORACLE = [sys.executable, "specs/phase-03/check.py", "--case", CASE, "--"]
 
 
-def commands():
+def commands(case=CASE):
     spec = json.loads((ROOT / "specs/phase-03/cases.json").read_text())
-    return [{"op": op, "args": args} for name in spec["cases"][CASE]
+    return [{"op": op, "args": args} for name in spec["cases"][case]
             for op, args, *_ in spec["segments"][name]]
 
 
@@ -31,7 +31,7 @@ def trace(adapter, steps, delay, *options):
     return json.loads(result.stdout)
 
 
-def check_replay(adapter, steps):
+def beacon_trace():
     hashes, events = summit_trace()
     party = b"".join(struct.pack("<32s4I", *m) for m in (
         (b"Ira", 1, 12, 4, 0), (b"Neri", 7, 8, 4, 0),
@@ -39,6 +39,11 @@ def check_replay(adapter, steps):
     beacon = struct.pack("<10I", 8, 3, 1, 7, 11, 3, 2, 4, 5, 0) + party + struct.pack("<4I", 1, 0, 1, 1)
     hashes.extend([hashes[-1]] * 3 + [hashlib.sha256(beacon).hexdigest()] * 2)
     events.extend([[], [], [], [[19, 11, 3, 0], [26, 11, 0, 0]], []])
+    return hashes, events
+
+
+def check_replay(adapter, steps):
+    hashes, events = beacon_trace()
     for delay in (0, 10):
         restored = trace(adapter, steps, delay)
         uninterrupted = trace(adapter, steps[:17] + steps[19:], delay)
