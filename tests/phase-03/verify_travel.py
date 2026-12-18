@@ -136,7 +136,14 @@ def verify(checks, root):
         start = source.index("static CrystalResult restore_region(") if case == "PH3-T09" else 0
         offset = source.index(old, start)
         broken = mutant / "broken.c"
-        broken.write_text(source[:offset] + new + source[offset + len(old):])
+        mutated = source[:offset] + new + source[offset + len(old):]
+        if case == "PH3-T13":
+            # The checker receives a whole run. Permit the same impossible kiln
+            # entry on restore so the later save cannot mask the first bad move.
+            guard = "place == 8 || (flags & CRYSTAL_EMBER)"
+            require(mutated.count(guard) == 1, "kiln restore guard missing")
+            mutated = mutated.replace(guard, "flags & CRYSTAL_EMBER")
+        broken.write_text(mutated)
         library = mutant / ("libcrystal_core.dylib" if mac else "libcrystal_core.so")
         record(checks, "inject " + case, ["cc", "-std=c99", "-fPIC", "-dynamiclib" if mac else "-shared",
                                          "-Icore/include", str(broken), "-o", str(library)])
