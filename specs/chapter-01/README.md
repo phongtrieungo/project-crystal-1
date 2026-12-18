@@ -2,7 +2,7 @@
 
 [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Design #194](https://github.com/phongtrieungo/project-crystal-1/issues/194) · [Milestone](https://github.com/phongtrieungo/project-crystal-1/milestone/19) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17)
 
-**Proposed story and game design v1.** A first-time player should be able to guide four adventurers through one original 30–60 minute chapter offline on Apple Silicon. The first playtest ends at the forest gate. The chapter ends when the player takes the newly opened road toward Kite Harbor. Boarding a ship belongs to Chapter 02.
+**Story approved · 2026-12-18.** The maintainer approved the ferry rescue, return of the lens and second bell pointing to Kite Harbor. The game design below is a proposal for playtesting. A first-time player should be able to guide four adventurers through one original 30–60 minute chapter offline on Apple Silicon. The first playtest ends at the forest gate. The chapter ends when the player takes the newly opened road toward Kite Harbor. Boarding a ship belongs to Chapter 02.
 
 ## The promise to the player
 
