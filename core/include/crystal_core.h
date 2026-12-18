@@ -85,6 +85,8 @@ enum {
 
 enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
 enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2, CRYSTAL_BEACON_V1 = 3 };
+/* Lantern Ford and Windward support both profiles. On a fallen physical
+   target Classic misses and Enhanced redirects once to the first living target. */
 enum { CRYSTAL_CLASSIC_V1 = 1, CRYSTAL_ENHANCED_V1 = 2 };
 enum { CRYSTAL_ENTRY_DEFAULT = 0, CRYSTAL_ENTRY_FALLEN_TARGET_V1 = 1 };
 enum { CRYSTAL_WORLD = 1, CRYSTAL_BATTLE = 2 };

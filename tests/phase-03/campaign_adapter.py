@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate Windward v1 operations and public core snapshots for PH3-C01 through PH3-C04."""
+"""Translate Windward v1 operations and public core snapshots for PH3-C01 through PH3-C05."""
 
 import argparse
 import ctypes as c
@@ -15,7 +15,7 @@ import time
 from checkpoint_store import CheckpointStore, InvalidCheckpoint
 from local_import import ImportFailure, LocalPacks, WINDWARD_PACK, WINDWARD_SOURCE
 from party_adapter import (TARGETING_STATE_SIZE, BattleCommand, BattleTargets, CLASSES,
-                           CLASSIC_V1, Config, HANDLE, Party, PROFILE_NAMES,
+                           CLASSIC_V1, Config, HANDLE, Party, PROFILE_NAMES, PROFILES,
                            SemanticEvent, U32, check, enable_offline, load_core)
 
 WINDWARD_V1 = 3
@@ -28,7 +28,7 @@ ARGS = {"promote": {"member": "Neri"}, "equip": {"member": "Neri", "item": "rod"
 BATTLE_ACTIONS = {"attack": 1, "cast": 2, "wait": 5}
 EVENTS = {19: "arrived", 20: "skiff_acquired", 21: "sailed", 22: "promoted",
           9: "equipped", 2: "battle_started", 23: "charge_spent", 3: "hit", 24: "waited",
-          17: "miss", 4: "victory", 25: "seal_awarded", 13: "coins_awarded", 26: "ending"}
+          17: "miss", 18: "retargeted", 4: "victory", 25: "seal_awarded", 13: "coins_awarded", 26: "ending"}
 RESULTS = {0: "ok", 17: "unreachable", 24: "skiff_required", 25: "already_owned", 26: "seal_required",
            27: "class_required", 19: "item_unavailable", 22: "no_charges", 21: "invalid_target",
            5: "invalid_command", 28: "cleared", 29: "finished"}
@@ -44,7 +44,8 @@ class Windward(c.Structure):
 
 
 class Campaign:
-    def __init__(self, directory=None):
+    def __init__(self, directory=None, profile=CLASSIC_V1):
+        self.profile = profile
         self.directory = directory
         self.core = load_core()
         self.core.crystal_dispatch.argtypes = (HANDLE, c.POINTER(Command))
@@ -60,7 +61,7 @@ class Campaign:
         seed = args["seed"]
         if args["pack"] != WINDWARD_PACK:
             raise ValueError("unknown_pack")
-        if args["profile"] != "Classic@1" or type(seed) is not int or not 0 <= seed <= 0xffffffff:
+        if args["profile"] not in PROFILES or type(seed) is not int or not 0 <= seed <= 0xffffffff:
             raise ValueError("invalid profile or seed")
         with tempfile.TemporaryDirectory(prefix="windward-") as directory:
             source = Path(directory) / "source.fixture"
@@ -68,12 +69,14 @@ class Campaign:
             packs = LocalPacks((self.directory or Path(directory)) / "packs")
             packs.import_source(source)
             packs.load(args["pack"])
-        fresh = self.create(seed)
+        profile = PROFILES[args["profile"]]
+        fresh = self.create(seed, profile)
+        self.profile = profile
         self.close()
         self.handle = fresh
 
-    def create(self, seed):
-        config = Config(c.sizeof(Config), 1, WINDWARD_V1, CLASSIC_V1, seed)
+    def create(self, seed, profile):
+        config = Config(c.sizeof(Config), 1, WINDWARD_V1, profile, seed)
         fresh = HANDLE()
         check(self.core.crystal_create(c.byref(config), c.byref(fresh)))
         return fresh
@@ -82,7 +85,9 @@ class Campaign:
         if self.directory is None:
             raise ValueError("missing storage directory")
         # Let the core identify intact foreign V7 and replay-only V9 payloads.
-        return CheckpointStore(self.directory / "slots", payload_size=STATE_SIZE,
+        # Keep the original Classic slot path compatible with PH3-C04.
+        folder = "slots" if self.profile == CLASSIC_V1 else "slots-enhanced-v1"
+        return CheckpointStore(self.directory / folder, payload_size=STATE_SIZE,
                                legacy_payload_sizes=(TARGETING_STATE_SIZE, TRAINING_SIZE))
 
     def save(self, *, before_replace=False):
@@ -103,7 +108,7 @@ class Campaign:
             except InvalidCheckpoint:
                 continue
             data = (c.c_uint8 * len(payload)).from_buffer_copy(payload)
-            fresh = self.create(0)
+            fresh = self.create(0, self.profile)
             try:
                 self.drain(fresh)  # Discard the new handle's tick-zero arrival.
                 code = self.core.crystal_restore_checkpoint(fresh, data, len(data))
@@ -193,7 +198,7 @@ class Campaign:
 
 
 def worker(steps, options):
-    session = Campaign(options.worker)
+    session = Campaign(options.worker, PROFILES[options.profile])
     rows = []
     try:
         for step in steps:
@@ -221,10 +226,11 @@ def run_request(steps, options, root):
     for start, end in zip(boundaries, boundaries[1:] + [len(steps)]):
         if steps[start]["op"] == "start":
             directory = root / str(start)
+            profile = steps[start]["args"]["profile"]
         if directory is None:
             raise ValueError("start required")
         argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--worker", str(directory),
-                "--tick-delay-ms", str(options.tick_delay_ms)]
+                "--profile", profile, "--tick-delay-ms", str(options.tick_delay_ms)]
         if options.trace:
             argv.append("--trace")
         if options.worker_pid:
@@ -242,6 +248,7 @@ def main():
     parser.add_argument("--trace", action="store_true")
     parser.add_argument("--tick-delay-ms", type=int, default=0)
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--profile", choices=PROFILES, default="Classic@1", help=argparse.SUPPRESS)
     parser.add_argument("--worker-pid", action="store_true", help=argparse.SUPPRESS)
     options = parser.parse_args()
     enable_offline()

@@ -1,6 +1,6 @@
 # Phase 03 campaign progression contract v1
 
-[Planning task #86](https://github.com/phongtrieungo/project-crystal-1/issues/86) proposes these checkpoints for [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [roadmap](../../docs/development-roadmap.md) requires regional coverage through the ending. Windward is an original, small public example of that path. Its ending establishes only the fixture boundary. Phase exit also requires the region inventory and independent evidence below.
+[Planning task #86](https://github.com/phongtrieungo/project-crystal-1/issues/86) defines these checkpoints for [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [roadmap](../../docs/development-roadmap.md) requires regional coverage through the ending. Windward is an original, small public example of that path. Its ending establishes only the fixture boundary. Phase exit also requires the region inventory and independent evidence below.
 
 ## Windward rules
 
@@ -36,6 +36,7 @@ The first two commands check the oracle and its process protocol. The last exerc
 | PH3-C02 | `make phase03-training-check` | [Charges and equipment](../../docs/knowledge/windward-training.md) |
 | PH3-C03 | `make phase03-summit-check` | [Repeated rewards and ordered events](../../docs/knowledge/windward-summit.md) |
 | PH3-C04 | `make phase03-beacon-check` | [Offline restart, recovery and ending](../../docs/knowledge/windward-beacon.md) |
+| PH3-C05 | `make phase03-profiles-check` | [Paired endings and slot isolation](../../docs/knowledge/windward-profiles.md) |
 
 Repeat `--case` to select multiple scenarios or omit it for all five. Each case runs twice in separate adapter processes with a 60 second limit per run. A failure, timeout, invalid JSON, missing or extra row, or unequal projection exits nonzero. Report the first mismatching step with its one-based index.
 

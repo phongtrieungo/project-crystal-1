@@ -55,7 +55,7 @@ CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out)
     if ((config->fixture != CRYSTAL_CORRIDOR_V1 && config->fixture != CRYSTAL_LANTERN_FORD_V1 &&
          config->fixture != CRYSTAL_WINDWARD_V1) ||
         (config->profile != CRYSTAL_CLASSIC_V1 &&
-         !(config->fixture == CRYSTAL_LANTERN_FORD_V1 && config->profile == CRYSTAL_ENHANCED_V1))) {
+         (config->fixture == CRYSTAL_CORRIDOR_V1 || config->profile != CRYSTAL_ENHANCED_V1))) {
         return CRYSTAL_UNSUPPORTED_FIXTURE;
     }
 
@@ -377,6 +377,19 @@ static int find_battle_target(const CrystalCore *core, uint32_t target_id)
     return -1;
 }
 
+/* Resolve a validated physical selection once, in fixture order. Spells
+   keep their own validation and never auto-retarget. */
+static int physical_target(const CrystalCore *core, uint32_t selected)
+{
+    if (core->battle_targets[selected].hp) return (int)selected;
+    if (core->profile == CRYSTAL_ENHANCED_V1) {
+        for (uint32_t i = 0; i < core->battle_target_count; ++i) {
+            if (core->battle_targets[i].hp) return (int)i;
+        }
+    }
+    return -1;
+}
+
 static void init_standard_party(CrystalCore *core)
 {
     static const CrystalPartyChoice standard_party[CRYSTAL_PARTY_CAPACITY] = {
@@ -454,7 +467,7 @@ CrystalResult crystal_dispatch_battle(CrystalCore *core, const CrystalBattleComm
             if (core->party.rng_draws == UINT32_MAX) return CRYSTAL_COUNTER_LIMIT;
         } else if (command->kind == CRYSTAL_BATTLE_ATTACK) {
             if (command->target >= core->battle_target_count) return CRYSTAL_INVALID_TARGET;
-            if (core->battle_targets[command->target].hp && core->party.rng_draws == UINT32_MAX)
+            if (core->party.rng_draws == UINT32_MAX && physical_target(core, command->target) >= 0)
                 return CRYSTAL_COUNTER_LIMIT;
         } else if (command->kind == CRYSTAL_BATTLE_WAIT) {
             if (command->target != 0) return CRYSTAL_INVALID_TARGET;
@@ -653,15 +666,7 @@ static void step_battle(CrystalCore *core)
         int idx = find_battle_target(core, command->target);
         const int spell = command->kind == CRYSTAL_BATTLE_CAST;
         if (!spell && core->battle_targets[idx].hp == 0) {
-            int living = -1;
-            if (core->profile == CRYSTAL_ENHANCED_V1) {
-                for (uint32_t i = 0; i < core->battle_target_count; ++i) {
-                    if (core->battle_targets[i].hp > 0) {
-                        living = (int)i;
-                        break;
-                    }
-                }
-            }
+            const int living = physical_target(core, (uint32_t)idx);
             if (living < 0) {
                 emit_data(core, CRYSTAL_MISS, command->target, CRYSTAL_MISS_FALLEN_V1);
                 core->battle_slot = (core->battle_slot + 1) % core->party.count;
@@ -708,14 +713,17 @@ static void step_battle(CrystalCore *core)
 static void step_spire_battle(CrystalCore *core)
 {
     const CrystalBattleCommand *command = &core->pending_battle;
-    const uint32_t index = command->target;
-    CrystalBattleTarget *target = &core->battle_targets[index];
+    const int resolved = command->kind == CRYSTAL_BATTLE_ATTACK
+        ? physical_target(core, command->target) : (int)command->target;
     if (command->kind == CRYSTAL_BATTLE_WAIT) {
         emit_data(core, CRYSTAL_WAITED, core->battle_slot, 0);
-    } else if (!target->hp) {
-        /* Classic spends the turn on the selected fallen target without a draw. */
-        emit_data(core, CRYSTAL_MISS, index, CRYSTAL_MISS_FALLEN_V1);
+    } else if (resolved < 0) {
+        emit_data(core, CRYSTAL_MISS, command->target, CRYSTAL_MISS_FALLEN_V1);
     } else {
+        const uint32_t index = (uint32_t)resolved;
+        if (index != command->target)
+            emit_data(core, CRYSTAL_RETARGETED, command->target, index);
+        CrystalBattleTarget *target = &core->battle_targets[index];
         uint32_t damage = core->party.members[core->battle_slot].power;
         if (command->kind == CRYSTAL_BATTLE_CAST) {
             CrystalPartyMember *neri = &core->party.members[NERI_SLOT];
