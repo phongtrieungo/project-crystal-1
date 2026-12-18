@@ -2,6 +2,8 @@
 
 [Planning task #86](https://github.com/phongtrieungo/project-crystal-1/issues/86) defines these checkpoints for [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [roadmap](../../docs/development-roadmap.md) requires regional coverage through the ending. Windward is an original, small public example of that path. Its ending establishes only the fixture boundary. Phase exit also requires the region inventory and independent evidence below.
 
+See the [Tideway regional contract](tideway.md) for the proposed larger campaign, its independent starting pack and the regional checker suites.
+
 ## Windward rules
 
 Start each profile in a clean offline session with seed 7 and pack `windward@1`. Use the four named members in [Lantern Ford](../phase-02/README.md) order with starter classes, no equipped items, zero coins and one rod in the bag. These are independent starting conditions. No conversion from a Lantern Ford save is implied.
@@ -38,7 +40,7 @@ The first two commands check the oracle and its process protocol. The last exerc
 | PH3-C04 | `make phase03-beacon-check` | [Offline restart, recovery and ending](../../docs/knowledge/windward-beacon.md) |
 | PH3-C05 | `make phase03-profiles-check` | [Paired endings and slot isolation](../../docs/knowledge/windward-profiles.md) |
 
-Repeat `--case` to select multiple scenarios or omit it for all five. Each case runs twice in separate adapter processes with a 60 second limit per run. A failure, timeout, invalid JSON, missing or extra row, or unequal projection exits nonzero. Report the first mismatching step with its one-based index.
+Repeat `--case` to select multiple scenarios or omit it for all five Windward cases with an adapter. The default self-test includes Tideway. Each case runs twice in separate adapter processes with a 60 second limit per run. A failure, timeout, invalid JSON, missing or extra row, or unequal projection exits nonzero. Report the first mismatching step with its one-based index.
 
 [Cases](cases.json) concatenate ordered segments. Each row specifies operation, arguments, result code, ordered event IDs and changed snapshot fields. Start supplies all fields. Other omitted fields retain their previous values. The checker expands the hand-authored deltas before comparison. For example, the first rejected sail must still report the complete quay state.
 

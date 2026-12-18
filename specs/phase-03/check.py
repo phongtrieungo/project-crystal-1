@@ -1,10 +1,12 @@
-"""Compare full Windward projections against hand-authored transition deltas."""
+"""Compare full campaign projections against hand-authored transition deltas."""
 
 import argparse
 import json
 from pathlib import Path
 import subprocess
 import sys
+
+import regions
 
 
 def wire(value):
@@ -58,7 +60,14 @@ def self_test(request, expected):
 def main():
     spec = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", action="append", choices=spec["cases"])
+    try:
+        regional = regions.load(spec)
+    except (KeyError, TypeError, ValueError, IndexError) as error:
+        parser.error(f"coverage: {error}")
+    available = [*spec["cases"], *regional["cases"]]
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--case", action="append", choices=available)
+    selection.add_argument("--suite", choices=("travel", "regional", "all"))
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("adapter", nargs="*")
     args = parser.parse_args()
@@ -66,10 +75,16 @@ def main():
         parser.error("choose --self-test or an adapter command after --")
     if wire(spec["version"]) != "1":
         parser.error("unsupported version")
-    for name in args.case or spec["cases"]:
+    selected = args.case or (available if args.self_test else spec["cases"])
+    if args.suite == "all":
+        selected = available
+    elif args.suite in ("travel", "regional"):
+        selected = [key for key in regional["cases"]
+                    if args.suite == "regional" or key.startswith("PH3-T")]
+    for name in selected:
         context = name
         try:
-            request, expected = expand(spec, name)
+            request, expected = expand(regional if name in regional["cases"] else spec, name)
             if args.self_test:
                 self_test(request, expected)
             else:

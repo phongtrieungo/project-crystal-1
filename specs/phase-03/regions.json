@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "pack": "tideway@1",
+  "regions": {
+    "G01": ["Lantern Ford", [2,1]],
+    "G02": ["Reedwood", [1,3]],
+    "G03": ["Echo Cave", [4,2]],
+    "G04": ["Kite Harbor", [3,5]],
+    "G05": ["Glass Sea", [6,6]],
+    "G06": ["Ash Island", [2,4]],
+    "G07": ["Bellmarket", [3,1]],
+    "G08": ["Sunken Kiln", [2,2]],
+    "G09": ["Moon Island", [5,3]],
+    "G10": ["Tidecross", [1,2]],
+    "G11": ["Brine Vault", [3,3]],
+    "G12": ["Reef Island", [4,4]],
+    "G13": ["Rain Shrine", [1,1]],
+    "G14": ["Storm Spire", [2,5]],
+    "G15": ["Dawn Beacon", [5,1]]
+  },
+  "exits": {
+    "T01": ["G01","G02","walk","pass",  {"place":"G02","xy":[1,3]}],
+    "T02": ["G02","G01","walk",null,    {"place":"G01","xy":[2,1]}],
+    "T03": ["G02","G03","walk",null,    {"place":"G03","xy":[4,2]}],
+    "T04": ["G03","G02","walk",null,    {"place":"G02","xy":[1,3]}],
+    "T05": ["G02","G04","walk",null,    {"place":"G04","xy":[3,5]}],
+    "T06": ["G04","G02","walk",null,    {"place":"G02","xy":[1,3]}],
+    "T07": ["G04","G05","sail","skiff", {"place":"G05","xy":[6,6]}],
+    "T08": ["G05","G04","sail","skiff", {"place":"G04","xy":[3,5]}],
+    "T09": ["G05","G06","sail","skiff", {"place":"G06","xy":[2,4]}],
+    "T10": ["G06","G05","sail","skiff", {"place":"G05","xy":[6,6]}],
+    "T11": ["G06","G07","walk",null,    {"place":"G07","xy":[3,1]}],
+    "T12": ["G07","G06","walk",null,    {"place":"G06","xy":[2,4]}],
+    "T13": ["G07","G08","walk","lens",  {"place":"G08","xy":[2,2]}],
+    "T14": ["G08","G07","walk",null,    {"place":"G07","xy":[3,1]}],
+    "T15": ["G05","G09","sail","skiff", {"place":"G09","xy":[5,3]}],
+    "T16": ["G09","G05","sail","skiff", {"place":"G05","xy":[6,6]}],
+    "T17": ["G09","G10","walk",null,    {"place":"G10","xy":[1,2]}],
+    "T18": ["G10","G09","walk",null,    {"place":"G09","xy":[5,3]}],
+    "T19": ["G10","G11","walk","ember", {"place":"G11","xy":[3,3]}],
+    "T20": ["G11","G10","walk",null,    {"place":"G10","xy":[1,2]}],
+    "T21": ["G05","G12","sail","skiff", {"place":"G12","xy":[4,4]}],
+    "T22": ["G12","G05","sail","skiff", {"place":"G05","xy":[6,6]}],
+    "T23": ["G12","G13","walk",null,    {"place":"G13","xy":[1,1]}],
+    "T24": ["G13","G12","walk",null,    {"place":"G12","xy":[4,4]}],
+    "T25": ["G05","G14","sail","pearl", {"place":"G14","xy":[2,5]}],
+    "T26": ["G14","G05","sail","skiff", {"place":"G05","xy":[6,6]}],
+    "T27": ["G14","G15","walk","seal",  {"place":"G15","xy":[5,1]}]
+  },
+  "denials": {
+    "T01": "pass_required", "T07": "skiff_required", "T13": "lens_required",
+    "T19": "ember_required", "T25": "pearl_required", "T27": "seal_required"
+  },
+  "start": {
+    "place":"G01","xy":[2,1],"skiff":false,"class":"spark","rod":"bag","charges":1,
+    "hp":null,"turn":null,"draws":0,"coins":0,"seal":false,"ended":false,
+    "pass":false,"lens":false,"ember":false,"pearl":false,"blessing":false
+  },
+  "actions": {
+    "G01": [
+      ["take_pass", {}, "ok", ["pass_received"], {"pass":true}]
+    ],
+    "G03": [
+      ["focus", {}, "ok", ["lens_found"], {"lens":true}]
+    ],
+    "G04": [
+      ["claim_skiff", {}, "ok", ["skiff_acquired"], {"skiff":true}]
+    ],
+    "return_harbor": [
+      ["claim_skiff", {}, "already_owned", [], {}]
+    ],
+    "G08": [
+      ["stoke", {}, "ok", ["ember_lit"], {"ember":true}]
+    ],
+    "G11": [
+      ["thaw", {}, "ok", ["pearl_found"], {"pearl":true}]
+    ],
+    "G13": [
+      ["pray", {}, "ok", ["blessed","coins_awarded"], {"blessing":true,"coins":7}],
+      ["pray", {}, "cleared", [], {}]
+    ],
+    "return_spire": [
+      ["challenge", {}, "cleared", [], {}]
+    ],
+    "G15": [
+      ["light", {}, "ok", ["ending"], {"ended":true}],
+      ["light", {}, "finished", [], {}]
+    ]
+  },
+  "route": [
+    "!T01","G01","T01","T02","T01","T05","!T07","G04","T07",
+    "!T25","T15","T17","!T19","T18","T16","T09","T11","!T13","T12","T10",
+    "T08","return_harbor","T06","T03","G03","T04","T05","T07",
+    "T09","T11","T13","G08","T14","T12","T10",
+    "T15","T17","T19","G11","T20","T18","T16",
+    "T25","!T27","training","victory","T26","T25","return_spire","T27","G15"
+  ],
+  "detour": ["T21","T23","G13","T24","T22"]
+}
