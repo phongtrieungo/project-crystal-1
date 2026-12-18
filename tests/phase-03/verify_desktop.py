@@ -112,6 +112,9 @@ def verify_case(app, adapter, spec, case, captures):
                 compare(label, range(start, end), reference, rows)
             print(label, len(steps), "rows,", len(starts)-1, "process replacements passed", flush=True)
 
+    return [dict(op=step["op"], code=row["code"], sha256=row["sha256"], events=row["semantic"])
+            for step, row in zip(steps, adapter_rows)]
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -119,6 +122,7 @@ if __name__ == "__main__":
     parser.add_argument("--adapter", type=Path, default=ROOT / "build/phase-01/campaign-adapter")
     parser.add_argument("--captures", type=Path, default=ROOT / "build/tideway/captures")
     parser.add_argument("--case", action="append", choices=[f"PH3-A0{i}" for i in range(1, 5)])
+    parser.add_argument("--evidence", type=Path, help="Write verified public journey rows as JSON")
     args = parser.parse_args()
     print(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), platform.platform(),
           hashlib.sha256(args.app.read_bytes()).hexdigest(), flush=True)
@@ -132,5 +136,8 @@ if __name__ == "__main__":
             print("Inaccessible interaction control detected", flush=True)
         else:
             raise RuntimeError("Beacon exposed at opening")
+    journeys = {}
     for case in args.case or [f"PH3-A0{i}" for i in range(1, 5)]:
-        verify_case(args.app.resolve(), args.adapter.resolve(), spec, case, args.captures.resolve())
+        journeys[case] = verify_case(args.app.resolve(), args.adapter.resolve(), spec, case, args.captures.resolve())
+    if args.evidence:
+        args.evidence.write_text(json.dumps(journeys))
