@@ -1,0 +1,19 @@
+{
+  "pack": "tideway@1",
+  "original_only": {
+    "regions": [
+      "PV-TW1-G01", "PV-TW1-G02", "PV-TW1-G03", "PV-TW1-G04", "PV-TW1-G05",
+      "PV-TW1-G06", "PV-TW1-G07", "PV-TW1-G08", "PV-TW1-G09", "PV-TW1-G10",
+      "PV-TW1-G11", "PV-TW1-G12", "PV-TW1-G13", "PV-TW1-G14", "PV-TW1-G15"
+    ],
+    "exits": [
+      "PV-TW1-T01", "PV-TW1-T02", "PV-TW1-T03", "PV-TW1-T04", "PV-TW1-T05",
+      "PV-TW1-T06", "PV-TW1-T07", "PV-TW1-T08", "PV-TW1-T09", "PV-TW1-T10",
+      "PV-TW1-T11", "PV-TW1-T12", "PV-TW1-T13", "PV-TW1-T14", "PV-TW1-T15",
+      "PV-TW1-T16", "PV-TW1-T17", "PV-TW1-T18", "PV-TW1-T19", "PV-TW1-T20",
+      "PV-TW1-T21", "PV-TW1-T22", "PV-TW1-T23", "PV-TW1-T24", "PV-TW1-T25",
+      "PV-TW1-T26", "PV-TW1-T27"
+    ],
+    "journeys": ["PV-TW1-A01", "PV-TW1-A02", "PV-TW1-A03", "PV-TW1-A04"]
+  }
+}
