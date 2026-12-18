@@ -140,6 +140,9 @@ def main():
         self_test(plan, trace)
     inventory(plan)
     quest(trace)
+    if args.case in (None, "CH01-02"):
+        import topology
+        topology.check(args.self_test)
     for key in [args.case] if args.case else IDS:
         print(key, plan["cases"][key]["title"])
     print("Planning checks passed. Gameplay untested.")
