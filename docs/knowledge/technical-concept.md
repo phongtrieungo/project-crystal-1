@@ -58,3 +58,5 @@ For Phase 02, use the [opening-slice contract](../../specs/phase-02/README.md) t
 For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [checker evidence](campaign-contract.md) for the synthetic checkpoints and [campaign verification](phase-03-proof.md).
 
 Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits.
+
+For Chapter 01, use [The Fading Light](../../specs/chapter-01/README.md) and its [planning checks](chapter-01.md). The chapter has a separate proposed content identity. Phase 03 results cover the prototype only.

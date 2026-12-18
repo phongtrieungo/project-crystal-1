@@ -9,3 +9,7 @@
 | 4 · Platform and release | Device-specific controls/storage, quality profiles, accessibility, original/licensed assets and distribution review | Claim support only for tested builds. Publish engine, tools and cleared content with notices. |
 
 Sequence work by evidence. Re-estimate after the core decision and after measuring the cost of producing the first complete HD-2D environment.
+
+## Chapter production
+
+[Chapter 01 · The Fading Light](../specs/chapter-01/README.md) uses the Phase 03 prototype as a behavioral baseline. The [12 chapter stories](https://github.com/users/phongtrieungo/projects/9/views/17) draw on the original asset work. Test the village, forest combat, cave and complete journey on Apple Silicon. The maintainer records the chapter decision on [#193](https://github.com/phongtrieungo/project-crystal-1/issues/193). Phase 04 retains platform and distribution decisions.

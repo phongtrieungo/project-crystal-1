@@ -1,0 +1,21 @@
+{
+  "columns": ["action", "event", "lens_count", "road_open", "reward_coins", "complete"],
+  "steps": [
+    ["depart", "blocked", 0, false, 0, false],
+    ["talk", "pass_received", 0, false, 0, false],
+    ["talk", "directions", 0, false, 0, false],
+    ["left", "aligned", 0, false, 0, false],
+    ["win", "blocked", 0, false, 0, false],
+    ["right", "aligned", 0, false, 0, false],
+    ["right", "unchanged", 0, false, 0, false],
+    ["lose", "defeat", 0, false, 0, false],
+    ["win", "lens_received", 1, false, 0, false],
+    ["win", "cleared", 1, false, 0, false],
+    ["depart", "blocked", 1, false, 0, false],
+    ["talk", "restored", 0, true, 9, false],
+    ["talk", "greeting", 0, true, 9, false],
+    ["stay", "unchanged", 0, true, 9, false],
+    ["depart", "completed", 0, true, 9, true],
+    ["depart", "finished", 0, true, 9, true]
+  ]
+}
