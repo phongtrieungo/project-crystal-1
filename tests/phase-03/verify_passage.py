@@ -104,9 +104,9 @@ def verify(checks, root):
            offline + [sys.executable, str(Path(__file__).resolve()), str(adapter)])
 
 
-def report_case(case, issue, verify_case):
+def report_case(case, issue, verify_case, fixture="original Windward v1"):
     report = {"scenario": case, "issue": issue, "platform": platform.platform(),
-              "python": sys.version.split()[0], "fixture": "original Windward v1",
+              "python": sys.version.split()[0], "fixture": fixture,
               "native_network_denial": sys.platform == "darwin", "checks": [], "passed": False}
     try:
         checks = report["checks"]

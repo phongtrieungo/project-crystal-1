@@ -41,6 +41,10 @@ extern "C" {
 #define CRYSTAL_MAX_BATTLE_TARGETS UINT32_C(2)
 #define CRYSTAL_BATTLE_TARGETS_SNAPSHOT_SIZE UINT32_C(32)
 
+#define CRYSTAL_CANONICAL_STATE_V10 UINT32_C(10)
+#define CRYSTAL_TIDEWAY_STATE_SIZE UINT32_C(260)
+#define CRYSTAL_REGION_SNAPSHOT_SIZE UINT32_C(16)
+
 #define CRYSTAL_CANONICAL_STATE_V8 UINT32_C(8)
 #define CRYSTAL_WINDWARD_STATE_SIZE UINT32_C(248)
 #define CRYSTAL_CANONICAL_STATE_V9 UINT32_C(9)
@@ -80,10 +84,12 @@ enum {
     CRYSTAL_SEAL_REQUIRED = 26,
     CRYSTAL_CLASS_REQUIRED = 27,
     CRYSTAL_CLEARED = 28,
-    CRYSTAL_FINISHED = 29
+    CRYSTAL_FINISHED = 29,
+    CRYSTAL_PASS_REQUIRED = 30, CRYSTAL_LENS_REQUIRED = 31,
+    CRYSTAL_EMBER_REQUIRED = 32, CRYSTAL_PEARL_REQUIRED = 33
 };
 
-enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3 };
+enum { CRYSTAL_CORRIDOR_V1 = 1, CRYSTAL_LANTERN_FORD_V1 = 2, CRYSTAL_WINDWARD_V1 = 3, CRYSTAL_TIDEWAY_V1 = 4 };
 enum { CRYSTAL_QUAY_V1 = 1, CRYSTAL_SPIRE_V1 = 2, CRYSTAL_BEACON_V1 = 3 };
 /* Lantern Ford and Windward support both profiles. On a fallen physical
    target Classic misses and Enhanced redirects once to the first living target. */
@@ -142,7 +148,7 @@ enum {
     CRYSTAL_CHARGE_SPENT = 23,
     CRYSTAL_WAITED = 24,
     CRYSTAL_SEAL_AWARDED = 25,
-    CRYSTAL_ENDING = 26
+    CRYSTAL_ENDING = 26, CRYSTAL_WALKED = 27
 };
 
 typedef struct {
@@ -270,7 +276,8 @@ typedef struct {
     uint32_t ended;
 } CrystalWindwardSnapshot;
 
-/* Windward starts with an ARRIVED event at tick zero. ARRIVED and SAILED
+/* Tideway also uses this snapshot for skiff, rod, seal and completion.
+   Windward starts with an ARRIVED event at tick zero. ARRIVED and SAILED
    carry the destination in subject. Drain before dispatching travel commands.
    Spire training uses Neri (slot 1) and Ira (slot 0). Dispatch ATTACK or CAST with
    a zero-based target index or WAIT with target 0 via crystal_dispatch_battle.
@@ -282,6 +289,20 @@ CrystalResult crystal_get_windward(const CrystalCore *core, CrystalWindwardSnaps
    Configuration and commands are copied. Destroy accepts NULL. */
 CrystalResult crystal_create(const CrystalConfig *config, CrystalCore **out);
 void crystal_destroy(CrystalCore *core);
+
+/* Tideway v1. Region and exit numbers correspond to Gnn and Tnn. The normal
+   constructor starts at G01. The entry constructor is for synthetic fixtures. */
+enum { CRYSTAL_PASS = 1, CRYSTAL_SKIFF = 2, CRYSTAL_LENS = 4, CRYSTAL_EMBER = 8,
+       CRYSTAL_PEARL = 16, CRYSTAL_SEAL = 32, CRYSTAL_BLESSING = 64 };
+enum { CRYSTAL_WALK = 12 };
+typedef struct { uint32_t size, x, y, flags; } CrystalRegionSnapshot;
+CrystalResult crystal_create_region_entry(const CrystalConfig *config, uint32_t region,
+                                          uint32_t flags, CrystalCore **out);
+CrystalResult crystal_get_region(const CrystalCore *core, CrystalRegionSnapshot *out,
+                                 uint32_t out_size);
+/* Queue a walk or sail. WALKED/SAILED carry the exit and destination as
+   subject/value. ARRIVED carries the region as subject. Claim via dispatch. */
+CrystalResult crystal_dispatch_travel(CrystalCore *core, uint32_t kind, uint32_t exit_id);
 
 CrystalResult crystal_dispatch(CrystalCore *core, const CrystalCommand *command);
 CrystalResult crystal_step(CrystalCore *core);
@@ -317,7 +338,8 @@ CrystalResult crystal_get_quest(const CrystalCore *core, CrystalQuestSnapshot *o
    state fits those versions. Otherwise they return CRYSTAL_INCOMPATIBLE_SCHEMA.
    Windward writes V8 (CRYSTAL_WINDWARD_STATE_SIZE) outside battle or V9
    (CRYSTAL_TRAINING_STATE_SIZE) including battle targets for replay only.
-   Only the cleared spire V8 state is a Windward checkpoint. */
+   Only the cleared spire V8 state is a Windward checkpoint.
+   Tideway writes V10 (CRYSTAL_TIDEWAY_STATE_SIZE) at drained field boundaries. */
 CrystalResult crystal_write_canonical_state(const CrystalCore *core, uint8_t *out,
                                             uint32_t out_size);
 
