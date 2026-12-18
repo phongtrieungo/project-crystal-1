@@ -4,7 +4,24 @@ Project Crystal is a non-commercial JRPG engine in development. It pairs a deter
 
 [Wiki](https://github.com/phongtrieungo/project-crystal-1/wiki) · [Roadmap](docs/development-roadmap.md) · [Milestones](https://github.com/phongtrieungo/project-crystal-1/milestones) · [Active work for Project members](https://github.com/users/phongtrieungo/projects/9/views/2)
 
-## What works today
+## Play Chapter 01 · The Fading Light
+
+**Available now on Apple Silicon Macs.** Lead four adventurers across Lantern Ford, find Sen in the teal-roofed Keeper’s Hall and take the forest pass through the north gate to Reedwood. This 2–3 minute route uses temporary art. The first prowler stops the party. Press **Esc** to retreat. Combat and the ferry rescue are still in development.
+
+From the repository root, use Python 3, Apple command line tools, the official Godot 4.6.1 stable editor and its matching macOS export template. Replace the two paths below with your local paths. No ROM is required.
+
+```sh
+export GODOT=/path/to/Godot.app/Contents/MacOS/Godot
+export TEMPLATE=/path/to/templates/macos.zip
+python3 -B tools/build_tideway.py --chapter --godot "$GODOT" --template "$TEMPLATE"
+open build/chapter-01/FadingLight.app
+```
+
+Walk with **WASD** or the **arrow keys**. Hold **Shift** and press a direction to face a door or person, then press **E**. Save with **F5** in the hall, quit, reopen and press **F9** to resume. Classic and Enhanced have separate saves. Prototype saves stay separate.
+
+[Playtest walkthrough](https://github.com/phongtrieungo/project-crystal-1/wiki/Chapter-01) · [Exact steps and save checks](docs/knowledge/chapter-01-field.md) · [Chapter progress](https://github.com/phongtrieungo/project-crystal-1/issues/193)
+
+## Earlier prototypes
 
 **Phase 03 is complete.** The [Tideway Mac playtest](docs/knowledge/tideway-desktop.md) connects 15 regions from Lantern Ford to Dawn Beacon. Build the local Apple Silicon app to play Classic or Enhanced offline with field saves. See the [accepted campaign evidence](docs/knowledge/phase-03-proof.md) and [completed stories](https://github.com/users/phongtrieungo/projects/9/views/3).
 
@@ -17,16 +34,17 @@ From the repository root on Apple Silicon macOS, use a C99 compiler, Make and Py
 ```sh
 make phase01-check
 make phase02-integrated-check
+python3 -B tests/chapter-01/verify_field.py
 ```
 
-The first command checks the public interface, replay, recovery and import. The second exercises the opening route through `PH2-P10`. For the separate rendered scene check (`PH2-P08`), see the [pinned Godot instructions](docs/knowledge/phase-02-proof.md#public-machine-verifiable-definition-of-done).
+The first command checks the public interface, replay, recovery and import. The second exercises the opening route through `PH2-P10`. The Chapter 01 check uses staged saves to test all 22 directed crossings across 11 maps in both profiles, including areas beyond the playable route. For the separate rendered scene check (`PH2-P08`), see the [pinned Godot instructions](docs/knowledge/phase-02-proof.md#public-machine-verifiable-definition-of-done).
 
 ## Current work
 
 | Track | Scope | Follow progress |
 |---|---|---|
-| Chapter 01 · The Fading Light | [Story and game design](specs/chapter-01/README.md) for a walkable village, forest and two-floor cave. First playtest target is Lantern Ford. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
-| A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning contract](https://github.com/phongtrieungo/project-crystal-1/pull/133) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
+| Chapter 01 · The Fading Light | [Story and maps](specs/chapter-01/README.md) and [field movement](https://github.com/phongtrieungo/project-crystal-1/pull/208) are merged. The [village playtest](https://github.com/phongtrieungo/project-crystal-1/issues/199) still needs character art, scenery, shopping and rest. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
+| A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning contract](specs/assets/README.md) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
 | Phase 04 · Platforms and release | The [release contract](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
 
 [A12 clearance](https://github.com/phongtrieungo/project-crystal-1/issues/169) feeds [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). The [release decision](https://github.com/phongtrieungo/project-crystal-1/issues/118) uses the completed [campaign verification](https://github.com/phongtrieungo/project-crystal-1/issues/99). Project views require access. Public issue pages list the same work and its dependencies.
