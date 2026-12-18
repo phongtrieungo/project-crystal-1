@@ -59,6 +59,9 @@ func run(client: Node, directory: String) -> void:
 			rows.append([data.status,game.digest(str(data.bytes).hex_decode()).hex_encode(),data.events])
 		if item.has("capture"):
 			await game.get_tree().process_frame
+			# A background window can skip drawing while process frames continue.
+			# Schedule a draw after capture_png starts waiting for frame_post_draw.
+			RenderingServer.force_draw.call_deferred()
 			await game.capture_png(directory.path_join(item.capture + ".png"))
 		if request.get("render",false):
 			await game.get_tree().process_frame
