@@ -2,7 +2,7 @@
 
 [Planning task #86](https://github.com/phongtrieungo/project-crystal-1/issues/86) defines these checkpoints for [Phase 03 #25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [roadmap](../../docs/development-roadmap.md) requires regional coverage through the ending. Windward is an original, small public example of that path. Its ending establishes only the fixture boundary. Phase exit also requires the region inventory and independent evidence below.
 
-See the [Tideway regional contract](tideway.md) for the proposed larger campaign, its independent starting pack and the regional checker suites.
+**Completed on 2026-12-18.** The maintainer accepted the original [Tideway campaign](tideway.md) through Dawn Beacon on Apple Silicon macOS. The [exit record](../../docs/knowledge/phase-03-proof.md) covers the five Windward controls, 46 Tideway cases, offline play and recovery. Exact NES parity and release support remain outside this acceptance.
 
 ## Windward rules
 

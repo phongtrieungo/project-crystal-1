@@ -1,6 +1,6 @@
 # Campaign checker evidence
 
-Proposed planning record for [#86](https://github.com/phongtrieungo/project-crystal-1/issues/86) under [#25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [Windward v1 contract](../../specs/phase-03/README.md) adds synthetic acceptance criteria after the [Phase 02 proof](phase-02-proof.md) at `972b2bc5b02986db7b6913172dd2e66839b9d3d4`. The [ADRs](../adr/README.md) on determinism, profiles, persistence and synthetic CI remain unchanged.
+Planning record for [#86](https://github.com/phongtrieungo/project-crystal-1/issues/86) under [#25](https://github.com/phongtrieungo/project-crystal-1/issues/25). The [Windward v1 contract](../../specs/phase-03/README.md) adds synthetic acceptance criteria after the [Phase 02 proof](phase-02-proof.md) at `972b2bc5b02986db7b6913172dd2e66839b9d3d4`. The [ADRs](../adr/README.md) on determinism, profiles, persistence and synthetic CI remain unchanged.
 
 On macOS 27.2.1 ARM64 with Python 3.15.2, run from the root.
 
@@ -22,4 +22,4 @@ Local results on macOS 27.2.1 arm64, Python 3.15.2, from the repository root:
 - `python3 specs/phase-03/check.py --self-test` exits 0 for 51 cases. A01–A04 have 134, 133, 148 and 147 steps. Enhanced saves one attack in each pair.
 - `python3 -B specs/phase-03/test_checker.py` exits 0. Temporary mutations exit 1 at missing T26, unreachable G15, absent T07 and G15 outcomes, unmet T25, missing G15 completion and absent T22. Restoring the inventory exits 0. A canned adapter losing the skiff fails on PH3-T09 run 2 step 4 (restart). The existing lost seal fails on PH3-C04 run 2 step 19. Clean responses pass twice.
 
-The issue links the tested commit and PR review. Gameplay, compatibility of real checkpoints, desktop controls and private observations remain with #95–#99 after contract review and merge.
+The issue links the tested commit and PR review. The [Phase 03 exit record](phase-03-proof.md) covers the delivered adapter, desktop restores and private comparison limits for #95–#99.

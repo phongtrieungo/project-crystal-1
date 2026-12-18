@@ -6,7 +6,7 @@ Project Crystal is a non-commercial JRPG engine in development. It pairs a deter
 
 ## What works today
 
-The [Tideway Mac playtest](docs/knowledge/tideway-desktop.md) connects 15 regions from Lantern Ford to Dawn Beacon. Build the local Apple Silicon app to play Classic or Enhanced offline with field saves.
+**Phase 03 is complete.** The [Tideway Mac playtest](docs/knowledge/tideway-desktop.md) connects 15 regions from Lantern Ford to Dawn Beacon. Build the local Apple Silicon app to play Classic or Enhanced offline with field saves. See the [accepted campaign evidence](docs/knowledge/phase-03-proof.md) and [completed stories](https://github.com/users/phongtrieungo/projects/9/views/3).
 
 The accepted [Lantern Ford prototype](docs/knowledge/phase-02-proof.md) runs on Apple Silicon macOS. Form a party, shop and equip, fight a seeded encounter, unlock a crossing, then save, restart and cross offline. The Godot 4.6.1 prototype shows the town and battle. The [browser experiment](docs/knowledge/frontend-feasibility.md) covers a small integration test. Release support for each platform still needs verification.
 
@@ -25,11 +25,10 @@ The first command checks the public interface, replay, recovery and import. The 
 
 | Track | Scope | Follow progress |
 |---|---|---|
-| Phase 03 · Campaign | The [Tideway campaign](specs/phase-03/tideway.md) adds four connected journeys to the five Windward cases. See the [Phase 03 verification procedure](docs/knowledge/phase-03-proof.md) for desktop, regression and comparison coverage. | [Campaign #25](https://github.com/phongtrieungo/project-crystal-1/issues/25) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/3) |
-| A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning proposal](https://github.com/phongtrieungo/project-crystal-1/pull/133) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
-| Phase 04 · Platforms and release | The [release proposal](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
+| A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning contract](https://github.com/phongtrieungo/project-crystal-1/pull/133) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
+| Phase 04 · Platforms and release | The [release contract](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
 
-Asset production runs alongside campaign work. [A12 clearance](https://github.com/phongtrieungo/project-crystal-1/issues/169) feeds [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). The [release decision](https://github.com/phongtrieungo/project-crystal-1/issues/118) also depends on [campaign verification](https://github.com/phongtrieungo/project-crystal-1/issues/99). Project views require access. Public issue pages list the same work and its dependencies.
+[A12 clearance](https://github.com/phongtrieungo/project-crystal-1/issues/169) feeds [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). The [release decision](https://github.com/phongtrieungo/project-crystal-1/issues/118) uses the completed [campaign verification](https://github.com/phongtrieungo/project-crystal-1/issues/99). Project views require access. Public issue pages list the same work and its dependencies.
 
 ## Contributor guide
 
