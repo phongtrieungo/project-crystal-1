@@ -22,7 +22,12 @@ LANTERN_IDS = ("town", "warden", "spark", "ranger", "medic", "skiffhand", "lante
 WINDWARD_SOURCE = b"windward-source@1"
 WINDWARD_PACK = "windward@1"
 WINDWARD_IDS = ("quay", "spire", "skiff", "rod", "warden", "spark", "ranger", "medic")
+TIDEWAY_SOURCE = b"tideway-source@1"
+TIDEWAY_PACK = "tideway@1"
+TIDEWAY_IDS = (tuple(f"g{i:02}" for i in range(1, 16)) + tuple(f"t{i:02}" for i in range(1, 28))
+               + ("skiff", "pass", "lens", "ember", "pearl", "seal", "blessing", "rod"))
 SYNTHETIC_PACKS = {
+    TIDEWAY_PACK: (TIDEWAY_SOURCE, "synthetic:tideway-v1", TIDEWAY_IDS),
     PACK: (SYNTHETIC_SOURCE, SYNTHETIC_REVISION, IDS),
     LANTERN_PACK: (LANTERN_SOURCE, LANTERN_REVISION, LANTERN_IDS),
     WINDWARD_PACK: (WINDWARD_SOURCE, "synthetic:windward-v1", WINDWARD_IDS),

@@ -112,3 +112,10 @@ phase03-beacon-check: $(BUILD_DIR)/campaign-adapter
 .PHONY: phase03-profiles-check
 phase03-profiles-check: $(BUILD_DIR)/campaign-adapter
 	$(PYTHON) specs/phase-03/check.py --case PH3-C05 -- "$(abspath $(BUILD_DIR)/campaign-adapter)"
+
+.PHONY: phase03-travel-check
+phase03-travel-check: $(BUILD_DIR)/campaign-adapter
+	$(PYTHON) specs/phase-03/regions.py
+	$(PYTHON) specs/phase-03/check.py --suite travel -- "$(abspath $(BUILD_DIR)/campaign-adapter)"
+	$(PYTHON) specs/phase-03/check.py --case PH3-C01 --case PH3-C04 -- "$(abspath $(BUILD_DIR)/campaign-adapter)"
+	$(PYTHON) -B tests/phase-03/verify_travel.py "$(abspath $(BUILD_DIR)/campaign-adapter)"
