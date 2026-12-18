@@ -43,6 +43,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 **Phase 03 Apple Silicon prototype extension · 2026-12-18.** The maintainer approved continuing the pinned 4.6.1 Compatibility frontend and thin public-ABI extension for [Tideway #97](https://github.com/phongtrieungo/project-crystal-1/issues/97). The local Mac playtest covers this route only. Release packaging, final assets and other platforms remain separate.
 
+**Chapter 01 · 2026-12-18.** Continue Godot 4.6.1 Compatibility with the thin native extension for Chapter 01 on Apple Silicon. This local target carries no release or other platform approval. [Maintainer approval #198](https://github.com/phongtrieungo/project-crystal-1/issues/198) · [Field contract](../knowledge/chapter-01-field.md)
+
 ## ADR-003 · Versioned C ABI
 
 **Accepted design.** Isolate frontend from upstream internals. Version structure sizes, ownership and error codes. A headless harness and the frontend must consume the same interface.
@@ -83,6 +85,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 **Accepted design.** Maintain compatibility across releases. Version serialized fields explicitly. Exercise migration, truncated input, interrupted writes and backup restoration.
 
+**Chapter 01 · 2026-12-18.** Keep versioned `fading-light@1` field saves separate for Classic and Enhanced. Reject prototype files without migration or replacement. [Maintainer approval #198](https://github.com/phongtrieungo/project-crystal-1/issues/198) · [Field contract](../knowledge/chapter-01-field.md)
+
 ## ADR-013 · External content packs
 
 **Accepted design.** Enable original content and mods. Resolve stable IDs through versioned manifests. Validate dependencies and reject incompatible packs before loading a campaign.
@@ -104,6 +108,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 **Accepted for the Phase 02 macOS ARM64 prototype · 2026-12-09.** Use typed GDScript for input mapping, presentation state and the frontend calls into the native extension. Keep authoritative gameplay in the C core under ADR-003 and ADR-016. Use the original Lantern Ford views and PH2-P08 to verify this separation. The Web script integration stays within ADR-011's experimental scope. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Presentation #63](https://github.com/phongtrieungo/project-crystal-1/issues/63)
 
 **Phase 03 Apple Silicon prototype extension · 2026-12-18.** The same maintainer decision on [#97](https://github.com/phongtrieungo/project-crystal-1/issues/97) extends typed GDScript to Tideway input, UI and local slot handling. The C core validates restores and commands. Compare [desktop traces](../knowledge/tideway-desktop.md) with the headless adapter.
+
+**Chapter 01 · 2026-12-18.** Use typed GDScript for input, display and local file handling. Keep collision, transitions, ordered events and restore validation in C behind the thin public bridge. [Maintainer approval #198](https://github.com/phongtrieungo/project-crystal-1/issues/198) · [Field contract](../knowledge/chapter-01-field.md)
 
 ## ADR-018 · No network-dependent gameplay
 
