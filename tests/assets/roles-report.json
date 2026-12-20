@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "records": {
+    "A01-S01": {
+      "author": "Project Crystal contributors, PR #133",
+      "origin": "project-original",
+      "sources": "specs/assets/cases.json at 02245ef81f2ebbdbae8c01e6fbd858399a9d5f35",
+      "rights": "specs/assets/README.md#boundaries",
+      "evidence": "docs/knowledge/asset-production.md",
+      "negative": "https://github.com/phongtrieungo/project-crystal-1/pull/133#issuecomment-7878184627",
+      "result": "pass"
+    },
+    "A01-S02": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "tests/assets/style_trial.gd",
+      "rights": "docs/knowledge/asset-scale.md#source-inventory-and-rights-review",
+      "evidence": "docs/knowledge/asset-scale.md#reproduction",
+      "negative": "docs/knowledge/asset-scale.md#failure-and-correction",
+      "result": "pass"
+    },
+    "A01-S03": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "tests/assets/pack-source.json",
+      "rights": "docs/knowledge/asset-pack.md#sources",
+      "evidence": "docs/knowledge/asset-pack.md#reproduction-evidence",
+      "negative": "docs/knowledge/asset-pack.md#failure-and-recovery",
+      "result": "pass"
+    },
+    "A02-S01": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/roles/roster.py",
+      "rights": "docs/knowledge/role-designs.md#sources",
+      "evidence": "docs/knowledge/role-designs.md#design-references",
+      "negative": "docs/knowledge/role-designs.md#verification-and-corrections",
+      "result": "pass"
+    }
+  }
+}

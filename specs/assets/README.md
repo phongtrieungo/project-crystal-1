@@ -25,7 +25,7 @@ Accepted planning contract [#132](https://github.com/phongtrieungo/project-cryst
 
 ## Verification
 
-For A01-S03 use the [offline pack guide](../../docs/knowledge/asset-pack.md) to build and load the synthetic fixture and check failure recovery.
+For A01-S03 use the [offline pack guide](../../docs/knowledge/asset-pack.md) to build and load the synthetic fixture and check failure recovery. For A02-S01 use the [role references and native-scale review](../../docs/knowledge/role-designs.md) to check the six base and promoted pairs.
 
 Run from the repository root with Python 3.
 
