@@ -21,6 +21,20 @@ Walk with **WASD** or the **arrow keys**. Hold **Shift** and press a direction t
 
 [Playtest walkthrough](https://github.com/phongtrieungo/project-crystal-1/wiki/Chapter-01) · [Exact steps and save checks](docs/knowledge/chapter-01-field.md) · [Chapter progress](https://github.com/phongtrieungo/project-crystal-1/issues/193)
 
+## Preview character movement
+
+The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The playable chapter still uses temporary sprites. [Chapter integration #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) will bring these animations into Lantern Ford.
+
+On Apple Silicon, use the same Godot editor and command line tools as above. The preview needs no export template. From the repository root run
+
+```sh
+python3 -B tests/assets/verify_walk.py --godot "$GODOT"
+```
+
+The first output line gives the temporary folder. Inspect `cast-00.png` through `cast-47.png` for the full cast and `step-000.png` through `step-285.png` for a party crossing the village and entering Keeper’s Hall. These are numbered frames from a separate Godot scene.
+
+[Character designs](docs/knowledge/role-designs.md) · [Frame layout and timing](docs/knowledge/field-motion.md) · [Offline asset packs](docs/knowledge/asset-pack.md)
+
 ## Earlier prototypes
 
 **Phase 03 is complete.** The [Tideway Mac playtest](docs/knowledge/tideway-desktop.md) connects 15 regions from Lantern Ford to Dawn Beacon. Build the local Apple Silicon app to play Classic or Enhanced offline with field saves. See the [accepted campaign evidence](docs/knowledge/phase-03-proof.md) and [completed stories](https://github.com/users/phongtrieungo/projects/9/views/3).
@@ -43,8 +57,8 @@ The first command checks the public interface, replay, recovery and import. The 
 
 | Track | Scope | Follow progress |
 |---|---|---|
-| Chapter 01 · The Fading Light | [Story and maps](specs/chapter-01/README.md) and [field movement](https://github.com/phongtrieungo/project-crystal-1/pull/208) are merged. The [village playtest](https://github.com/phongtrieungo/project-crystal-1/issues/199) still needs character art, scenery, shopping and rest. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
-| A01–A12 · Original assets | 36 stories cover style, characters, environments, effects, interface, music, integration and rights review. The [planning contract](specs/assets/README.md) defines how to check the evidence. | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Start at A01](https://github.com/phongtrieungo/project-crystal-1/issues/120) |
+| Chapter 01 · The Fading Light | [Story and maps](specs/chapter-01/README.md) and [field movement](https://github.com/phongtrieungo/project-crystal-1/pull/208) are merged. The [village playtest](https://github.com/phongtrieungo/project-crystal-1/issues/199) still needs character integration, scenery, shopping and rest. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
+| A01–A12 · Original assets | A01 is complete. A02 has delivered character designs and field animation. [Battle animation #139](https://github.com/phongtrieungo/project-crystal-1/issues/139) remains open. See the [12-phase contract](specs/assets/README.md). | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Characters #121](https://github.com/phongtrieungo/project-crystal-1/issues/121) |
 | Phase 04 · Platforms and release | The [release contract](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
 
 [A12 clearance](https://github.com/phongtrieungo/project-crystal-1/issues/169) feeds [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). The [release decision](https://github.com/phongtrieungo/project-crystal-1/issues/118) uses the completed [campaign verification](https://github.com/phongtrieungo/project-crystal-1/issues/99). Project views require access. Public issue pages list the same work and its dependencies.
