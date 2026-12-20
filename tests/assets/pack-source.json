@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "pack": "harbor-trial",
+  "revision": 1,
+  "provenance": {
+    "origin": "project-original",
+    "creator": "Codex for Project Crystal",
+    "rights": "synthetic test use only",
+    "inventory": "docs/knowledge/asset-pack.md#sources"
+  },
+  "assets": [
+    {
+      "id": "harbor.beacon",
+      "kind": "sprite",
+      "requires": ["harbor.plinth", "harbor.ping"],
+      "size": [64, 48],
+      "frames": [
+        {"rect": [0, 0, 32, 48], "pivot": [16, 48], "ms": 180},
+        {"rect": [32, 0, 32, 48], "pivot": [16, 48], "ms": 240}
+      ],
+      "source": [
+        [13, 17, 6, 31, "211d38ff"], [9, 7, 14, 16, "211d38ff"],
+        [11, 9, 10, 12, "ffb747ff"], [14, 12, 4, 6, "fff9c8ff"],
+        [45, 17, 6, 31, "211d38ff"], [41, 7, 14, 16, "211d38ff"],
+        [43, 9, 10, 12, "146275ff"], [46, 12, 4, 6, "42b8afff"]
+      ]
+    },
+    {
+      "id": "harbor.plinth",
+      "kind": "mesh",
+      "requires": [],
+      "source": {
+        "vertices": [[-16,0,-16], [16,0,-16], [16,0,16], [-16,0,16], [0,8,0]],
+        "triangles": [[0,4,1], [1,4,2], [2,4,3], [3,4,0], [0,1,2], [0,2,3]]
+      }
+    },
+    {
+      "id": "harbor.ping",
+      "kind": "sound",
+      "requires": [],
+      "rate": 24000,
+      "samples": 2400,
+      "source": {"hz": 600, "seed": 135}
+    }
+  ]
+}
