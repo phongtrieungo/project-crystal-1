@@ -21,6 +21,14 @@ Walk with **WASD** or the **arrow keys**. Hold **Shift** and press a direction t
 
 [Playtest walkthrough](https://github.com/phongtrieungo/project-crystal-1/wiki/Chapter-01) · [Exact steps and save checks](docs/knowledge/chapter-01-field.md) · [Chapter progress](https://github.com/phongtrieungo/project-crystal-1/issues/193)
 
+## Where Chapter 01 is heading
+
+Lantern Ford will pair expressive pixel characters with layered terrain, lantern light and textured 3D buildings. Classic will use random encounters in ordinary danger zones. Enhanced will let players spot and avoid roaming enemies. Both keep the scripted prowler and Warden encounters, with a short transition into turn-based battles that match the surroundings.
+
+The current Mac playtest still ends at the prowler. Early Windows x86-64 and Android ARM64 trials are planned once the chapter route is playable. Neither platform has been qualified.
+
+[Four design decisions](specs/chapter-01/design-decisions.md) · [Design tracker #229](https://github.com/phongtrieungo/project-crystal-1/issues/229) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/19)
+
 ## Preview character movement
 
 The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The playable chapter still uses temporary sprites. [Chapter integration #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) will bring these animations into Lantern Ford.
