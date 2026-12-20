@@ -2,6 +2,8 @@
 
 Planning proposal [#103](https://github.com/phongtrieungo/project-crystal-1/issues/103) for [#26](https://github.com/phongtrieungo/project-crystal-1/issues/26). Follow the [roadmap](../../docs/development-roadmap.md), [product targets](../../docs/product/specification.md#3-non-functional-requirements), [architecture](../../docs/architecture/system-design.md#platform-specific-constraints), [ADRs](../../docs/adr/README.md) and [test strategy](../../docs/testing.md). No target gains support from this proposal. Require contract review and merge before implementation. The maintainer owns platform decisions and publication.
 
+The [Chapter 01 portability plan](../chapter-01/design-decisions.md#dd-04--early-portability-rehearsal) proposes an early Windows and Android rehearsal. PH4-S02 still governs target approval. PH4-T02 and PH4-T04 require their own release evidence.
+
 ## Evidence responsibilities
 
 | Scenario | Owner and observable result |

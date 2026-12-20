@@ -3,6 +3,8 @@
 ### 6.1. Art direction
 
 
+Use [Lantern Ford at dusk](../../specs/chapter-01/design-decisions.md#dd-01--lantern-ford-at-dusk) as the first composition brief. Layer original pixel characters, textured buildings and raised terrain within the approved camera and scale. Check silhouettes, entrances and paths with reduced lighting.
+
 The graphical direction consists of:
 
 | Element | Implementation |

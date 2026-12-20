@@ -69,6 +69,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 **Accepted design.** Control intentional gameplay differences. Store a versioned profile in saves and replays. Pair each enhancement test with a Classic reference case.
 
+**Original campaign direction · 2026-12-20.** The maintainer approved [DD-02 and DD-03](../../specs/chapter-01/design-decisions.md#dd-02--ordinary-encounters-and-story-gates). Classic uses random ordinary encounters and Enhanced uses visible enemies. Both keep scripted gates. The core resolves contact, turns and rewards. Field and battle cameras consume those events. Review paired fixtures and save compatibility before changing behavior.
+
 ## ADR-009 · Monorepo with pinned dependencies
 
 **Accepted design.** Simplify agent coordination. Pin accepted source revisions, licenses and tool versions together. A clean checkout must reproduce synthetic tests.
@@ -76,6 +78,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 ## ADR-010 · Desktop-first delivery
 
 **Accepted design.** Reduce initial platform complexity. Deliver the first playable slice on desktop. Track mobile lifecycle, touch and browser storage from discovery.
+
+**Planning scope · 2026-12-20.** The maintainer approved [early Windows and Android validation planning](../../specs/chapter-01/design-decisions.md#dd-04--early-portability-rehearsal) after the Mac route. Target toolchain approval, trials and release qualification remain outstanding.
 
 ## ADR-011 · Early WASM feasibility gate
 

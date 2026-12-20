@@ -53,6 +53,8 @@ Vietnamese localization is a proposed addition rather than an explicit requireme
 
 ### 2.4. Enhanced gameplay rules
 
+For Project Crystal’s original campaign, follow the [approved design decisions](../../specs/chapter-01/design-decisions.md). Both profiles share authored encounters, original HD-2D art and turn-based battle staging. The encounter split is an approved target. Existing prototype behavior and reference evidence remain unchanged.
+
 Avoid redesigning the balancing system during the initial port. Establish original behavior first, then apply explicitly specified enhancements.
 
 | Feature | Original behavior | Proposed enhancement |
@@ -61,7 +63,7 @@ Avoid redesigning the balancing system during the initial port. Establish origin
 | Magic bugs | Original implementation | Correct documented bugs |
 | Inventory | Hardware-driven limitations | Improved capacity and organization |
 | Combat pacing | Fixed speed | 1×, 2× and 4× |
-| Random encounters | Original encounter system | Adjustable encounter frequency |
+| Ordinary encounters in the original campaign | Classic uses random checks in eligible areas | Enhanced uses visible, avoidable enemies |
 | Progression | Fixed rewards | Optional EXP and gold modifiers |
 | Saving | Restricted locations | Field saves outside combat |
 | Exploration | Limited guidance | Optional minimap and quest journal |
