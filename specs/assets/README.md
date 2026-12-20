@@ -1,6 +1,6 @@
 # Original asset production contract v1
 
-Planning proposal [#132](https://github.com/phongtrieungo/project-crystal-1/issues/132) for the [HD-2D direction](../../docs/art-direction/hd-2d.md). Each phase has three ordered stories. The [scenario register](cases.json) records direct story dependencies, expected observations and a regression to detect. The maintainer accepts each phase after review. Production requires an assignment and reviewed prerequisites.
+Accepted planning contract [#132](https://github.com/phongtrieungo/project-crystal-1/issues/132) for the [HD-2D direction](../../docs/art-direction/hd-2d.md). Each phase has three ordered stories. The [scenario register](cases.json) records direct story dependencies, expected observations and a regression to detect. The maintainer accepts each phase after review. Production requires an assignment and reviewed prerequisites.
 
 | Phase | Project view | Entry phases | Outcome |
 |---|---|---|---|
@@ -24,6 +24,8 @@ Planning proposal [#132](https://github.com/phongtrieungo/project-crystal-1/issu
 - **Reviewers** check actual sources and output, licensing, reproducibility, device limits and failed and corrected observations. Require stable content IDs and versioned pack manifests. A12 supplies evidence to [Phase 04 provenance](https://github.com/phongtrieungo/project-crystal-1/issues/107) and [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). No licensing, dependency, platform or publication decision follows from this plan.
 
 ## Verification
+
+For A01-S03 use the [offline pack guide](../../docs/knowledge/asset-pack.md) to build and load the synthetic fixture and check failure recovery.
 
 Run from the repository root with Python 3.
 
