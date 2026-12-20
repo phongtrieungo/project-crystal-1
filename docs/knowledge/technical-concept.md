@@ -57,6 +57,6 @@ For Phase 02, use the [opening-slice contract](../../specs/phase-02/README.md) t
 
 For Phase 03, see the [campaign contract](../../specs/phase-03/README.md) and [checker evidence](campaign-contract.md) for the synthetic checkpoints and [campaign verification](phase-03-proof.md).
 
-Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits.
+Use the [original asset production contract](../../specs/assets/README.md) for A01–A12 and the [checker evidence](asset-production.md) for its verification limits. The [A01-S02 scale trial](asset-scale.md) verifies static actor and target sampling on Apple Silicon at 1× and 2×. Use the [original art guide](../art-direction/hd-2d.md#original-art-guide--a01-s02) for frame sizes, pivots and palette roles.
 
 For Chapter 01, use [The Fading Light](../../specs/chapter-01/README.md) with the [map contract](../../specs/chapter-01/maps.md) and [planning checks](chapter-01.md). Use [the field ABI and offline replay](chapter-01-field.md) for movement and isolated `fading-light@1` slots on Apple Silicon. Phase 03 results cover the prototype only.
