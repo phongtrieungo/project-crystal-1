@@ -2,6 +2,8 @@
 
 Read the [project index](README.md), the applicable decision records and the backlog item's acceptance criteria. Inspect the worktree and any closer directory instructions first. Preserve user changes and link to the canonical specification when another document needs it.
 
+Use the [workflow modes](specs/workflow/README.md) to limit extra reading to the affected areas. Use the highest applicable mode and keep required checks in every mode.
+
 Keep planning assignments scoped to specifications, workflow and issue triage. Start discovery or implementation when the maintainer assigns that work and its prerequisites are met. Planning alone does not authorize dependency adoption, production code, tool installation or asset generation. A completed experiment supplies evidence; only a recorded disposition changes an ADR.
 
 For authorized research, identify the input revision, cite the routine or observation, capture the smallest reproducible case and mark confidence. Distinguish upstream claims, observed behavior and intentional enhancements. Use the behavior template to hand results to a core or test contributor. For implementation, tie each change to a backlog ID, put rules in the core, and demonstrate one failing case and the corrected outcome. Presentation contributors consume semantic events. Reviewers verify fixture provenance, determinism, target platforms and profile compatibility.

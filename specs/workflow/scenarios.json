@@ -1,0 +1,26 @@
+{
+  "version": "workflow/1",
+  "OPT-01": {
+    "needs": [],
+    "accept": [
+      [["docs"], "Fast"],
+      [["art", "presentation"], "Standard"],
+      [["gameplay"], "Standard"],
+      [["skill"], "Standard"],
+      [["workflow", "docs"], "Standard"],
+      [["docs", "presentation"], "Standard"],
+      [["combat"], "Strict"],
+      [["architecture"], "Strict"],
+      [["saves", "docs"], "Strict"],
+      [["presentation", "ABI"], "Strict"],
+      [["docs", "unclassified"], "Strict"],
+      [[], "Strict"]
+    ],
+    "reject": [["docs", "saves"], "Fast", "expected Fast, required Strict"]
+  },
+  "OPT-02": {"needs": ["OPT-01"], "accept": "repeat preview -> zero writes", "reject": "open blocker -> no branch"},
+  "OPT-03": {"needs": ["OPT-02", "OPT-04"], "accept": "approved retry -> one comment per head", "reject": "stale head -> no publication"},
+  "OPT-04": {"needs": ["OPT-01"], "accept": "failed test -> same exit and first diagnostic", "reject": "required check skipped -> no pass"},
+  "OPT-05": {"needs": ["OPT-01"], "accept": "same revision -> recover sanitized scope", "reject": "changed head -> invalidate results"},
+  "OPT-06": {"needs": ["OPT-03", "OPT-05"], "accept": "matched 100 and 80 tokens -> 20% reduction", "reject": "zero baseline -> no percentage"}
+}

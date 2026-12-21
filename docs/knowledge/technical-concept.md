@@ -6,6 +6,7 @@ Use this section to check proposed features against Project Crystal's current te
 
 | Area | Verified result | Limit to carry into new work |
 |---|---|---|
+| Contributor workflow | OPT-01 defaults missing or unknown scope to Strict and rejects a declared save downgrade. | [Synthetic CLI evidence](workflow-modes.md) covers explicit inputs only. |
 | Godot scene re-entry | GW-02 reproduces duplicate field dispatch from a retained subscriber. With exit cleanup and re-entry binding, both profiles consume one native walk and a subsequent rejection without state drift. | [Headless listener exercise](godot-scene.md) with synthetic key events. No rendered or packaged claim. |
 | Apple Silicon | The candidate's SDL-free tools built on ARM64. With the supported reference, 468 logic checks and 43 scripted scene checks passed. A local adjustment let the shared core link. | The stock aggregate build still fails on Apple Clang. A feature that needs native support must state which configuration it uses. [Build audit](../../research/upstream_audit/apple-silicon-build.md) |
 | Headless state and events | The candidate ran a sampled map transition and battle headlessly. The audit read semantic fields through internal symbols. | The probe's fields and inferred events have no stable public contract. Core state remains authoritative and presentation consumes commands, snapshots and events under ADR-003, ADR-005 and ADR-016. [Headless audit](../../research/upstream_audit/headless-replay.md) |
