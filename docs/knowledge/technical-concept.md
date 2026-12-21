@@ -6,6 +6,7 @@ Use this section to check proposed features against Project Crystal's current te
 
 | Area | Verified result | Limit to carry into new work |
 |---|---|---|
+| Workflow measurement | OPT-06 rejects zero totals and unmatched samples. | [Controlled display replay](workflow-metrics.md) covers public workflow patches. Token cost remains unverified. |
 | Session continuity | OPT-05 rejects changed revisions, live blocker drift and mismatched evidence. | [Fresh-process exercises](handoff.md) cover a tested open issue and a fixed context vocabulary. |
 | Draft review evidence | OPT-03 rejects stale reports and reuses matching drafts and comments on sequential retries. | [Synthetic GitHub exercises](draft-pr.md). Reviewer judgment and concurrent writes remain separate. |
 | Scoped verification | OPT-04 preserves failing exits and withholds a pass on skipped checks. | [Local reports](scoped-checks.md) cover the registered commands. Manual requirements remain separate. |
