@@ -6,6 +6,7 @@ Use this section to check proposed features against Project Crystal's current te
 
 | Area | Verified result | Limit to carry into new work |
 |---|---|---|
+| Scoped verification | OPT-04 preserves failing exits and withholds a pass on skipped checks. | [Local reports](scoped-checks.md) cover the registered commands. Manual requirements remain separate. |
 | Local issue startup | OPT-02 checks the live main revision, direct blockers and Project fields before starting an issue branch. | [Synthetic write and retry checks](issue-start.md). Live access tested in preview only. |
 | Contributor workflow | OPT-01 defaults missing or unknown scope to Strict and rejects a declared save downgrade. | [Synthetic CLI evidence](workflow-modes.md) covers explicit inputs only. |
 | Godot scene re-entry | GW-02 reproduces duplicate field dispatch from a retained subscriber. With exit cleanup and re-entry binding, both profiles consume one native walk and a subsequent rejection without state drift. | [Headless listener exercise](godot-scene.md) with synthetic key events. No rendered or packaged claim. |
