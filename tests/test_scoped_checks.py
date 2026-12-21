@@ -23,7 +23,7 @@ class Scope(unittest.TestCase):
 
     def test_mixed(self):
         paths = ["README.md", "frontend/chapter/field_hud.gd", "specs/workflow/check.py"]
-        expected = ("Standard", ["diff", "OPT-01", "OPT-02", "OPT-04", "sync", "field", "GW-02"], False)
+        expected = ("Standard", ["diff", "OPT-01", "OPT-02", "OPT-03", "OPT-04", "sync", "field", "GW-02"], False)
         self.assertEqual(runner.select(paths, "Fast", []), expected)
         self.assertEqual(runner.select(paths[::-1], "Fast", []), expected)
 
@@ -98,7 +98,7 @@ class Delivery(unittest.TestCase):
         for i, text in enumerate(("OK (skipped=1)", "Ran 0 tests", "OK")):
             self.report = self.repo.parent / f"{i}.json"
             self.commit("tests/test_issue_start.py", f"print({text!r})")
-            _, data = self.exercise(2, "--skip", "OPT-01", "--skip", "OPT-04", "--skip", "sync")
+            _, data = self.exercise(2, "--skip", "OPT-01", "--skip", "OPT-03", "--skip", "OPT-04", "--skip", "sync")
             self.assertEqual(data["results"][2]["status"], "incomplete" if i == 2 else "skipped")
 
     def test_preview_skip_and_pass(self):

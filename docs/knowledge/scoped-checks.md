@@ -16,7 +16,7 @@ Use a clean checkout for execution and a new report outside it. The base must be
 | Scope | Minimum checks |
 |---|---|
 | README or Markdown under docs | Fast checks diff whitespace. Declare behavioral changes separately. |
-| Workflow contracts, startup, scope and dependency tools or their tests | Standard adds OPT-01 planning and modes, OPT-02, OPT-04 and dependency sync tests. |
+| Workflow contracts, startup, draft, scope and dependency tools or their tests | Standard adds OPT-01 planning and modes, OPT-02, OPT-03, OPT-04 and dependency sync tests. |
 | Chapter frontend, Chapter 01 or Godot workflow tests | Standard adds OPT-01, native field and GW-02 scene checks. Set GODOT to the pinned executable. These checks cover headless behavior only. |
 | Mixed or elevated scope | Union of affected checks. Standard always includes OPT-01. Strict includes every registered check, including native Phase 01, 02 and 03 targets. |
 | Empty or unrecognized paths | Strict with an unresolved scope gap even if all commands pass. Inspect the owning specification before claiming coverage. |

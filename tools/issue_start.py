@@ -21,8 +21,8 @@ query($number:Int!, $project:ID!) {
     issue(number:$number) {
       id number title updatedAt state viewerCanLabel
       issueType { name }
-      milestone { number state }
-      assignees(first:10) { nodes { login } }
+      milestone { number title state }
+      assignees(first:100) { totalCount nodes { login } }
       labels(first:100) { totalCount nodes { name } }
       blockedBy(first:100) { RELATION }
       blocking(first:100) { RELATION }
@@ -116,7 +116,10 @@ def nodes(connection):
 
 
 def preview(number):
-    data = sync.graphql(QUERY, number=number, project=sync.PROJECT)
+    return inspect_issue(number, sync.graphql(QUERY, number=number, project=sync.PROJECT))
+
+
+def inspect_issue(number, data):
     repo = data["repository"]
     require(data["node"] and data["node"]["id"] == sync.PROJECT, "Project access missing")
     issue = repo["issue"]

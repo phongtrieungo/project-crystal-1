@@ -18,6 +18,7 @@ CHECKS = {
     "diff": (["git", "diff", "--check", "{base}", "HEAD"], None),
     "OPT-01": (["python3", "-B", "specs/workflow/check.py"], r"OPT-01 CLI: .* passed"),
     "OPT-02": (["python3", "-B", "tests/test_issue_start.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
+    "OPT-03": (["python3", "-B", "tests/test_draft_pr.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "OPT-04": (["python3", "-B", "tests/test_scoped_checks.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "sync": (["python3", "-B", "-m", "unittest", "discover", "-s", "tests",
               "-p", "test_phase03_dependencies.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
@@ -29,7 +30,7 @@ CHECKS = {
     "phase03": (["make", "phase03-travel-check", "phase03-progression-check"],
                 r"(?s)27 passages and 6 denials matched.*V10 reloads passed"),
 }
-WORKFLOW = {"OPT-01", "OPT-02", "OPT-04", "sync"}
+WORKFLOW = {"OPT-01", "OPT-02", "OPT-03", "OPT-04", "sync"}
 PRESENTATION = {"field", "GW-02"}
 
 
@@ -38,6 +39,7 @@ def select(paths, requested, required):
     areas = set()
     for path in paths:
         if path.startswith("specs/workflow/") or path in {
+            "tools/draft_pr.py", "tests/test_draft_pr.py",
             "tools/issue_start.py", "tools/scoped_checks.py", "tools/phase03_dependencies.py",
             "tests/test_issue_start.py", "tests/test_scoped_checks.py", "tests/test_phase03_dependencies.py",
         }:
