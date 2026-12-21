@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot Development"
+  short_description: "Trace Godot scenes, signals and native field inputs"
+  default_prompt: "Use $godot-game-dev to diagnose duplicate movement after a field scene is reattached and verify both rules profiles."
