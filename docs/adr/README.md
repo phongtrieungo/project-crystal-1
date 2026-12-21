@@ -107,6 +107,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 **Accepted design.** Single source of truth. Presentation submits intents and animates resolved events. Changing animation speed must preserve battle outcomes.
 
+**Enhanced Combat design scope.** Apply this boundary to [reactive defense](../../specs/chapter-01/enhanced-combat.md#determinism-and-recovery). Godot submits normalized intents and presents cues. The C core resolves eligibility, timing, damage and retaliation. Replay must preserve outcomes across frame rates and animation speeds. No ABI or save changes have been approved.
+
 ## ADR-017 · Typed GDScript frontend
 
 **Accepted for the Phase 02 macOS ARM64 prototype · 2026-12-09.** Use typed GDScript for input mapping, presentation state and the frontend calls into the native extension. Keep authoritative gameplay in the C core under ADR-003 and ADR-016. Use the original Lantern Ford views and PH2-P08 to verify this separation. The Web script integration stays within ADR-011's experimental scope. [Frontend feasibility](../knowledge/frontend-feasibility.md) · [Presentation #63](https://github.com/phongtrieungo/project-crystal-1/issues/63)
