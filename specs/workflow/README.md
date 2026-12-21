@@ -32,6 +32,8 @@ Run `python3 -B specs/workflow/check.py` for all contracts or append one ID such
 
 Use the [OPT-03 delivery workflow](../../docs/knowledge/draft-pr.md) and run `python3 -B tests/test_draft_pr.py` for its synthetic publication cases.
 
+For OPT-05, [save and resume a compact session](../../docs/knowledge/handoff.md). Run `python3 -B tests/test_handoff.py` to exercise recovery and invalidation.
+
 | ID | Owner and boundary | Required delivery exercise |
 |---|---|---|
 | OPT-01 | [#264](https://github.com/phongtrieungo/project-crystal-1/issues/264) · context guide | Check individual, mixed and uncertain scope. Reject a lower expected mode. |

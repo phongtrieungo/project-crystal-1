@@ -4,6 +4,7 @@ Use this register when scoping work and when a change enters review. Search the 
 
 | Area | Established fact | Evidence and limits |
 |---|---|---|
+| Session handoff | OPT-05 refreshes the live issue and checks the original scoped evidence before reuse. | [Local context and limits](handoff.md) |
 | Draft delivery | OPT-03 validates a tested revision and separates draft and comment publication. | [Local workflow and retry limits](draft-pr.md) |
 | Scoped checks | OPT-04 selects local checks for a committed diff. | [Commands and coverage limits](scoped-checks.md) |
 | Issue startup | OPT-02 previews one story and verifies opt-in tracking and branch changes. | [Offline tests and live preview limits](issue-start.md) |
