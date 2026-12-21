@@ -4,6 +4,7 @@ Use this register when scoping work and when a change enters review. Search the 
 
 | Area | Established fact | Evidence and limits |
 |---|---|---|
+| Scoped checks | OPT-04 selects local checks for a committed diff. | [Commands and coverage limits](scoped-checks.md) |
 | Issue startup | OPT-02 previews one story and verifies opt-in tracking and branch changes. | [Offline tests and live preview limits](issue-start.md) |
 | Workflow modes | OPT-01 selects the highest risk across declared areas. | [Local checks and limits](workflow-modes.md) |
 | Planning baseline | The repository contains the product plan, ADRs, architecture, verification strategy and prototype backlog. | [Planning commit](https://github.com/phongtrieungo/project-crystal-1/commit/43df0d6e63a7e8e35dc4322728fe71feedd95824). This establishes documentation only. |

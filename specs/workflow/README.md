@@ -28,6 +28,8 @@ Combine context across areas. Highest risk wins regardless of order. Use `skill`
 
 Run `python3 -B specs/workflow/check.py` for all contracts or append one ID such as `OPT-01`. The [v1 scenarios](scenarios.json) give direct prerequisites and synthetic expectations. The checker verifies the plan and exercises the local mode interface for OPT-01. A later ID checks its plan only. Run the [OPT-02 CLI tests](../../docs/knowledge/issue-start.md#evidence-and-limits) separately. Its owner must add tests against the delivered interface before claiming implementation. No hosted jobs or private tests are required for the guide.
 
+[Preview and run scoped checks](../../docs/knowledge/scoped-checks.md) for OPT-04. Always compare the selected commands with the issue.
+
 | ID | Owner and boundary | Required delivery exercise |
 |---|---|---|
 | OPT-01 | [#264](https://github.com/phongtrieungo/project-crystal-1/issues/264) · context guide | Check individual, mixed and uncertain scope. Reject a lower expected mode. |
