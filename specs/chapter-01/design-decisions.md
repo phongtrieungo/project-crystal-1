@@ -31,6 +31,8 @@ The C core owns encounter state and outcomes. Define detection ranges, pursuit l
 
 Trace victory, flee, defeat and retry through ordered core events. Return to the correct location and restore focus once. Compare the normal transition with reduced motion and accelerated playback. Reject double input, a second payout, lost cues or any change in resolved turns, RNG or flags. The camera never decides combat timing.
 
+Use the [Enhanced Combat plan](enhanced-combat.md) when reviewing DD-03. Show the reaction cue and fallback without requiring a timed press. Camera movement cannot decide whether a defense succeeds.
+
 ## DD-04 · Early portability rehearsal
 
 [Platform plan #233](https://github.com/phongtrieungo/project-crystal-1/issues/233) uses the DD-03 route as a common workload. Plan the trial now. Run it only after a playable Mac chapter route, target-specific authorization under [#106](https://github.com/phongtrieungo/project-crystal-1/issues/106) and a separate assignment. Build and package the native core and thin extension for each target architecture. Test an installed game offline.

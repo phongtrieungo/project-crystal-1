@@ -29,6 +29,12 @@ The current Mac playtest still ends at the prowler. Early Windows x86-64 and And
 
 [Four design decisions](specs/chapter-01/design-decisions.md) · [Design tracker #229](https://github.com/phongtrieungo/project-crystal-1/issues/229) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/19)
 
+### Enhanced Combat planning
+
+Choose Guard on your turn, use Cover to protect an ally or cast Reflect against eligible spells. Optional timed reactions will let players Deflect a strike or land a Perfect Guard, with Counterattack available in qualifying situations. The plan keeps Chapter 01 beatable without timed inputs and preserves Classic rules. These defenses are still in design.
+
+[Combat plan](specs/chapter-01/enhanced-combat.md) · [Milestone](https://github.com/phongtrieungo/project-crystal-1/milestone/22) · [Design stories](https://github.com/users/phongtrieungo/projects/9/views/20)
+
 ## Preview character movement
 
 The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The playable chapter still uses temporary sprites. [Chapter integration #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) will bring these animations into Lantern Ford.

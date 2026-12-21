@@ -6,6 +6,8 @@
 
 The [approved design direction](design-decisions.md) covers the village, ordinary encounters, battle staging and early platform trials. Keep the authored prowler and Warden triggers below in both profiles.
 
+[Enhanced Combat](enhanced-combat.md) adds a design review before CH01-07. Resolve EC-11 before starting #200. The proposed optional reactions preserve the untimed route, shared story gates and Classic profile. Current executable cases are unchanged.
+
 ## The promise to the player
 
 At dusk, every household in Lantern Ford lights a lamp in its window. A tower lens gathers those tiny lights into a beam that guides the last ferry home. Tonight the windows are bright and the tower is dark. From the river comes a distress bell. The player can see its reflection moving downstream.

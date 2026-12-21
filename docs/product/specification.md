@@ -63,6 +63,7 @@ Avoid redesigning the balancing system during the initial port. Establish origin
 | Magic bugs | Original implementation | Correct documented bugs |
 | Inventory | Hardware-driven limitations | Improved capacity and organization |
 | Combat pacing | Fixed speed | 1×, 2× and 4× |
+| [Reactive defense](../../specs/chapter-01/enhanced-combat.md) | Keep Classic behavior | Turn-based Guard, Cover and Reflect, optional Deflect and Perfect Guard, and bounded Counterattack |
 | Ordinary encounters in the original campaign | Classic uses random checks in eligible areas | Enhanced uses visible, avoidable enemies |
 | Progression | Fixed rewards | Optional EXP and gold modifiers |
 | Saving | Restricted locations | Field saves outside combat |
