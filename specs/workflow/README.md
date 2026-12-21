@@ -26,7 +26,7 @@ Combine context across areas. Highest risk wins regardless of order. Use `skill`
 
 ## Phase checks
 
-Run `python3 -B specs/workflow/check.py` for all contracts or append one ID such as `OPT-01`. The [v1 scenarios](scenarios.json) give direct prerequisites and synthetic expectations. The checker verifies the plan and exercises the local mode interface for OPT-01. A later ID checks its plan only. Its owner must add tests against the delivered interface before claiming implementation. No hosted jobs or private tests are required for the guide.
+Run `python3 -B specs/workflow/check.py` for all contracts or append one ID such as `OPT-01`. The [v1 scenarios](scenarios.json) give direct prerequisites and synthetic expectations. The checker verifies the plan and exercises the local mode interface for OPT-01. A later ID checks its plan only. Run the [OPT-02 CLI tests](../../docs/knowledge/issue-start.md#evidence-and-limits) separately. Its owner must add tests against the delivered interface before claiming implementation. No hosted jobs or private tests are required for the guide.
 
 | ID | Owner and boundary | Required delivery exercise |
 |---|---|---|

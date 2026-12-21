@@ -13,6 +13,8 @@ The creating agent sets the GitHub fields as part of publishing. Gather the road
 
 Add every issue and PR to [Project Crystal](https://github.com/users/phongtrieungo/projects/9) as its own item. A linked issue does not confer membership on its PR. Keep phase outcomes on the roadmap cards. Link the PR and its [review comment](review.md#review-gates) from the work issue when available.
 
+For an assigned, triaged issue, use the [local preview and opt-in start](issue-start.md) to check metadata, reconcile its Project fields and prepare its branch.
+
 ## Labels
 
 - Reuse `enhancement` for features, `bug` for fixes, `discovery` for technical probes, and `maintenance` for upkeep. Use `task` for other engineering work.
