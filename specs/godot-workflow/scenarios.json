@@ -1,0 +1,73 @@
+{
+  "version": "godot-workflow/1",
+  "cases": {
+    "GW-01/contract": {
+      "accept": "All eight planned specialists have owners and paired cases. The 13-story graph is acyclic and matches the approved dependencies.",
+      "reject": "The plan omits godot-animation but still declares that all eight specialist assignments are covered."
+    },
+    "GW-02/scene": {
+      "accept": "After re-entry one input submits one intent. A typed scene consumes the ordered C snapshot and events in both profiles and disconnects on exit.",
+      "reject": "Re-entry adds another signal handler. Each callback rolls encounter RNG and resolves collision in GDScript before dispatch."
+    },
+    "GW-03/composition": {
+      "accept": "At 45 degree yaw and 40 degree elevation the 32x48 sole meets the 32x32 tile anchor. Door and hero remain visible at 1x and 2x by day and night.",
+      "reject": "A roof hides the hero in the night view and the sole moves two pixels off the projected anchor at 2x. Only the day view was approved."
+    },
+    "GW-04/evidence": {
+      "accept": "The reviewer distinguishes the native field check, Godot walk replay and offline Mac app test. Both profiles match native events with the pinned editor and matching template.",
+      "reject": "Only verify_walk.py without --godot ran. Its output is offered as both rendered and packaged proof despite a reported event mismatch."
+    },
+    "GW-05/motion": {
+      "accept": "Four 32x48 walk directions preserve pivots, mirrored gear and follower spacing. Interrupting a 64x64 action at two speeds yields identical ordered events and final state.",
+      "reject": "The east row is absent and one pivot drifts. Fast playback skips the final event when the battle animation is interrupted."
+    },
+    "GW-06/route": {
+      "accept": "The player learns to find Sen, sees why the gate is closed, returns after a failed attempt and reaches Reedwood. Changes to story and rules are proposals for their owners.",
+      "reject": "A failed first interaction permanently removes the only source of the forest pass. The route is reported as playable with no retry or alternative."
+    },
+    "GW-07/focus": {
+      "accept": "Keyboard movement stays in the shop while open. Confirm and cancel restore focus. Both sizes show readable labels and non-color cues. The core resolves purchases.",
+      "reject": "At the smaller size the price clips, arrow keys move the party under the modal and the UI deducts gold on its own."
+    },
+    "GW-08/profile": {
+      "accept": "Two warmed runs share device, renderer, build mode, camera, resolution and sample interval. Compare frame-time percentiles and memory growth separately.",
+      "reject": "A cold editor run and a warmed release run on different devices are compared by average FPS alone to justify a memory regression claim."
+    },
+    "GW-09/audio": {
+      "accept": "Village re-entry plays one cue from the offline pack. Fades and loops were heard without seams. Muting preserves a visible bell cue and the same core outcome.",
+      "reject": "A second visit doubles the cue. The export lacks the bell and a muted player loses the only objective signal."
+    },
+    "GW-10/party": {
+      "accept": "For #196 the coordinator selects scene integration and rendered testing. It flags the unavailable animation specialist for follow-up and limits the claim to available checks.",
+      "reject": "For #196 a missing animation specialist is silently treated as having reviewed the party sprites."
+    },
+    "GW-10/battle": {
+      "accept": "For #139 route atlas motion and pivot review to animation and art, with a scoped replay check. The coordinator retains the handoff.",
+      "reject": "The battle animator calls the coordinator recursively to select itself and bypasses the project review."
+    },
+    "GW-10/mixed": {
+      "accept": "A scene lighting change affecting menu legibility selects art, UI and rendered testing. Audio and JRPG progression remain out of scope.",
+      "reject": "A lighting and menu request unconditionally loads every specialist and edits combat rules."
+    },
+    "GW-10/docs": {
+      "accept": "A documentation link correction stays with the coordinator and local link checks. No Godot specialist is required.",
+      "reject": "A documentation link correction requires all eight specialists and a new device export."
+    },
+    "GW-11/capture": {
+      "accept": "Two captures of the village-to-hall route share approved baseline, viewport, camera, clock and inputs. Anchors match and differences stay inside recorded tolerances. Untested scenes are listed.",
+      "reject": "The warmed scene clips the party at the doorway. The reviewer replaces the baseline without approval and claims cave and battle coverage."
+    },
+    "GW-12/review": {
+      "accept": "One PR comment identifies the tested revision, commands, results, evidence, all three gates, verdict and Mac playtest disposition. It covers visual quality and input, pacing and feedback for the changed scene.",
+      "reject": "The PR claims Pass despite failed clipping and input checks. A separate review issue omits the revision and Mac assessment."
+    },
+    "GW-12/checks": {
+      "accept": "A docs-only edit checks links and the diff. A scene change reruns affected native and rendered checks. Integration adds the packaged route and full suite.",
+      "reject": "After changing a scene and its inputs the reviewer reuses previous screenshots and runs only link checks."
+    },
+    "GW-13/exit": {
+      "accept": "At one revision the reviewer accounts for all eight skills and coordinator, all scenarios, review links, original fixture provenance, distinct native, rendered and export results and remaining risks for maintainer disposition.",
+      "reject": "The phase claims acceptance with a missing specialist, mixed revisions, no packaged evidence and no maintainer disposition."
+    }
+  }
+}

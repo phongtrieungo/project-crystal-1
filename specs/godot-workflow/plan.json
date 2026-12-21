@@ -1,0 +1,18 @@
+{
+  "version": "godot-workflow/1",
+  "stories": {
+    "GW-01": {"issue": 216, "owner": "Workflow maintainer", "requires": []},
+    "GW-02": {"issue": 217, "owner": "Frontend contributor", "skill": "godot-game-dev", "requires": ["GW-01"]},
+    "GW-03": {"issue": 218, "owner": "Art director", "skill": "godot-hd2d-art", "requires": ["GW-01"]},
+    "GW-04": {"issue": 219, "owner": "Test contributor", "skill": "godot-game-testing", "requires": ["GW-01"]},
+    "GW-05": {"issue": 220, "owner": "Animator", "skill": "godot-animation", "requires": ["GW-02", "GW-03"]},
+    "GW-06": {"issue": 221, "owner": "Game designer", "skill": "jrpg-game-design", "requires": ["GW-01"]},
+    "GW-07": {"issue": 222, "owner": "Interface contributor", "skill": "godot-ui-ux", "requires": ["GW-02"]},
+    "GW-08": {"issue": 223, "owner": "Performance reviewer", "skill": "godot-performance", "requires": ["GW-04"]},
+    "GW-09": {"issue": 224, "owner": "Audio contributor", "skill": "godot-audio", "requires": ["GW-02"]},
+    "GW-10": {"issue": 225, "owner": "Project skill maintainer", "requires": ["GW-02", "GW-03", "GW-04"]},
+    "GW-11": {"issue": 226, "owner": "Visual test contributor", "requires": ["GW-03", "GW-04"]},
+    "GW-12": {"issue": 227, "owner": "Delivery reviewer", "requires": ["GW-04", "GW-06", "GW-10", "GW-11"]},
+    "GW-13": {"issue": 228, "owner": "Phase maintainer", "requires": ["GW-05", "GW-07", "GW-08", "GW-09", "GW-12"]}
+  }
+}
