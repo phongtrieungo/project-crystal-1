@@ -6,6 +6,8 @@ Create a modern, visually rich interpretation of the original Final Fantasy adve
 
 The project should modernize the experience without transforming it into a different genre.
 
+The original campaign follows four companions facing an apparent prediction of their own choices. Preserve genuine victories, give optional routes lasting consequences and keep required discoveries accessible along the main path. See the [campaign narrative brief](../../specs/campaign-narrative/README.md) for writer-facing spoilers and open decisions.
+
 ### 2.2. Product pillars
 
 **Faithfulness**
