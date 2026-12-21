@@ -2,6 +2,8 @@
 
 [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Design #194](https://github.com/phongtrieungo/project-crystal-1/issues/194) · [Milestone](https://github.com/phongtrieungo/project-crystal-1/milestone/19) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17)
 
+**Writer spoilers · approved narrative revision.** The [campaign brief](../campaign-narrative/README.md) expands the Warden’s motive and the ending. The original rescue, chapter boundary and rewards remain in place. The letter, lights and ledger are planned story beats.
+
 **Story approved · 2026-12-18.** The maintainer approved the ferry rescue, return of the lens and second bell pointing to Kite Harbor. The game design below is a proposal for playtesting. A first-time player should be able to guide four adventurers through one original 30–60 minute chapter offline on Apple Silicon. The first playtest ends at the forest gate. The chapter ends when the player takes the newly opened road toward Kite Harbor. Boarding a ship belongs to Chapter 02.
 
 The [approved design direction](design-decisions.md) covers the village, ordinary encounters, battle staging and early platform trials. Keep the authored prowler and Warden triggers below in both profiles.
@@ -19,7 +21,7 @@ Use Ira, Neri, Toma and Vale as default names. Party setup confirms four members
 | Character | What they want | What they do |
 |---|---|---|
 | Ira, a ferry hand | Get the last boat home | Recognizes the bell and calls the party together |
-| Neri, the Keeper's apprentice | Repair the light she was trusted to tend | Admits she removed a cracked lens and follows its echo to the cave |
+| Neri, the Keeper's apprentice | Repair the light she was trusted to tend | Releases the clamps on a cracked lens and follows its echo to the cave |
 | Toma, a carpenter | Keep the village dry through the flood | Spots the flood line and identifies a safe ledge |
 | Vale, a traveling musician | Find the source of a second bell | Hears the difference between the guardian's warning and its attack |
 | Keeper Sen | Bring every passenger ashore | Issues the forest pass, mounts the returned lens and opens the road |
@@ -31,12 +33,12 @@ The lines below are original writing cues for the chapter. The stable IDs let di
 | Beat | Minutes | Player action and visible result | Dialogue cue |
 |---|---:|---|---|
 | B01 · Last ferry | 2–4 | Start a party. Watch the tower fail, then take control in the square facing the dark lantern. A rope of lit windows leads to the hall. | Ira — “Three rings. That's the last ferry. They can't see the bend.” |
-| B02 · The empty frame | 5–10 | Visit Sen. Neri reveals that the fragments washed down the millrace. Take the pass. Prepare at the shop or inn, then show the pass at the north gate. | Neri — “I took it out before it split. I thought the river would carry the pieces away. Listen. They're still singing.” |
+| B02 · The empty frame | 5–10 | Visit Sen. The villagers blame a thief. Neri saw the lens pulled into the millrace. Take the pass. Prepare at the shop or inn, then show the pass at the north gate. | Neri — “I opened the clamps. Something pulled it right out of my hands. Listen. The pieces are still singing.” |
 | B03 · A path above water | 5–10 | Follow flood marks through Reedwood. Fight a reed prowler, or flee and approach again. Explore the side trail for supplies. The high path leads to Echo Cave. | Toma — “See the reeds caught in that branch? Stay above it.” |
 | B04 · Echo Cave | 6–12 | Explore the upper gallery. A lantern reflection marks the stairs. Take the optional chest detour, descend and aim two fixed mirrors to reveal the passage to the guardian. | Vale — “The first note comes from the river. The second comes from behind that wall.” |
-| B05 · The bell keeper | 5–10 | Defeat the Resonant Warden, a flooded bronze shell guarding the fragments. Its cracked plates fall open around a newly fused lens. Take the lens automatically and use the return passage. | Neri — “It was holding the pieces together.” |
-| B06 · A hundred lights | 5–9 | Put the lens in Sen's hands. The hundred reflections meet in the lens and the beam sweeps the bend. The ferry answers with one long ring. Passengers disembark and the road barrier lifts. | Sen — “There. Count them with me. Every last one.” |
-| B07 · The distant answer | 2–5 | Return to the Reedwood fork. Take the east road. A second dark tower is visible across the bay. Save the completed chapter and offer Continue or Title. | Vale — “That last bell wasn't ours. It came from Kite Harbor.” |
+| B05 · The bell keeper | 5–10 | Defeat the Resonant Warden, a flooded bronze shell guarding the fragments. Its cracked plates fall open around a newly fused lens. Hear the [Warden’s warning](../campaign-narrative/README.md#the-wardens-last-words). The party doubts it. Take the lens automatically and use the return passage. | Neri — “It was holding the pieces together.” |
+| B06 · A hundred lights | 5–9 | Put the lens in Sen's hands. The hundred reflections meet in the lens and the beam sweeps the bend. The ferry answers with one long ring. Passengers disembark and the road barrier lifts. After the celebration a passenger delivers a thirty-year-old letter predicting the party’s victory. | Sen — “There. Count them with me. Every last one.” |
+| B07 · The distant answer | 2–5 | Return to the Reedwood fork. Take the east road. After the second bell the dark tower across the bay lights, then others follow. Cut to Sen closing a book of the party’s names. One is crossed out. Save the completed chapter and offer Continue or Title. | Vale — “That last bell wasn't ours. It came from Kite Harbor.” |
 
 If the player has bounced off a locked road, the restored light should make the change legible from the same camera angle. Continuing a completed game returns to the safe side of the signpost with the road open, the ferry docked and the chapter complete. It cannot replay the reward or start Chapter 02.
 
@@ -91,7 +93,7 @@ The core owns position, actor turns, RNG, quest state, rewards and ordered event
 | PT-01 | 02–06 | Walk the dressed village, enter and leave buildings, find Sen, buy and equip, rest, save and return to an open forest gate. Is the route clear without an overlay? |
 | PT-02 | 07 and 11 after village integration | Leave the outfitter, fight in Reedwood, gain a level and resume after quitting. Can the player explain the enemy's turn and the cost of a spell? |
 | PT-03 | 08 | Navigate both cave floors, collect treasure, align the mirrors, survive the Warden and return with the lens. Can the player anticipate the wave without audio? |
-| PT-04 | 09, 10 and 12 after UI integration | Start fresh, restore the lantern, see the rescued passengers, choose departure and resume a completed save. Does the second bell explain where to go next? |
+| PT-04 | 09, 10 and 12 after UI integration | Start fresh, restore the lantern, see the rescued passengers, choose departure and resume a completed save. Does the second bell explain where to go next even when the player skips the final scenes? |
 
 PT numbers identify review points. Contributors can build the cave while interface work proceeds. For each checkpoint record the packaged revision, hardware, controls, normal and reduced-motion captures, observed result and friction. For PT-04 time a first-time player without coaching. Record missed objectives and deviations from the duration target. Check both rules profiles, offline restarts, interrupted saves, rejection of incompatible data and prior phase regressions. The maintainer decides acceptance on #193.
 

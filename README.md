@@ -23,6 +23,10 @@ Walk with **WASD** or the **arrow keys**. Hold **Shift** and press a direction t
 
 ## Where Chapter 01 is heading
 
+The last ferry is somewhere beyond the bend. Four travelers set out to bring back the light. As the campaign unfolds, their choices will test how much of their future they can change. The full storyline is still in planning.
+
+[Campaign overview](https://github.com/phongtrieungo/project-crystal-1/wiki/Campaign-Narrative) · [Narrative milestone](https://github.com/phongtrieungo/project-crystal-1/milestone/23) · [Design stories](https://github.com/users/phongtrieungo/projects/9/views/21)
+
 Lantern Ford will pair expressive pixel characters with layered terrain, lantern light and textured 3D buildings. Classic will use random encounters in ordinary danger zones. Enhanced will let players spot and avoid roaming enemies. Both keep the scripted prowler and Warden encounters, with a short transition into turn-based battles that match the surroundings.
 
 The current Mac playtest still ends at the prowler. Early Windows x86-64 and Android ARM64 trials are planned once the chapter route is playable. Neither platform has been qualified.
