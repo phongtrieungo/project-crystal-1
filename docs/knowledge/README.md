@@ -4,6 +4,7 @@ Use this register when scoping work and when a change enters review. Search the 
 
 | Area | Established fact | Evidence and limits |
 |---|---|---|
+| Workflow modes | OPT-01 selects the highest risk across declared areas. | [Local checks and limits](workflow-modes.md) |
 | Planning baseline | The repository contains the product plan, ADRs, architecture, verification strategy and prototype backlog. | [Planning commit](https://github.com/phongtrieungo/project-crystal-1/commit/43df0d6e63a7e8e35dc4322728fe71feedd95824). This establishes documentation only. |
 | Game implementation | At the planning baseline there are no implemented gameplay features or verified platform builds. | [Repository tree at baseline](https://github.com/phongtrieungo/project-crystal-1/tree/43df0d6e63a7e8e35dc4322728fe71feedd95824). The [backlog](../../backlog/prototype.md) describes future work. |
 | Technical discovery | The FF1-recomp and Godot decisions are pending. Four agent issues define the initial probes. | [Audit criteria](../../research/upstream_audit/plan.md), [ADRs](../adr/README.md), [native build](https://github.com/phongtrieungo/project-crystal-1/issues/1), [replay](https://github.com/phongtrieungo/project-crystal-1/issues/2), [browser](https://github.com/phongtrieungo/project-crystal-1/issues/3), [provenance](https://github.com/phongtrieungo/project-crystal-1/issues/4). |
