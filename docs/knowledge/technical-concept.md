@@ -6,6 +6,7 @@ Use this section to check proposed features against Project Crystal's current te
 
 | Area | Verified result | Limit to carry into new work |
 |---|---|---|
+| Draft review evidence | OPT-03 rejects stale reports and reuses matching drafts and comments on sequential retries. | [Synthetic GitHub exercises](draft-pr.md). Reviewer judgment and concurrent writes remain separate. |
 | Scoped verification | OPT-04 preserves failing exits and withholds a pass on skipped checks. | [Local reports](scoped-checks.md) cover the registered commands. Manual requirements remain separate. |
 | Local issue startup | OPT-02 checks the live main revision, direct blockers and Project fields before starting an issue branch. | [Synthetic write and retry checks](issue-start.md). Live access tested in preview only. |
 | Contributor workflow | OPT-01 defaults missing or unknown scope to Strict and rejects a declared save downgrade. | [Synthetic CLI evidence](workflow-modes.md) covers explicit inputs only. |
