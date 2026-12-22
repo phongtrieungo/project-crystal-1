@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot Animation"
+  short_description: "Check party motion and interrupted battle actions"
+  default_prompt: "Use $godot-animation to check party turns and verify that interrupted casts preserve ordered events and core state at both playback speeds."

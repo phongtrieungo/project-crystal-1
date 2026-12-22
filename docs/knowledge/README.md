@@ -18,6 +18,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Godot scene development | GW-02 exercises listener cleanup, ordered field events and native collision feedback in both profiles. | [Scene test and limits](godot-scene.md) |
 | Godot village composition | GW-03 checks gate visibility and sole alignment at two scales by day and night. | [Comparison and limits](godot-composition.md) |
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |
+| Godot animation | GW-05 checks mirrored walks and interrupted cue playback against native battle traces. | [Two-speed comparison](godot-animation.md) |
 | Roadmap navigation | Public phase cards and milestones link the same stories as the private Project views. GitHub issue relationships record prerequisites. | [Asset phase index](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Tracking workflow](tracking.md) · [Documentation work #170](https://github.com/phongtrieungo/project-crystal-1/issues/170). The index describes planned work. See the linked evidence for delivery status. |
 
 Read [technical-concept](technical-concept.md) for verified technical findings and the feature compatibility check.
