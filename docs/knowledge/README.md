@@ -20,6 +20,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |
 | Godot animation | GW-05 checks mirrored walks and interrupted cue playback against native battle traces. | [Two-speed comparison](godot-animation.md) |
 | JRPG design | GW-06 follows the forest pass from denial through retry and Reedwood entry. | [Route review](jrpg-design.md) |
+| Godot UI and UX | GW-07 checks keyboard focus, price fit and modal isolation in two sizes. | [Shop comparison](godot-ui.md) |
 | Roadmap navigation | Public phase cards and milestones link the same stories as the private Project views. GitHub issue relationships record prerequisites. | [Asset phase index](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Tracking workflow](tracking.md) · [Documentation work #170](https://github.com/phongtrieungo/project-crystal-1/issues/170). The index describes planned work. See the linked evidence for delivery status. |
 
 Read [technical-concept](technical-concept.md) for verified technical findings and the feature compatibility check.
