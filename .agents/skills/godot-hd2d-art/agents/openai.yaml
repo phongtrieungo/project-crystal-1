@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal HD-2D Art"
+  short_description: "Check village camera, lighting and sprite grounding"
+  default_prompt: "Use $godot-hd2d-art to check the village gate by day and night for sole drift and roof occlusion at both scales."
