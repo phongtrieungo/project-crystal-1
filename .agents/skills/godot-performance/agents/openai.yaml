@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot Performance"
+  short_description: "Compare frame times, memory and scene transitions"
+  default_prompt: "Use $godot-performance to profile warmed Lantern Ford runs and separate frame pacing changes from memory growth."
