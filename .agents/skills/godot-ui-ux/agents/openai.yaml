@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot UI and UX"
+  short_description: "Check modal focus, text fit and field input isolation"
+  default_prompt: "Use $godot-ui-ux to test a keyboard shop at two sizes for focus restoration, clipped prices and field movement."

@@ -13,7 +13,7 @@ from build_tideway import PIN
 from field_maps import generate
 
 
-def verify(godot, work):
+def stage(godot, work, script):
     env = os.environ.copy()
     env.pop("CRYSTAL_FIELD_TEST", None)
 
@@ -37,14 +37,20 @@ def verify(godot, work):
     for name in ("project.godot", "crystal_frontend.gdextension", "main.gd"):
         shutil.copy2(src / "godot" / name, game)
     scene = (src / "godot/main.tscn").read_text()
-    (game / "main.tscn").write_text(scene.replace("main.gd", "scene.gd"))
-    shutil.copy2(Path(__file__).with_name("scene.gd"), game)
+    (game / "main.tscn").write_text(scene.replace("main.gd", script))
+    shutil.copy2(Path(__file__).with_name(script), game)
     run("cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-Wno-cast-function-type-mismatch",
         "-I" + str(ROOT / "core/include"), "-I.", "-dynamiclib", ROOT / "core/src/crystal_field.c",
         src / "extension/field_bridge.c", src / "extension/crystal_gdextension.c",
         "-o", game / "libcrystal_frontend.dylib")
     cmd = (godot, "--headless", "--path", game)
     run(*cmd, "--editor", "--quit-after", "120")
+    return game, run
+
+
+def verify(godot, work):
+    game, run = stage(godot, work, "scene.gd")
+    cmd = (godot, "--headless", "--path", game)
     for fault, code, expected in [(True, 1, "GW-02: expected one intent, got 2"),
                                   (False, 0, "GW-02: scene passed")]:
         output = run(*cmd, "--", "--leak" if fault else "--clean", expected=code)
