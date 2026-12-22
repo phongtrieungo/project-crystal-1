@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot Testing"
+  short_description: "Verify native, rendered and offline Mac evidence"
+  default_prompt: "Use $godot-game-testing to verify the Chapter 01 field and walk evidence and report the first mismatch in either profile."
