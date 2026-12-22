@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal JRPG Design"
+  short_description: "Review chapter goals, pacing and recovery paths"
+  default_prompt: "Use $jrpg-game-design to review the Lantern Ford gate retry and separate observed feedback from proposed design changes."
