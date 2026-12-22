@@ -34,6 +34,8 @@ Use the [OPT-03 delivery workflow](../../docs/knowledge/draft-pr.md) and run `py
 
 For OPT-05, [save and resume a compact session](../../docs/knowledge/handoff.md). Run `python3 -B tests/test_handoff.py` to exercise recovery and invalidation.
 
+For OPT-06, [replay the matched samples](../../docs/knowledge/workflow-metrics.md) and run `python3 -B tests/test_workflow_metrics.py`. For workflow-only tasks outside Phase 01, use `python3 -B tools/workflow_metrics.py context` for the applicable review sections.
+
 | ID | Owner and boundary | Required delivery exercise |
 |---|---|---|
 | OPT-01 | [#264](https://github.com/phongtrieungo/project-crystal-1/issues/264) · context guide | Check individual, mixed and uncertain scope. Reject a lower expected mode. |

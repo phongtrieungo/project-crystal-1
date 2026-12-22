@@ -16,14 +16,14 @@ Use a clean checkout for execution and a new report outside it. The base must be
 | Scope | Minimum checks |
 |---|---|
 | README or Markdown under docs | Fast checks diff whitespace. Declare behavioral changes separately. |
-| Workflow contracts, startup, draft, handoff, scope and dependency tools or their tests | Standard adds OPT-01 planning and modes, OPT-02, OPT-03, OPT-04, OPT-05 and dependency sync tests. |
+| Workflow contracts, startup, draft, handoff, measurement, scope and dependency tools or their tests | Standard adds OPT-01 planning and modes, OPT-02, OPT-03, OPT-04, OPT-05, OPT-06 and dependency sync tests. |
 | Chapter frontend, Chapter 01 or Godot workflow tests | Standard adds OPT-01, native field and GW-02 scene checks. Set GODOT to the pinned executable. These checks cover headless behavior only. |
 | Mixed or elevated scope | Union of affected checks. Standard always includes OPT-01. Strict includes every registered check, including native Phase 01, 02 and 03 targets. |
 | Empty or unrecognized paths | Strict with an unresolved scope gap even if all commands pass. Inspect the owning specification before claiming coverage. |
 
 ## Evidence and limits
 
-The local `scoped-checks/1` JSON records the base and candidate SHA, environment, mode, required IDs, actual per-command status and exit, and overall verdict. The first failed command determines the exit code. A signal maps to 128 plus its number. Explicit `--skip ID`, missing Godot, missing completion markers, timeouts, reported skips or a changed checkout prevent a pass. Incomplete runs without command failures exit 2. Preview or missing evidence cannot establish a pass. Preserve the original report and use a new path for a retry.
+The local `scoped-checks/1` JSON records the base and candidate SHA, environment, mode, required IDs, actual per-command status, exit and decoded output byte count when available, and overall verdict. The first failed command determines the exit code. A signal maps to 128 plus its number. Explicit `--skip ID`, missing Godot, missing completion markers, timeouts, reported skips or a changed checkout prevent a pass. Incomplete runs without command failures exit 2. Preview or missing evidence cannot establish a pass. Preserve the original report and use a new path for a retry.
 
 Only the first useful diagnostic is retained per failure, limited to 240 characters. Common credential markers, absolute paths and private filenames are filtered. Use public synthetic checks only and inspect diagnostics before sharing. The filter cannot recognize arbitrary secrets.
 

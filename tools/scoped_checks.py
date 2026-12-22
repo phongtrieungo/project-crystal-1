@@ -21,6 +21,7 @@ CHECKS = {
     "OPT-03": (["python3", "-B", "tests/test_draft_pr.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "OPT-04": (["python3", "-B", "tests/test_scoped_checks.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "OPT-05": (["python3", "-B", "tests/test_handoff.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
+    "OPT-06": (["python3", "-B", "tests/test_workflow_metrics.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "sync": (["python3", "-B", "-m", "unittest", "discover", "-s", "tests",
               "-p", "test_phase03_dependencies.py"], r"(?s)^Ran [1-9]\d* tests? .*^OK$"),
     "field": (["python3", "-B", "tests/chapter-01/verify_field.py"], r"Both profiles passed"),
@@ -31,7 +32,7 @@ CHECKS = {
     "phase03": (["make", "phase03-travel-check", "phase03-progression-check"],
                 r"(?s)27 passages and 6 denials matched.*V10 reloads passed"),
 }
-WORKFLOW = {"OPT-01", "OPT-02", "OPT-03", "OPT-04", "OPT-05", "sync"}
+WORKFLOW = {"OPT-01", "OPT-02", "OPT-03", "OPT-04", "OPT-05", "OPT-06", "sync"}
 PRESENTATION = {"field", "GW-02"}
 
 
@@ -40,6 +41,7 @@ def select(paths, requested, required):
     areas = set()
     for path in paths:
         if path.startswith("specs/workflow/") or path in {
+            "tools/workflow_metrics.py", "tests/test_workflow_metrics.py",
             "tools/handoff.py", "tests/test_handoff.py",
             "tools/draft_pr.py", "tests/test_draft_pr.py",
             "tools/issue_start.py", "tools/scoped_checks.py", "tools/phase03_dependencies.py",
@@ -100,6 +102,7 @@ def execute(key, base, skip):
     except (OSError, subprocess.TimeoutExpired) as exc:
         return dict(row, status="incomplete", diagnostic=type(exc).__name__)
     output = process.stdout
+    row["output_bytes"] = len(output.encode("utf-8"))
     row["exit"] = process.returncode
     if process.returncode:
         return dict(row, status="failed", diagnostic=diagnostic(output))
@@ -108,6 +111,14 @@ def execute(key, base, skip):
     if marker and not re.search(marker, output, re.MULTILINE):
         return dict(row, status="incomplete", diagnostic="missing completion evidence")
     return dict(row, status="passed")
+
+
+def selection_line(mode, keys):
+    return " ".join([mode, *keys])
+
+
+def result_line(verdict, rows):
+    return f"{verdict}: {sum(r['status'] == 'passed' for r in rows)}/{len(rows)} checks passed"
 
 
 def main():
@@ -128,7 +139,7 @@ def main():
     mode, keys, gap = select([p for p in paths if p], args.mode, args.require)
     if set(args.skip) - set(keys):
         parser.error("cannot skip an unselected check")
-    print(mode, *keys)
+    print(selection_line(mode, keys))
     if gap:
         print("Unmapped or empty scope requires manual review")
     if not args.run:
@@ -154,7 +165,7 @@ def main():
     for row in rows:
         if row["status"] != "passed":
             print(row["id"], row["status"], row["exit"], row["diagnostic"])
-    print(f"{verdict}: {sum(r['status'] == 'passed' for r in rows)}/{len(rows)} checks passed")
+    print(result_line(verdict, rows))
     if failure:
         code = failure["exit"]
         return code if code > 0 else 128 - code
