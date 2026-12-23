@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Crystal Godot Audio"
+  short_description: "Check Godot mixes, event cues and muted field parity"
+  default_prompt: "Use $godot-audio to check a village transition, offline cues and muted playback."

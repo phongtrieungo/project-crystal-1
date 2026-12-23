@@ -22,6 +22,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | JRPG design | GW-06 follows the forest pass from denial through retry and Reedwood entry. | [Route review](jrpg-design.md) |
 | Godot UI and UX | GW-07 checks keyboard focus, price fit and modal isolation in two sizes. | [Shop comparison](godot-ui.md) |
 | Godot performance | GW-08 separates frame intervals, memory deltas and first-draw timings. | [Matched Lantern Ford runs](godot-performance.md) |
+| Godot audio | GW-09 checks village cues and muted parity in a synthetic pack. | [Listening recipe](godot-audio.md) |
 | Roadmap navigation | Public phase cards and milestones link the same stories as the private Project views. GitHub issue relationships record prerequisites. | [Asset phase index](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Tracking workflow](tracking.md) · [Documentation work #170](https://github.com/phongtrieungo/project-crystal-1/issues/170). The index describes planned work. See the linked evidence for delivery status. |
 
 Read [technical-concept](technical-concept.md) for verified technical findings and the feature compatibility check.
