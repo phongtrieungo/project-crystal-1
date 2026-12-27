@@ -118,6 +118,15 @@ CrystalResult crystal_field_view_v1(const CrystalFieldV1 *field, CrystalFieldVie
     return CRYSTAL_OK;
 }
 
+CrystalResult crystal_field_ahead_v1(const CrystalFieldV1 *field, char *token)
+{
+    if (!field || !token || !valid(field->bytes)) return CRYSTAL_INVALID_ARGUMENT;
+    const uint8_t *s = field->bytes;
+    Cell p = position(s,0);
+    *token = tile(s,(Cell){(uint8_t)(p.x+dx[s[FACING]]), (uint8_t)(p.y+dy[s[FACING]])});
+    return CRYSTAL_OK;
+}
+
 static CrystalResult cross(uint8_t *s, Cell from, Cell target)
 {
     for (unsigned i=0; i<COUNT(portals); ++i) {
