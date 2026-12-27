@@ -1,6 +1,7 @@
 # A03-S01 · static 3D preview of the validated terrain payloads.
 extends SceneTree
 
+const ELEVATION := deg_to_rad(40.0)
 const SIZE := Vector2i(832, 544)
 const UVS := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 var view := SubViewport.new()
@@ -61,7 +62,7 @@ func read_back() -> Array[String]:
 	return rows
 
 
-func run() -> void:
+func setup_board() -> Vector3:
 	fixture = JSON.parse_string(FileAccess.get_file_as_string("res://scene.json"))
 	root.add_child(view)
 	view.own_world_3d = true
@@ -71,12 +72,16 @@ func run() -> void:
 	var width: int = fixture.collision[0].length()
 	var height: int = fixture.collision.size()
 	var focus := Vector3(width, 0, height) / 2
-	var angle := deg_to_rad(40.0)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = SIZE.y / 32.0
-	camera.position = focus + (Vector3(1, 0, 1).normalized()*cos(angle) + Vector3.UP*sin(angle))*48
+	camera.position = focus + (Vector3(1, 0, 1).normalized()*cos(ELEVATION) + Vector3.UP*sin(ELEVATION))*48
 	camera.look_at(focus)
 	camera.current = true
+	return focus
+
+
+func run() -> void:
+	var focus := setup_board()
 	for light: String in ["day", "night"]:
 		arrange(light)
 		var out := FileAccess.open("res://" + light + ".json", FileAccess.WRITE)
@@ -93,7 +98,7 @@ func run() -> void:
 			var unit := 32.0 * scale
 			var margin := 1.5 / unit
 			for y in frame.get_height():
-				var forward := (y + 0.5 - view.size.y * 0.5) / (unit * sin(angle))
+				var forward := (y + 0.5 - view.size.y * 0.5) / (unit * sin(ELEVATION))
 				for x in frame.get_width():
 					var right := (x + 0.5 - view.size.x * 0.5) / unit
 					if absf(forward + right) / sqrt(2.0) >= focus.x - margin: continue
@@ -104,7 +109,7 @@ func run() -> void:
 						return
 					covered += 1
 			print(light, " ", scale, "x pixels ", covered)
-			if covered < width*height*600*scale*scale or frame.save_png("res://%s-%dx.png" % [light, scale]) != OK:
+			if covered < 4*focus.x*focus.z*600*scale*scale or frame.save_png("res://%s-%dx.png" % [light, scale]) != OK:
 				quit(1)
 				return
 		for child in board.get_children():
