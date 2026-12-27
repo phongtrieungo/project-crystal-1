@@ -57,6 +57,27 @@ def oracle(call, profile):
     return dict(trace=trace,walkable=walkable)
 
 
+def stage(work, editor):
+    game = work/"game"
+    game.mkdir()
+    for name in ("main.tscn","project.godot","crystal_frontend.gdextension"):
+        shutil.copy2(ROOT/"frontend/godot"/name,game)
+    project = game/"project.godot"
+    project.write_text(project.read_text().replace("1280","960").replace("Lantern Ford HD-2D","Echo Cave"))
+    shutil.copy2(ROOT/"art/cave/echo.gd",game)
+    actor = next(row for row in walk.sources()["assets"] if row["id"] == "walk.warden.base")
+    (game/"actor.rgba").write_bytes(asset_pack.sprite(actor))
+    subprocess.run([editor,"--headless","--dump-gdextension-interface","--quit"],cwd=work,
+                   check=True,timeout=60,stdout=subprocess.DEVNULL)
+    subprocess.run(["cc","-std=c99","-Wall","-Wextra","-Werror","-Wno-cast-function-type-mismatch",
+                    "-Icore/include","-I"+str(work),"-dynamiclib","core/src/crystal_field.c",
+                    "frontend/extension/field_bridge.c","frontend/extension/crystal_gdextension.c",
+                    "-o",game/"libcrystal_frontend.dylib"],cwd=ROOT,check=True)
+    (game/".godot").mkdir()
+    (game/".godot/extension_list.cfg").write_text("res://crystal_frontend.gdextension\n")
+    return game
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot",type=Path,required=True)
@@ -69,24 +90,8 @@ def main():
     require(ROOT not in work.parents,"use TMPDIR outside Git")
     print(work,flush=True)
     call = compile_bridge(work)
-    game = work/"game"
-    game.mkdir()
-    for name in ("main.tscn","project.godot","crystal_frontend.gdextension"):
-        shutil.copy2(ROOT/"frontend/godot"/name,game)
-    project = game/"project.godot"
-    project.write_text(project.read_text().replace("1280","960").replace("Lantern Ford HD-2D","Echo Cave"))
-    shutil.copy2(ROOT/"art/cave/echo.gd",game)
+    game = stage(work,editor)
     shutil.copy2(Path(__file__).with_name("cave_trial.gd"),game/"main.gd")
-    actor = next(row for row in walk.sources()["assets"] if row["id"] == "walk.warden.base")
-    (game/"actor.rgba").write_bytes(asset_pack.sprite(actor))
-    subprocess.run([editor,"--headless","--dump-gdextension-interface","--quit"],cwd=work,
-                   check=True,timeout=60,stdout=subprocess.DEVNULL)
-    subprocess.run(["cc","-std=c99","-Wall","-Wextra","-Werror","-Wno-cast-function-type-mismatch",
-                    "-Icore/include","-I"+str(work),"-dynamiclib","core/src/crystal_field.c",
-                    "frontend/extension/field_bridge.c","frontend/extension/crystal_gdextension.c",
-                    "-o",game/"libcrystal_frontend.dylib"],cwd=ROOT,check=True)
-    (game/".godot").mkdir()
-    (game/".godot/extension_list.cfg").write_text("res://crystal_frontend.gdextension\n")
     subprocess.run([editor,"--headless","--path",game,"--script","main.gd","--check-only"],
                    cwd=work,check=True,timeout=30)
     cmd = [editor,"--path",game,"--audio-driver","Dummy"]
