@@ -43,7 +43,7 @@ def stage(godot, work, script):
     shutil.copy2(Path(__file__).with_name(script), game)
     run("cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-Wno-cast-function-type-mismatch",
         "-I" + str(ROOT / "core/include"), "-I.", "-dynamiclib", ROOT / "core/src/crystal_field.c",
-        src / "extension/field_bridge.c", src / "extension/crystal_gdextension.c",
+        ROOT / "core/src/crystal_journey.c", src / "extension/journey_bridge.c", src / "extension/crystal_gdextension.c",
         "-o", game / "libcrystal_frontend.dylib")
     cmd = (godot, "--headless", "--path", game)
     run(*cmd, "--editor", "--quit-after", "120")

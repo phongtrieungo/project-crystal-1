@@ -39,7 +39,7 @@ func stand(map: String, at: Vector2i, face: int, state: int) -> bool:
 		raw[17 + i * 2] = at.y
 	raw[24] = 100
 	var row := dispatch("load 1 " + raw.hex_encode())
-	if row.status != 0 or row.bytes != raw.hex_encode(): return false
+	if row.status != 0 or row.field != raw.hex_encode(): return false
 	last_state = row
 	sync_field(true)
 	return true

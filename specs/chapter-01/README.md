@@ -18,7 +18,7 @@ The bell gives the party a reason to hurry. There is no hidden timer. A player w
 
 ### Party and stakes
 
-Use Ira, Neri, Toma and Vale as default names. Party setup confirms four members, names, order and starting roles. Key dialogue follows character identity through reordering and uses the player's chosen names. No puzzle requires a particular class or an unspent spell.
+Use Ira, Neri, Toma and Vale as default names. Party setup confirms the four members, their names and their order. Classes are fixed per person since the [2026-12-27 decision](../../docs/knowledge/chapter-01-village.md#rules). Key dialogue follows character identity through reordering and uses the player's chosen names. No puzzle requires a particular class or an unspent spell.
 
 | Character | What they want | What they do |
 |---|---|---|
@@ -59,7 +59,7 @@ If the player has bounced off a locked road, the restored light should make the 
 
 These are tuning proposals for CH01-06 through CH01-08. Review the combat tables and seeded examples before implementation. Do not change existing prototype formulas.
 
-- **Preparation.** Start with 12 coins and one tonic. Offer a 6-coin reed guard, a 3-coin tonic and a 2-coin inn rest that restores HP and charges. Preview equipment effects. Permit resting for free at zero or one coin. A failed purchase changes nothing. No purchase is mandatory.
+- **Preparation.** Start with 12 coins and one tonic. Offer a 6-coin reed guard, a 3-coin tonic and a 2-coin inn rest that restores HP and charges. Preview equipment effects. Permit resting for free at zero or one coin. Do not charge a party that is already rested. A failed purchase changes nothing. No purchase is mandatory.
 - **Reedwood.** The first prowler actively attacks. A win grants 4 coins and 10 party XP once for that encounter. At 10 XP the party advances to level two. A successful flee returns to the prior safe tile with no payout. Keep a path back to town. The optional west cache and cave chest each hold one tonic with independent claim flags.
 - **Warden.** Alternate a light hit, a ringing warning and a heavy wave. Show the warning as an expanding ring and a text cue for one full party response. Guard reduces the wave. Healing, ordinary strikes and spells remain useful. A basic party must be able to win without a consumable or a spell. The Warden grants the lens once. No random drop gates the story.
 - **Recovery.** Offer a field save before the Warden. Defeat offers retry from the pre-encounter snapshot or load from a valid field slot. Retry restores party, items, XP, RNG and flags together. Do not overwrite a good slot on defeat. Completion must survive restart. If writing fails, retain the last valid slot and offer retry before leaving.

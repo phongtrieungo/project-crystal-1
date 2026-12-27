@@ -19,6 +19,8 @@ CrystalResult crystal_field_start_v1(CrystalFieldV1 *field, uint32_t profile);
 CrystalResult crystal_field_step_v1(CrystalFieldV1 *field, uint32_t action,
                                     uint32_t direction, uint32_t *event);
 CrystalResult crystal_field_view_v1(const CrystalFieldV1 *field, CrystalFieldViewV1 *view);
+/* Reports the token directly ahead of the leader. Outside the map reads as '#'. */
+CrystalResult crystal_field_ahead_v1(const CrystalFieldV1 *field, char *token);
 CrystalResult crystal_field_restore_v1(CrystalFieldV1 *field, uint32_t profile,
                                        const uint8_t *bytes, uint32_t length);
 #endif

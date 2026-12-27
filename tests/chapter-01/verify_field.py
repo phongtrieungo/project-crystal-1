@@ -121,6 +121,7 @@ def launch(app, root, steps, capture="", *, cast=False):
 
 
 def desktop(app, call, tmp):
+    from verify_journey import pack  # The app saves a journey around the field.
     # Follow the west lane and approach the hall from the south.
     enter = ["k3"]*2 + ["k0"]*2 + ["k3"]*5 + ["k0"]*2 + ["k4"]
     talk = ["k0"]*3 + ["k4","t2"]
@@ -140,9 +141,9 @@ def desktop(app, call, tmp):
     require(len(set(tuple(r[5:]) for r in direct if r[3]=="ford"))>1,"camera never followed")
     part = launch(app,tmp,enter+talk+["k6"],"hall")
     require(part[-1][:3]==[0,0,native_rows[len(part)-2][2]],"save changed state")
-    slot = tmp/"fading-light-v1-1.field"
+    slot = tmp/"fading-light-v2-1.field"
     saved = slot.read_bytes()
-    require(saved[:8]==b"FLIGHT01" and saved[8:40]==hashlib.sha256(saved[40:]).digest(),"digest")
+    require(saved[:8]==b"FLIGHT02" and saved[8:40]==hashlib.sha256(saved[40:]).digest(),"digest")
     (tmp/(slot.name+".tmp")).write_bytes(b"interrupted")
     resumed = launch(app,tmp,["k7"]+leave+north+["k6"])
     require(resumed[0]==part[-1] and part[:-1]+resumed[1:-1]==direct,"restart divergence")
@@ -160,7 +161,8 @@ def desktop(app, call, tmp):
     require(launch(app,tmp,["k9","k7"])[1][:3]==checks[3][:3],"Enhanced resume")
     # Stage a closed road with the lens but without Sen's hand-in.
     blob = field("wood",25,12,1,31)
-    slot.write_bytes(b"FLIGHT01"+hashlib.sha256(blob).digest()+blob)
+    whole = pack(blob)
+    slot.write_bytes(b"FLIGHT02"+hashlib.sha256(whole).digest()+whole)
     closed = launch(app,tmp,["k7","k4"])
     require(closed[0][:3]==[0,0,blob.hex()] and closed[1][:3]==[23,0,blob.hex()],"road bypass")
     contact = launch(app,tmp,path+["k0"]*5+["k6","k5"])
