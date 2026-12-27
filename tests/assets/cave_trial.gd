@@ -43,9 +43,8 @@ func _ready() -> void:
 	torch.light_color = Color("ff9447")
 	torch.light_energy = 2.8
 	for key: String in data.grids:
-		var cave := Cave.new()
+		var cave := make_map(key)
 		add_child(cave)
-		cave.build(data.grids[key],Vector2i(19,0) if key == "wood" else Vector2i(11,16),key == "wood")
 		maps[key] = cave
 		cave.hide()
 	add_child(actor)
@@ -64,6 +63,12 @@ func _ready() -> void:
 		start()
 	else:
 		call_deferred("replay")
+
+
+func make_map(key: String) -> Cave:
+	var cave := Cave.new()
+	cave.build(data.grids[key],Vector2i(19,0) if key == "wood" else Vector2i(11,16),key == "wood")
+	return cave
 
 
 func start() -> void:
