@@ -36,4 +36,4 @@ func _draw() -> void:
 	if s.contact: hint = "Encounter boundary   •   Esc to retreat"
 	draw_rect(Rect2(24,606,1232,90), INK)
 	text(46,642,hint,22,GOLD)
-	text(46,677,"Arrows / WASD   Walk      Shift + direction   Turn      E   Use      F5   Save      F9   Load      1 / 2   New Classic / Enhanced",17)
+	text(46,677,"Arrows / WASD   Walk      Shift + direction   Turn      E   Use      F5   Save      F9   Load      1 / 2   New Classic / Enhanced      R   Motion",17)

@@ -100,15 +100,17 @@ def native(call):
     print("Both profiles passed 22 directed exits, gates, collision, facing, contact and incompatible saves")
 
 
-def launch(app, root, steps, capture=""):
-    (root/"input.json").write_text(json.dumps(dict(steps=steps,capture=bool(capture))))
+def launch(app, root, steps, capture="", *, cast=False):
+    (root/"input.json").write_text(json.dumps(dict(steps=steps,capture=bool(capture),cast=cast)))
     out = root/"output.json"
     out.unlink(missing_ok=True)
     mode = ["--resolution","1280x720"] if capture else ["--headless"]
-    run = subprocess.run(OFFLINE+[str(app),*mode,"--audio-driver","Dummy","--quit-after","600"],
+    # Allow 40 animated steps (160 ms each) on high-refresh displays.
+    run = subprocess.run(OFFLINE+[str(app),*mode,"--audio-driver","Dummy","--quit-after","2400"],
                          env=dict(os.environ,CRYSTAL_FIELD_TEST=str(root)),
                          text=True,capture_output=True,timeout=50)
-    require(not run.returncode and out.exists() and "ERROR:" not in run.stderr,run.stderr)
+    require(not run.returncode and out.exists() and "ERROR:" not in run.stderr,
+            (run.returncode, out.exists(), run.stderr))
     if capture:
         target = ROOT/"build/chapter-01/captures"
         target.mkdir(parents=True,exist_ok=True)

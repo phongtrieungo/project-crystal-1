@@ -27,3 +27,20 @@ The canonical 32 bytes contain `FLD1`, little-endian uint32 schema 1, then one b
 Each `user://fading-light-v1-<profile>.field` holds `FLIGHT01`, the 32-byte SHA-256 digest and canonical bytes. Validate a temporary write before renaming it. Keep a verified prior slot as .previous. Recover missing or recognizable damaged saves from that backup, retaining a damaged primary as .damaged before resaving. Refuse to replace an existing damage archive or invalid backup. An incompatible primary blocks both load and save even beside a good backup. A regression first reproduced an incorrect backup restore and displacement of a synthetic CRYSTAL1 file. The [packaged test](../../tests/chapter-01/verify_field.py) checks both rejections and unchanged file contents.
 
 The planning checker covers the design. The native test covers both profiles and all directed exits. The packaged test denies networking, uses temporary slots and compares keyboard results with native events and canonical bytes. It compares camera positions and the entire resumed suffix against an uninterrupted run and writes local village, hall and forest PNGs under build/chapter-01/captures. These checks do not establish combat outcomes, finished visibility or player comprehension.
+
+## CH01-03 · Field actors
+
+[Issue #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) uses the first [A02 walk trial](field-motion.md) order for the fixed Chapter 01 party. Ira, Neri, Toma and Vale wear the base Warden, Spark, Ranger and Medic designs respectively. These are visual assignments only. Sen uses Keeper, the merchant uses Vendor and the host, boatman and lamplighter share Villager. NPCs stay on their solid map points and face a neighboring leader. Party setup, dialogue and commerce remain separate work.
+
+The [chapter builder](../../tools/build_tideway.py) compiles the seven original sheets from [editable poses](../../art/roles/walk.py) through the offline pack validator. The staged field_cast.gd retains the selected source hash and per-ID RGBA hashes. Reject incorrect bounds, durations, pivots and absent soles before embedding. Tideway skips this step.
+
+[Actors](../../frontend/chapter/field_actor.gd) use nearest 32×48 cells at 32 pixels per world unit, pinned to the bottom center. Followers turn from native trail changes. A shared landing fans out along screen right for visibility. The leader keeps its exact anchor. A 160 ms walk plays the trial at double speed to match held movement. A turn takes 120 ms per quarter. Press **R** to snap to committed positions and facings without blinks or tweening. This session setting never enters a field save.
+
+In a disposable checkout run the [Mac route](#try-the-movement-route), then run
+
+```sh
+python3 -B specs/chapter-01/check.py --case CH01-03
+python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
+```
+
+Expect a rejected missing east settle at vendor frame 31 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
