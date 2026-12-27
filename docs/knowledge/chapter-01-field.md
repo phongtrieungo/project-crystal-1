@@ -44,3 +44,57 @@ python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.ap
 ```
 
 Expect a rejected missing east settle at vendor frame 31 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
+
+## CH01-04 · Dressed maps
+
+[Issue #197](https://github.com/phongtrieungo/project-crystal-1/issues/197) replaces the placeholder blocks on all eleven maps. Baseline `4cd36bb332d8b9d757ceea8ef47c5d2a07413db5`. The native core, `maps.json`, flags, events and saves are unchanged. [Scenery](../../frontend/chapter/field_scenery.gd) reads the grid, links and flags and never dispatches a command.
+
+### Sources
+
+Codex and Claude for Project Crystal authored the modules. All inputs are original project work. No external media, extracted data or new dependency.
+
+| Maps | Source modules and IDs |
+|---|---|
+| Lantern Ford, Reedwood, Kite Harbor road | [Field terrain](../../art/field/terrain.py) from the A03-S01 [ground](ground.md) motifs `g e p s w`, six [grove](forest.md) sheets `grove.tree.{alder,fir,copper}.day` and `grove.bush.{berry,juniper,rust}.day`, and the A03-S03 [current mask and shader](water.md) |
+| Village buildings | A04-S01 [exteriors](exteriors.md) through [field_house.gd](../../frontend/chapter/field_house.gd). Keeper’s Hall is a 7×5 house with a teal roof and crown crest. |
+| Five interiors | A04-S02 [interiors](interiors.md) through [field_room.gd](../../frontend/chapter/field_room.gd), which adds furniture for Keeper’s Hall and Lamp House |
+| Cave mouth, Upper gallery | A05-S01 [crags, treads and arch](cave.md), A05-S02 [chest](sanctuary.md) |
+| Mirror room, Warden chamber | A05-S03 [basin, mirrors, glyphs and pillars](depths.md) |
+
+The [builder](../../tools/build_tideway.py) validates the grove sheets through the offline pack and embeds them with their hashes. A terrain tile depends on its own cell and eight neighbors. Grass overgrows a path and a bank overhangs water inside the receiving cell, so no cell changes kind. Twelve cells of scenery continue past each outdoor edge.
+
+### What the flags show
+
+| Flag | Before | After |
+|---|---|---|
+| Forest pass | Bars at the north gate | Open gate |
+| Left or right mirror | Raised gold plate and a dull etched line | Lowered cyan plate and a lit line to the seal |
+| Both mirrors, victory | Bars at the seal and the return passage | Open passages. The Warden marker and warning ring disappear. |
+| Restoration | Dusk, a hollow beacon and an unlit ferry short of the pier | Warm light, a lit beacon with a sweeping beam, the ferry docked and the road open |
+
+Reduced motion holds the beam still, slows the water and stops the embers. FLD1 has no cache or chest record, so both stay closed. Enemy markers remain placeholders until A06.
+
+### Keeping the party visible
+
+Buildings, rocks and tall shelves between the camera and the party drop to a low footing. A rock in front of a landmark stays low. Trees become bushes or hedges where they would cover a walkable tile. Near map corners the camera now moves further past the edge, so the HUD clears the party and the next threshold. Only the upper gallery is raised, by presentation alone. The feet follow each tread and the camera climbs evenly.
+
+### Reproduction
+
+```sh
+python3 -B specs/chapter-01/check.py --case CH01-04
+python3 -B tests/chapter-01/verify_scenery.py --godot "$GODOT" --captures build/chapter-01/scenery
+python3 -B tools/build_tideway.py --chapter --godot "$GODOT" --template "$TEMPLATE"
+python3 -B tests/chapter-01/verify_field.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
+python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
+```
+
+The first command checks planning only. The [scenery verifier](../../tests/chapter-01/verify_scenery.py) needs a graphical desktop and takes about 25 seconds. It compares drawn floors, water, plants and obstacles with the map tokens. It paints the leader a flat color and requires every pixel to survive on all 1,201 walkable tiles and at the midpoint of 1,904 steps. It views each entrance, landmark and closed gate from every tile that can use it, before and after its flag. At least half of the landmark must show, clear of the HUD. The 47 captures include dark and restored views. Keep them local.
+
+### Regressions
+
+- With the cutaway disabled the leader is hidden on 103 village tiles, 10 outfitter tiles and 74 upper gallery tiles. The verifier must reject all three.
+- The first pass hid part of the leader behind the flood post, three lamp posts and the shop, inn and house shelves. Shorter posts and lowered shelves cleared them.
+- The first depth test compared a tower’s top with the leader’s feet and cut the beacon away at the starting tile. Comparing depths along one view ray keeps it standing.
+- The shop awning hid 54 percent of the door from its own step. It now sits higher and closer to the wall.
+
+The visibility samples use the leader alone in Classic. Followers can overlap each other or a wall for a few steps after leaving a building. These checks do not cover sustained performance, other window sizes, other platforms or a first-time player’s understanding.
