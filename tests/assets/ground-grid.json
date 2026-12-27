@@ -1,0 +1,39 @@
+{
+  "corners": [
+    "ggggggggggggggggggg",
+    "ggggccccgggggeeeeeg",
+    "ggccccccggggeeeppeg",
+    "ggccccgggggeeppppeg",
+    "gggccgggggeepppeeeg",
+    "gggggggggeepppeeggg",
+    "gggggggeeepppeegggg",
+    "geeeeeeeppppeeggggg",
+    "gepppppppppeegggggg",
+    "geeeeeeeeeeeggggggg",
+    "gggggggggggggggsssg",
+    "gggssssggggggssssss",
+    "gssssssssgggsssssww",
+    "sswwwsssssssssswwww",
+    "swwwwwwsssssswwwwww",
+    "wwwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwww"
+  ],
+  "collision": [
+    "..................",
+    "...#####..........",
+    "..######..........",
+    "..####............",
+    "...##.............",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    ".................#",
+    "..###..........###",
+    ".######......#####",
+    "##################",
+    "##################"
+  ]
+}
