@@ -13,6 +13,27 @@ For phase work, use the [phase workflow](../../../docs/knowledge/review.md#phase
 
 At player-facing handoffs, check the [Mac playtest criteria](../../../docs/knowledge/review.md#when-to-suggest-a-mac-playtest). Record the assessment in the PR comment and proactively suggest a playtest in chat when the packaged route and graphics are ready.
 
+## Route by the requested outcome
+
+Keep this coordinator responsible for scope, compatibility, tracking, verification and the single PR review comment. Follow the [workflow modes](../../../specs/workflow/README.md). A link correction needs local link checks and no specialist or device export. For substantive work, match each acceptance claim to the smallest set of rows below. A scene mentioned as context does not imply scene integration.
+
+| Capability | Open once when needed | Use for |
+|---|---|---|
+| `scene` | [godot-game-dev](../godot-game-dev/SKILL.md) | Scene integration, lifecycle, input dispatch and bridge wiring |
+| `art` | [godot-hd2d-art](../godot-hd2d-art/SKILL.md) | Scale, silhouettes, projection, lighting and occlusion |
+| `test` | [godot-game-testing](../godot-game-testing/SKILL.md) | Replay, rendered verification, saves and packaged evidence |
+| `motion` | [godot-animation](../godot-animation/SKILL.md) | Pose timing, pivots, gear anchors and interruptions |
+| `design` | [jrpg-game-design](../jrpg-game-design/SKILL.md) | Objectives, progression, recovery and pacing |
+| `ui` | [godot-ui-ux](../godot-ui-ux/SKILL.md) | Menu legibility, focus, layout and keyboard isolation |
+| `performance` | [godot-performance](../godot-performance/SKILL.md) | Frame time, memory and matched profiling |
+| `audio` | [godot-audio](../godot-audio/SKILL.md) | Music, effects, audio buses and muted parity |
+
+Combine overlapping claims once. Treat links back here as reminders and cross-links as references. Never restart selection from a specialist or reload a visited skill. Return findings and gaps here for review. For example, a lighting change affecting menu readability needs art, UI and rendered testing. It grants no combat changes.
+
+Approved ADRs and owning contracts govern project choices. Resolve conflicts before changing them. Keep gameplay in C. Use native specialists first. Optional `sprite-pipeline` can help prepare sources within the approved scale and rights. Optional `game-ui-frontend` can inform hierarchy and contrast. Godot owns native focus and input checks. Reserve browser or Phaser advice for assigned web work.
+
+If a needed skill is unavailable, name it and the unsupported claim, continue independent checks and record the follow-up owner. Skip unavailable optional help without installing anything. Never infer a review from a link or a successful plan check. See [routing examples](../../../docs/knowledge/godot-routing.md) when testing the workflow.
+
 ## Choose the path for the issue
 
 - **Technical discovery.** Read the [upstream audit plan](../../../research/upstream_audit/plan.md) and [ADRs](../../../docs/adr/README.md). Pin the candidate revision for the experiment and record commands, versions, expected and actual results, and blockers. Treat FF1-recomp and Godot as candidates while their ADRs are proposed. A standalone browser probe and a frontend export support different claims.
