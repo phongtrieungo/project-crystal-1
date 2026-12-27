@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "records": {
+    "A01-S01": {
+      "author": "Project Crystal contributors, PR #133",
+      "origin": "project-original",
+      "sources": "specs/assets/cases.json at 02245ef81f2ebbdbae8c01e6fbd858399a9d5f35",
+      "rights": "specs/assets/README.md#boundaries",
+      "evidence": "docs/knowledge/asset-production.md",
+      "negative": "https://github.com/phongtrieungo/project-crystal-1/pull/133#issuecomment-7878184627",
+      "result": "pass"
+    },
+    "A01-S02": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "tests/assets/style_trial.gd",
+      "rights": "docs/knowledge/asset-scale.md#source-inventory-and-rights-review",
+      "evidence": "docs/knowledge/asset-scale.md#reproduction",
+      "negative": "docs/knowledge/asset-scale.md#failure-and-correction",
+      "result": "pass"
+    },
+    "A01-S03": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "tests/assets/pack-source.json",
+      "rights": "docs/knowledge/asset-pack.md#sources",
+      "evidence": "docs/knowledge/asset-pack.md#reproduction-evidence",
+      "negative": "docs/knowledge/asset-pack.md#failure-and-recovery",
+      "result": "pass"
+    },
+    "A03-S01": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/terrain/ground.py",
+      "rights": "docs/knowledge/ground.md#sources",
+      "evidence": "docs/knowledge/ground.md#reproduction",
+      "negative": "docs/knowledge/ground.md#regressions",
+      "result": "pass"
+    },
+    "A03-S02": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/terrain/forest.py",
+      "rights": "docs/knowledge/forest.md#sources",
+      "evidence": "docs/knowledge/forest.md#reproduction",
+      "negative": "docs/knowledge/forest.md#regressions",
+      "result": "pass"
+    },
+    "A03-S03": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/terrain/water.py",
+      "rights": "docs/knowledge/water.md#sources",
+      "evidence": "docs/knowledge/water.md#reproduction",
+      "negative": "docs/knowledge/water.md#regressions",
+      "result": "pass"
+    },
+    "A04-S01": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/town/exteriors.gd",
+      "rights": "docs/knowledge/exteriors.md#sources",
+      "evidence": "docs/knowledge/exteriors.md#reproduction",
+      "negative": "docs/knowledge/exteriors.md#regressions",
+      "result": "pass"
+    },
+    "A04-S02": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/town/interiors.gd",
+      "rights": "docs/knowledge/interiors.md#sources",
+      "evidence": "docs/knowledge/interiors.md#reproduction",
+      "negative": "docs/knowledge/interiors.md#regressions",
+      "result": "pass"
+    },
+    "A04-S03": {
+      "author": "Codex for Project Crystal",
+      "origin": "project-original",
+      "sources": "art/town/town.gd",
+      "rights": "docs/knowledge/town-route.md#sources",
+      "evidence": "docs/knowledge/town-route.md#reproduction",
+      "negative": "docs/knowledge/town-route.md#regressions",
+      "result": "pass"
+    }
+  }
+}
