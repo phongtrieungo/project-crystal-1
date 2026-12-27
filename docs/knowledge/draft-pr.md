@@ -40,3 +40,31 @@ A passing draft uses a closing link. A changes-requested draft references the is
 Publish serially. A readback verifies each write. After a lost response preview again. Existing matching drafts and comments return their URLs. Resolve partial tracking, conflicting comments or ambiguous history manually. For a new head, rerun checks, refresh the notes and reconcile the draft body with the printed replacement before reviewing. The tool leaves existing prose intact. It checks full SHA mentions conservatively and stops on truncated connections. GitHub reads and writes are separate operations. Recheck the head before merging.
 
 Run `python3 -B tests/test_draft_pr.py` for the [offline fixtures](../../tests/test_draft_pr.py). A stale revision must stop before a write. A corrected synthetic revision permits separate draft and comment previews. A failed child preserves exit 17 and its diagnostic. A lost response and retry produce one draft and one comment. Fixtures exercise sequential retries and a later head. Concurrent publishers and human judgment remain outside this test.
+
+## Player evidence in review notes
+
+For [player-facing changes](godot-review.md), add a `player` object to the external notes. Changes under `frontend/chapter/` require that object or a nonempty top-level `no_player_effect` explanation. For other paths the reviewer determines applicability. Docs-only notes remain valid. The following synthetic fragment illustrates the expected shape.
+
+```json
+{
+  "player": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "route": "Lantern Ford to Keeper’s Hall, both profiles",
+    "integration": false,
+    "mac": "Defer",
+    "reason": "Repeat after the Mac package is built.",
+    "findings": {
+      "animation": ["Pass", "Walk settled before entry."],
+      "clipping": ["Pass", "Leader cleared the door."],
+      "readability": ["Pass", "Prompt fit at 720p."],
+      "input": ["Pass", "One press produced one arrival."],
+      "navigation": ["Pass", "Exit remained reachable."],
+      "pacing": ["Pass", "No repeated transition."],
+      "feedback": ["Pass", "Hall title replaced the prompt."],
+      "rendered": ["Pass", "Six fresh comparisons matched."]
+    }
+  }
+}
+```
+
+Use the tested head for both revisions. Record commands, actual results, relevant inputs and evidence links in `evidence`. Each finding takes Pass, Fail, Missing or N/A and a specific explanation. Fail or Missing requires Changes requested at Gate 2 and a deferred playtest. Use N/A only where unaffected. Add a `package` finding for integration or a Mac recommendation. Integration needs a fresh Strict run. Recommend requires passing rendered and package findings plus the [Mac criteria](review.md#when-to-suggest-a-mac-playtest). The CLI checks declarations. Reviewers verify the artifacts and scope.

@@ -25,6 +25,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Godot audio | GW-09 checks village cues and muted parity in a synthetic pack. | [Listening recipe](godot-audio.md) |
 | Godot routing | GW-10 keeps issue ownership with the coordinator and selects specialists by acceptance claim. | [Four routing examples](godot-routing.md) |
 | Godot capture | GW-11 repeats a village walk, doorway and Hall arrival with a clipped leader control. | [Capture recipe and matrix](godot-capture.md) |
+| Godot review | GW-12 adds player experience findings within Gate 2. | [Applicability, local checks and comment](godot-review.md) |
 | Roadmap navigation | Public phase cards and milestones link the same stories as the private Project views. GitHub issue relationships record prerequisites. | [Asset phase index](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Tracking workflow](tracking.md) · [Documentation work #170](https://github.com/phongtrieungo/project-crystal-1/issues/170). The index describes planned work. See the linked evidence for delivery status. |
 
 Read [technical-concept](technical-concept.md) for verified technical findings and the feature compatibility check.

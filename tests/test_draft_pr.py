@@ -105,6 +105,95 @@ class Delivery(unittest.TestCase):
         self.invoke(True, comment_token)
         self.assertEqual(self.writes, ["draft", "comment"])
 
+    def scene(self, integration=False):
+        cli.checks.git.return_value = "frontend/chapter/field.gd\0"
+        mode, keys, gap = cli.checks.select(["frontend/chapter/field.gd"],
+                                             "Strict" if integration else "Fast", [])
+        self.assertFalse(gap)
+        self.assertEqual(set(keys), set(cli.checks.CHECKS) if integration else
+                         {"diff", "OPT-01", "field", "GW-02"})
+        self.report.update(mode=mode, required=keys, results=[
+            dict(id=k, status="passed", exit=0,
+                 command=[BASE if s == "{base}" else s for s in cli.checks.CHECKS[k][0]])
+            for k in keys])
+        self.notes.update(changes="Move door prompt", evidence="Synthetic Hall fixture",
+                          handoff="Recheck at integration")
+        player = self.notes["player"] = dict(
+            revision=HEAD, route="Ford to Hall, both profiles",
+            mac="Defer", reason="No packaged route yet",
+            findings={key: ["Pass", observation] for key, observation in [
+                ("animation", "Step settles before use"), ("clipping", "Leader clears roof"),
+                ("readability", "Door label fits"), ("input", "One interaction per press"),
+                ("navigation", "Exit reachable"), ("pacing", "No duplicate wait"),
+                ("feedback", "Hall title replaces prompt"),
+                ("rendered", "verify_capture.py matched six frames")]})
+        return player
+
+    def test_docs_only(self):
+        self.notes["evidence"] = "Checked local links"
+        self.publish()
+        comment = self.invoke(True)
+        self.assertIn("Checked local links", comment)
+        self.assertIn("git diff --check", comment)
+        self.assertNotIn("verify_scene.py", comment)
+        self.assertNotIn("Player experience", comment)
+
+    def test_mac_recommendation(self):
+        player = self.scene()
+        player.update(mac="Recommend", reason="Offline goal, interaction and restart verified")
+        with self.assertRaises(RuntimeError):
+            self.invoke()
+        player["findings"]["package"] = ["Pass", "Packaged Hall and restart checked"]
+        self.assertIn("Recommend", self.invoke())
+        for key in ("rendered", "package"):
+            with patch.dict(player["findings"], {key: ["N/A", "Skipped"]}), self.assertRaises(RuntimeError):
+                self.invoke()
+
+    def test_player_comment(self):
+        player = self.scene()
+        self.publish()
+        preview = self.invoke(True)
+        for snippet in [HEAD, "Mac playtest", "Defer", "verify_field.py", "verify_scene.py",
+                        *[detail for _, detail in player["findings"].values()]]:
+            self.assertIn(snippet, preview)
+        self.publish(True)
+        self.assertEqual(self.writes, ["draft", "comment"])
+
+    def test_scene_failures(self):
+        player = self.scene()
+        for key in ("clipping", "input"):
+            with self.subTest(key=key), patch.dict(player["findings"], {key: ["Fail", "Regression"]}):
+                with self.assertRaisesRegex(RuntimeError, "cannot pass"):
+                    self.invoke()
+        player["findings"]["input"] = ["Missing", "No controls tested"]
+        self.notes["verdict"] = self.notes["gates"][1]["decision"] = cli.CHANGES
+        self.assertIn("Refs #7", self.invoke())
+        self.assertEqual(self.writes, [])
+
+    def test_scene_freshness_and_scope(self):
+        player = self.scene()
+        for key, value in (("revision", BASE), ("mac", ""), ("findings", {})):
+            with patch.dict(player, {key: value}), self.assertRaises(RuntimeError):
+                self.invoke()
+        del self.notes["player"]
+        with self.assertRaises(RuntimeError):
+            self.invoke()
+        self.notes["no_player_effect"] = "Only a test driver changed"
+        self.assertIn("Only a test driver changed", self.invoke())
+        self.assertEqual(self.writes, [])
+
+    def test_integration_evidence(self):
+        player = self.scene()
+        player["integration"] = True
+        with self.assertRaises(RuntimeError):
+            self.invoke()
+        player = self.scene(integration=True)
+        player["integration"] = True
+        with self.assertRaises(RuntimeError):
+            self.invoke()
+        player["findings"]["package"] = ["Pass", "verify_field.py --app matched offline"]
+        self.assertIn("matched offline", self.invoke())
+
     def test_lost_response(self):
         self.lost = True
         for comment in (False, True):

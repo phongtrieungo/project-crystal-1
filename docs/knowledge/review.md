@@ -66,12 +66,16 @@ For discovery, record the review verdict, each probe's outcome and the maintaine
 
 Review the gates in order and post one comment on the PR for each reviewed revision. Include the actual test results and an explicit verdict. Use `gh pr comment "$PR_URL" --body-file "$REVIEW_FILE"` or the PR conversation. Verify the posted comment and retain its permalink. The maintainer can review on a solo project.
 
+For observable changes, apply the [player-facing assessment and local check selection](godot-review.md) inside Gate 2. Include visual quality and gameplay experience in the same PR comment. Explain exclusions.
+
 ```markdown
 ### Review of <full head SHA> by <reviewer>
 
 **Test results**
 - <command or check> on <environment> — <expected and actual result, exit status>
 - <failed, skipped or blocked checks, impact and evidence link>
+
+**Player experience** — <animation, clipping, readability, input response, navigation, pacing and feedback, or explain why unaffected>
 
 **Mac playtest** — <For player-facing work, recommend or defer with the route, evidence and reason.>
 
