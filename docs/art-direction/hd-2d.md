@@ -88,7 +88,8 @@ Coordinates measure from the top left to pixel boundaries. Keep the full transpa
 | Element | Source | 2× | Anchor and use |
 |---|---|---|---|
 | Ground | 32×32 | 64×64 | Center (16,16) on a one-unit square. Projection foreshortens the square. |
-| Field actor | 32×48 | 64×96 | Soles at bottom center (16,48). Keep the head and cap inside the frame. |
+| Field actor | 40×60 | 80×120 | Soles at bottom center (20,60). Chapter 01 uses this size since the [2026-12-27 hero decision](../knowledge/hero-designs.md). |
+| Earlier field actor | 32×48 | 64×96 | Soles at bottom center (16,48). A02-S01 roles and prototype trials keep this size. |
 | Battle actor | 64×64 | 128×128 | Soles at (32,64). Leave room on both sides for equipment and attack poses. |
 | Target icon | 24×24 | 48×48 | Bottom center (12,24). The trial places this anchor 60 source pixels above the battle pivot. Check actual clearance for each pose. |
 

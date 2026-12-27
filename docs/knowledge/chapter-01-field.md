@@ -30,11 +30,11 @@ The planning checker covers the design. The native test covers both profiles and
 
 ## CH01-03 · Field actors
 
-[Issue #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) uses the first [A02 walk trial](field-motion.md) order for the fixed Chapter 01 party. Ira, Neri, Toma and Vale wear the base Warden, Spark, Ranger and Medic designs respectively. These are visual assignments only. Sen uses Keeper, the merchant uses Vendor and the host, boatman and lamplighter share Villager. NPCs stay on their solid map points and face a neighboring leader. Party setup, dialogue and commerce remain separate work.
+[Issue #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) placed the party and residents in the chapter. [Issue #298](https://github.com/phongtrieungo/project-crystal-1/issues/298) replaced their art with the [A02-S04 heroes and residents](hero-designs.md). Ira, Neri, Toma and Vale show the Warden, Spark, Ranger and Medic. These are visual assignments only. Each of the five residents has a separate design. They stay on their solid map points and face a neighboring leader. Party setup, dialogue and commerce remain separate work.
 
-The [chapter builder](../../tools/build_tideway.py) compiles the seven original sheets from [editable poses](../../art/roles/walk.py) through the offline pack validator. The staged field_cast.gd retains the selected source hash and per-ID RGBA hashes. Reject incorrect bounds, durations, pivots and absent soles before embedding. Tideway skips this step.
+The [chapter builder](../../tools/build_tideway.py) compiles the nine original sheets from [editable poses](../../art/roles/heroes.py) through the offline pack validator. The staged field_cast.gd retains the selected source hash and per-ID RGBA hashes. Reject incorrect bounds, durations, pivots and absent soles before embedding. Tideway skips this step.
 
-[Actors](../../frontend/chapter/field_actor.gd) use nearest 32×48 cells at 32 pixels per world unit, pinned to the bottom center. Followers turn from native trail changes. A shared landing fans out along screen right for visibility. The leader keeps its exact anchor. A 160 ms walk plays the trial at double speed to match held movement. A turn takes 120 ms per quarter. Press **R** to snap to committed positions and facings without blinks or tweening. This session setting never enters a field save.
+[Actors](../../frontend/chapter/field_actor.gd) use nearest 40×60 cells at 32 pixels per world unit, pinned to the bottom center. Followers turn from native trail changes. On a shared landing followers stand right, left and far right of the leader. The leader keeps its exact anchor. A 200 ms tile plays four of eight walk exposures, so one full stride spans two tiles. Holding a key repeats at the same pace from the first step. A turn takes 120 ms per quarter. Press **R** to snap to committed positions and facings without blinks or tweening. This session setting never enters a field save.
 
 In a disposable checkout run the [Mac route](#try-the-movement-route), then run
 
@@ -43,7 +43,7 @@ python3 -B specs/chapter-01/check.py --case CH01-03
 python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
 ```
 
-Expect a rejected missing east settle at vendor frame 31 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
+Expect a rejected missing east settle at merchant frame 47 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
 
 ## CH01-04 · Dressed maps
 
@@ -92,9 +92,10 @@ The first command checks planning only. The [scenery verifier](../../tests/chapt
 
 ### Regressions
 
-- With the cutaway disabled the leader is hidden on 103 village tiles, 10 outfitter tiles and 74 upper gallery tiles. The verifier must reject all three.
+- With the cutaway disabled the leader is hidden on 109 village tiles, 10 outfitter tiles and 78 upper gallery tiles. The verifier must reject all three.
 - The first pass hid part of the leader behind the flood post, three lamp posts and the shop, inn and house shelves. Shorter posts and lowered shelves cleared them.
 - The first depth test compared a tower’s top with the leader’s feet and cut the beacon away at the starting tile. Comparing depths along one view ray keeps it standing.
+- With the taller A02-S04 leader one lava ember crossed a single sprite pixel in the mirror room. The embers now rise less.
 - The shop awning hid 54 percent of the door from its own step. It now sits higher and closer to the wall.
 
 The visibility samples use the leader alone in Classic. Followers can overlap each other or a wall for a few steps after leaving a building. These checks do not cover sustained performance, other window sizes, other platforms or a first-time player’s understanding.

@@ -32,9 +32,9 @@ Expect both commands to exit 0. The report checker compares decisions only. Omit
 
 The [graphical scene](../../tests/godot-workflow/capture.gd) uses Compatibility, 1280×720, the field’s orthographic camera (size 10.8, 45° yaw, 40° elevation) and fixed 1/60 s updates. Disable live keys. Warm 30 frames, move WWNNWWWWWNN with eight updates per step, settle six frames and interact north. Capture after draw at presentation frames 32, 124 and 136 (ticks 1, 11 and 12). Compare the exact camera transform at each point, four rounded projected actor origins, map, profile, state bytes, event, renderer and device. These origins do not measure individual sole pixels.
 
-Count a pixel if any 8-bit RGB channel differs by more than two levels. Allow at most 92 such pixels across the image and zero in the union of 68×96 party rectangles extending 34 pixels left and 88 up from each anchor. These conservative limits apply only to this fixture. Treat changed conditions as incomparable. Do not widen limits after a failure.
+Count a pixel if any 8-bit RGB channel differs by more than two levels. Allow at most 92 such pixels across the image and zero in the union of 84×134 party rectangles extending 42 pixels left and 126 up from each anchor. These conservative limits apply only to this fixture. Treat changed conditions as incomparable. Do not widen limits after a failure.
 
-The negative control crops the leader to the top ten sprite rows at the warmed doorway. Both profiles must fail there inside the party area even though anchors match. The runner requires a fresh uncropped repeat to pass at all six points. Investigate the first mismatch using the corresponding local images. Keep images and state private, outside Git and uploads. Delete this run’s disposable directory after review. No player slots or installed assets are needed.
+The negative control crops the leader to the top thirteen sprite rows at the warmed doorway. Both profiles must fail there inside the party area even though anchors match. The runner requires a fresh uncropped repeat to pass at all six points. Investigate the first mismatch using the corresponding local images. Keep images and state private, outside Git and uploads. Delete this run’s disposable directory after review. No player slots or installed assets are needed.
 
 ## Coverage matrix
 
