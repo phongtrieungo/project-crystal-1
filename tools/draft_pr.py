@@ -76,15 +76,60 @@ def evidence(report, head, base, paths):
     return f"{mode} · {env}\n\n" + "\n".join(lines), failed
 
 
+def player_review(notes, paths, head, mode):
+    """Validate reviewer-supplied Gate 2 findings without inferring quality from test exits."""
+    scene = any(path.startswith("frontend/chapter/") for path in paths)
+    if "player" not in notes:
+        if scene or "no_player_effect" in notes:
+            return "**No player effect** — " + text(notes.get("no_player_effect")), False
+        return "", False
+
+    player = notes["player"]
+    require(isinstance(player, dict) and "no_player_effect" not in notes,
+            "Supply one player impact assessment")
+    require(player.get("revision") == head, "Stale player evidence")
+    integration = player.get("integration", False)
+    require(type(integration) is bool and (not integration or mode == "Strict"),
+            "Integration needs a fresh Strict run")
+    mac = player.get("mac")
+    require(mac in ("Recommend", "Defer"), "Supply Mac disposition")
+    findings = player.get("findings")
+    keys = ["animation", "clipping", "readability", "input", "navigation", "pacing",
+            "feedback", "rendered"]
+    if integration or mac == "Recommend" or (isinstance(findings, dict) and "package" in findings):
+        keys.append("package")
+    require(isinstance(findings, dict) and set(findings) == set(keys),
+            "Supply every applicable assessment, including packaged evidence when required")
+    lines = ["**Player experience** — " + text(player.get("route"))]
+    failed = False
+    for key in keys:
+        row = findings[key]
+        require(isinstance(row, list) and len(row) == 2 and
+                row[0] in ("Pass", "Fail", "Missing", "N/A"), f"Invalid {key} assessment")
+        status, detail = row
+        require(status != "N/A" or key != "package", "Package evidence required")
+        if key in ("rendered", "package") and mac == "Recommend":
+            require(status == "Pass", "Mac recommendation needs rendered and packaged evidence")
+        failed |= status in ("Fail", "Missing")
+        lines.append(f"- {key.capitalize()} — {status}. {text(detail)}")
+    require(any(row[0] != "N/A" for row in findings.values()), "Explain no player effect instead")
+    require(not failed or mac == "Defer", "Defer playtesting until findings are resolved")
+    lines.append(f"\n**Mac playtest** — {mac}. {text(player.get('reason'))}")
+    return "\n".join(lines), failed
+
+
 def render(issue, report, notes, paths, base, head):
     summary, failed = evidence(report, head, base, paths)
     require(notes["revision"] == head, "Stale review notes")
+    assessment, player_failed = player_review(notes, paths, head, report["mode"])
+    if assessment:
+        assessment = "\n\n" + assessment
     gates = notes["gates"]
     require(len(gates) == 3 and all(g["decision"] in (PASS, CHANGES) for g in gates),
             "Supply three gate decisions")
     passed = all(g["decision"] == PASS for g in gates)
     require(notes["verdict"] == (PASS if passed else CHANGES), "Contradictory verdict")
-    require(not failed or gates[1]["decision"] == CHANGES, "Failing verification cannot pass")
+    require(not (failed or player_failed) or gates[1]["decision"] == CHANGES, "Failing verification cannot pass")
     findings = "\n".join(f"{i}. {name} — {gate['decision']}. {text(gate['reason'])}"
                          for i, (name, gate) in enumerate(zip(GATES, gates), 1))
     number = issue["number"]
@@ -104,7 +149,7 @@ Tested `{head}` against `{base}`.
 
 {summary}
 
-{text(notes['evidence'])}
+{text(notes['evidence'])}{assessment}
 
 ```sh
 {commands}
@@ -116,7 +161,11 @@ Tested `{head}` against `{base}`.
 
 **Test results** · {summary}
 
-{text(notes['evidence'])}
+```sh
+{commands}
+```
+
+{text(notes['evidence'])}{assessment}
 
 **Review gates**
 {findings}
