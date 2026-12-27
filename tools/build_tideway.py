@@ -11,6 +11,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "4.6.1.stable.official.14d19694e"
+SCENERY = ("town/exteriors.gd", "town/interiors.gd", "cave/echo.gd", "cave/depths.gd",
+           "cave/sanctuary.gd", "terrain/water.gdshader")
 
 
 def stage_cast(game, source=None):
@@ -51,6 +53,40 @@ def stage_cast(game, source=None):
     (game / "field_cast.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
 
 
+def stage_scenery(game):
+    """Embed the outdoor terrain and grove sheets, then copy the original scene modules."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from art.field import terrain
+    from art.terrain import forest, water
+    from tools import asset_pack
+
+    def packed(data):
+        return base64.b64encode(zlib.compress(data, 9)).decode()
+
+    maps = json.loads((ROOT / "specs/chapter-01/maps.json").read_text())["maps"]
+    tiles, layout = terrain.compose(maps)
+    grove = {kind: [f"grove.{kind}.{name}.day" for name in forest.VARIANTS[kind]]
+             for kind in ("tree", "bush")}
+    source = forest.sources()
+    wanted = {key for keys in grove.values() for key in keys}
+    selected = [item for item in source["assets"] if item["id"] in wanted]
+    if {item["id"] for item in selected} != wanted:
+        raise ValueError("incomplete Chapter 01 grove")
+    with tempfile.TemporaryDirectory() as tmp:
+        pack = Path(tmp) / "grove.pack"
+        pack.write_bytes(asset_pack.compile_pack(dict(source, assets=selected)))
+        manifest, pixels = asset_pack.load(pack)
+    data = dict(pad=terrain.PAD, count=len(tiles), layout=layout, grove=grove,
+                day=packed(b"".join(tiles)), dusk=packed(b"".join(map(terrain.dim, tiles))),
+                currents=base64.b64encode(water.currents()).decode(), sourceHash=manifest["sourceHash"],
+                sprites={item["id"]: dict(size=item["size"], sha256=item["sha256"],
+                                          rgba=packed(pixels[item["id"]])) for item in manifest["assets"]})
+    (game / "field_terrain.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
+    for name in SCENERY:
+        shutil.copy2(ROOT / "art" / name, game)
+
+
 def build(godot, template, output, chapter=False):
     name_app = "FadingLight" if chapter else "Tideway"
     version = subprocess.check_output([godot, "--version"], text=True).strip()
@@ -71,6 +107,7 @@ def build(godot, template, output, chapter=False):
             from field_maps import generate
             generate(work)
             stage_cast(game)
+            stage_scenery(game)
             shutil.copy2(work / "field_maps.gd", game)
             for script in (src / "chapter").glob("*.gd"):
                 shutil.copy2(script, game)

@@ -6,7 +6,7 @@ Project Crystal is a non-commercial JRPG engine in development. It pairs a deter
 
 ## Play Chapter 01 · The Fading Light
 
-**Available now on Apple Silicon Macs.** Lead four adventurers across Lantern Ford, find Sen in the teal-roofed Keeper’s Hall and take the forest pass through the north gate to Reedwood. This 2–3 minute route uses temporary art. The first prowler stops the party. Press **Esc** to retreat. Combat and the ferry rescue are still in development.
+**Available now on Apple Silicon Macs.** Lead four adventurers across Lantern Ford, find Sen in the teal-roofed Keeper’s Hall and take the forest pass through the north gate to Reedwood. This 2–3 minute route uses the project’s original characters, village, forest and rooms. Enemy art is still temporary. The first prowler stops the party. Press **Esc** to retreat. Combat and the ferry rescue are still in development.
 
 From the repository root, use Python 3, Apple command line tools, the official Godot 4.6.1 stable editor and its matching macOS export template. Replace the two paths below with your local paths. No ROM is required.
 
@@ -41,7 +41,7 @@ Choose Guard on your turn, use Cover to protect an ally or cast Reflect against 
 
 ## Preview character movement
 
-The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The playable chapter still uses temporary sprites. [Chapter integration #196](https://github.com/phongtrieungo/project-crystal-1/issues/196) will bring these animations into Lantern Ford.
+The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The base Warden, Spark, Ranger and Medic and the townspeople already walk in the [playable chapter](docs/knowledge/chapter-01-field.md#ch01-03--field-actors).
 
 On Apple Silicon, use the same Godot editor and command line tools as above. The preview needs no export template. From the repository root run
 
@@ -75,8 +75,8 @@ The first command checks the public interface, replay, recovery and import. The 
 
 | Track | Scope | Follow progress |
 |---|---|---|
-| Chapter 01 · The Fading Light | [Story and maps](specs/chapter-01/README.md) and [field movement](https://github.com/phongtrieungo/project-crystal-1/pull/208) are merged. The [village playtest](https://github.com/phongtrieungo/project-crystal-1/issues/199) still needs character integration, scenery, shopping and rest. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
-| A01–A12 · Original assets | A01 is complete. A02 has delivered character designs and field animation. [Battle animation #139](https://github.com/phongtrieungo/project-crystal-1/issues/139) remains open. See the [12-phase contract](specs/assets/README.md). | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Characters #121](https://github.com/phongtrieungo/project-crystal-1/issues/121) |
+| Chapter 01 · The Fading Light | [Story and maps](specs/chapter-01/README.md) and [field movement](https://github.com/phongtrieungo/project-crystal-1/pull/208) are merged. The [village playtest](https://github.com/phongtrieungo/project-crystal-1/issues/199) has its [characters and scenery](docs/knowledge/chapter-01-field.md#ch01-04--dressed-maps) and still needs party setup, shopping and rest. | [Chapter #193](https://github.com/phongtrieungo/project-crystal-1/issues/193) · [Stories and dependencies](https://github.com/users/phongtrieungo/projects/9/views/17) |
+| A01–A12 · Original assets | A01 and A03–A05 are complete. A02 has delivered character designs and field animation. [Battle animation #139](https://github.com/phongtrieungo/project-crystal-1/issues/139) remains open. See the [12-phase contract](specs/assets/README.md). | [Asset roadmap](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production) · [Characters #121](https://github.com/phongtrieungo/project-crystal-1/issues/121) |
 | Phase 04 · Platforms and release | The [release contract](https://github.com/phongtrieungo/project-crystal-1/pull/104) covers six target environments, accessibility, storage, performance and distribution. | [Release #26](https://github.com/phongtrieungo/project-crystal-1/issues/26) · [Project view](https://github.com/users/phongtrieungo/projects/9/views/4) |
 
 [A12 clearance](https://github.com/phongtrieungo/project-crystal-1/issues/169) feeds [packaging](https://github.com/phongtrieungo/project-crystal-1/issues/117). The [release decision](https://github.com/phongtrieungo/project-crystal-1/issues/118) uses the completed [campaign verification](https://github.com/phongtrieungo/project-crystal-1/issues/99). Project views require access. Public issue pages list the same work and its dependencies.

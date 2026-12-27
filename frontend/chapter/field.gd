@@ -5,6 +5,9 @@ const DELTAS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const FACES := ["North", "East", "South", "West"]
 const KEYS := [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT]
 const FieldActor = preload("res://field_actor.gd")
+const Scenery = preload("res://field_scenery.gd")
+var scenery: Scenery
+var foes := {}
 var resident: FieldActor
 const MAGIC := "FLIGHT01"
 var root := "user://"
@@ -24,10 +27,8 @@ func _ready() -> void:
 	build_lighting_and_cameras()
 	world_env.environment.glow_enabled = false
 	world_env.environment.fog_enabled = false
-	world_env.environment.ambient_light_energy = 0.5
-	sun_light.light_energy = 0.62
+	world_env.environment.background_mode = Environment.BG_COLOR
 	sun_light.rotation_degrees = Vector3(-56, -28, 0)
-	sun_light.light_color = Color("ffe6c0")
 	town_camera.size = 10.8
 	panel = preload("res://field_hud.gd").new()
 	add_child(panel)
@@ -133,9 +134,16 @@ func _process(delta: float) -> void:
 	advance_cast(delta)
 
 
-func advance_cast(delta: float) -> void:
-	for actor in actors:
+func advance_cast(delta: float, snap := false) -> void:
+	var feet: Array = []
+	for i in actors.size():
+		var actor := actors[i]
 		actor.advance(delta, motion_mode == "reduced")
+		actor.position.y = Scenery.height(view_key, actor.position.z)
+		# Members fanned out on one landing must not cut away the house beside it.
+		if last_state.trail.find(last_state.trail[i]) == i:
+			feet.append(actor.position)
+	scenery.advance(delta, feet, motion_mode == "reduced", snap)
 	if resident:
 		resident.advance(delta, motion_mode == "reduced")
 	# Projected foot depth increases along the camera diagonal. Leader wins ties.
@@ -222,7 +230,8 @@ func spot(index: int) -> Vector3:
 	var offset := 0.0
 	for other in range(index):
 		if last_state.trail[other] == xy: offset += 0.46
-	return Vector3(xy[0] + 0.5 + offset, 0, xy[1] + 0.5 - offset)
+	var z: float = xy[1] + 0.5 - offset
+	return Vector3(xy[0] + 0.5 + offset, Scenery.height(last_state.map, z), z)
 
 
 func sync_field(snap: bool, old: Array = []) -> void:
@@ -243,7 +252,12 @@ func sync_field(snap: bool, old: Array = []) -> void:
 		var relative := spot(0) - resident.position
 		var toward := DELTAS.find(Vector2i(relative.x, relative.z))
 		resident.aim(resident.position, toward if toward >= 0 else 2, snap, motion_mode == "reduced")
-	advance_cast(0)
+	if scenery.flags != int(last_state.flags):
+		scenery.present(int(last_state.flags))
+		scenery.light(sun_light, world_env.environment)
+	for foe: Sprite3D in foes:
+		foe.visible = (int(last_state.flags) & int(foes[foe])) == 0
+	advance_cast(0, snap)
 	panel.queue_redraw()
 
 
@@ -256,14 +270,15 @@ func follow_camera(point: Vector3) -> void:
 	for axis: int in [0, 2]:
 		var n := float(grid[0].length() if axis == 0 else grid.size())
 		focus[axis] = n/2 if n <= 2*r else clampf(point[axis], r, n-r)
-	# Pad the ground beyond the map near corners to keep the party inside the HUD.
+	# Pad beyond the map near corners so the HUD clears the party and the next threshold.
 	var diff := point - focus
 	var right := Vector3(1,0,-1).normalized()
 	var front := Vector3(1,0,1).normalized()
 	for axis: Vector3 in [right,front]:
-		var limit := town_camera.size * (0.37 * ratio if axis == right else 0.28 / sin(angle))
+		var limit := town_camera.size * (0.22 * ratio if axis == right else 0.16 / sin(angle))
 		var distance := diff.dot(axis)
 		focus += axis * (distance - clampf(distance, -limit, limit))
+	focus.y = Scenery.ramp(view_key, point.z)
 	following = focus
 	town_camera.position = focus + (front * cos(angle) + Vector3.UP * sin(angle)) * 32
 	town_camera.look_at(focus)
@@ -277,59 +292,22 @@ func rebuild() -> void:
 		island.queue_free()
 	island = Node3D.new()
 	add_child(island)
-	var grid: Array = WORLD.maps[view_key].grid
-	var cave := view_key in ["upper","lower","vault"]
-	var outside := view_key in ["ford","wood","road"]
-	block(grid[0].length()/2.0,-0.52,grid.size()/2.0,70,0.3,70,"236777" if outside else "253247")
-	for y in range(grid.size()):
-		for x in range(grid[y].length()):
-			var tile: String = grid[y][x]
-			var color := "809196" if cave else ("dcb777" if outside else "ae7756")
-			match tile:
-				"~": color = "258c9f"
-				",", "T": color = "78a45d"
-				"=": color = "995637"
-				"#": color = "485965"
-				"B": color = "9d5241"
-				"D": color = "ffba4b"
-			var px := x + 0.5
-			var pz := y + 0.5
-			var tint := Color(color).darkened(float((x*37 + y*13 + x*y)%7)*0.013)
-			add_box(island,Vector3(px,-0.19,pz),Vector3(1,0.38,1),tint)
-			match tile:
-				"T": pine(px,pz,0.52 + (x%3)*0.07,(x+y)%9==1)
-				"B","#":
-					# Keep the merchant visible behind the solid counter.
-					var height := 0.28 if view_key == "shop" and tile == "B" and y == 3 else 0.72
-					block(px,height / 2,pz,1,height,1,"efc483" if tile=="B" else "495269")
-					block(px,height + 0.08,pz,0.99,0.20,0.99,color)
-				"D":
-					for side: int in [-1,1]:
-						block(px+side*0.40,0.55,pz,0.12,1.1,0.14,"6e382c")
-					block(px,1.15,pz,1.08,0.18,0.24,"ffbf4e",true)
-				"N":
-					var points: Dictionary = WORLD.maps[view_key].points
-					var who: String = points.find_key([x, y])
-					resident = add_actor(FieldActor.CAST.townsfolk[who], 0)
-					resident.aim(Vector3(px, 0, pz), 2, true, false)
-				"L": add_lantern(island,Vector3(px,0,pz))
-				"!": add_billboard(island,Vector3(px,0.68,pz),make_enemy_texture(1),0.10)
-				"C","M","S": block(px,0.42,pz,0.66,0.8,0.55,"69d9ef" if tile=="M" else "f5ac47")
-				"~": block(px,0.02,pz,0.44,0.02,0.06,"77d8d8")
-	if view_key == "ford":
-		for link: Dictionary in WORLD.links.values():
-			var door: Array = link.ends[0]
-			if door[0] != "ford" or door[2] == 0: continue
-			var cx := float(door[1])+0.5
-			var cz := float(door[2])
-			var width := 7 if door[2] == 6 else 5
-			var depth := 5 if door[1] == 8 else 4
-			var roof := "347478" if door[1] in [8, 25] else "a84d36"
-			for i in range(5):
-				block(cx,1.12+i*0.14,cz+1-depth*0.5,width+0.1,0.16,depth-i*0.77,roof if i%2==0 else "563840")
-			for side: int in [-1,1]:
-				block(cx+side*1.5,0.52,cz+1.03,0.68,0.53,0.1,"754326")
-				block(cx+side*1.5,0.52,cz+1.1,0.49,0.37,0.05,"ffbd63",true)
+	scenery = Scenery.new()
+	island.add_child(scenery)
+	scenery.dress(view_key, town_camera.global_basis, int(last_state.flags))
+	scenery.light(sun_light, world_env.environment)
+	foes.clear()
+	var points: Dictionary = WORLD.maps[view_key].points
+	for who: String in points:
+		var at := Vector3(points[who][0] + 0.5, 0, points[who][1] + 0.5)
+		var mark: String = WORLD.maps[view_key].grid[points[who][1]][points[who][0]]
+		if mark == "N":
+			resident = add_actor(FieldActor.CAST.townsfolk[who], 0)
+			resident.aim(at, 2, true, false)
+		elif mark == "!":
+			# Placeholder until the A06 enemy sheets arrive.
+			var foe := add_billboard(island, at + Vector3.UP * 0.68, make_enemy_texture(1), 0.10)
+			foes[foe] = 2 if who == "prowler" else 16
 	actors.clear()
 	for i in range(4):
 		actors.append(add_actor(FieldActor.CAST.party[i], 4 - i))
