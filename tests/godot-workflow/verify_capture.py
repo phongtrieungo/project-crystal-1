@@ -33,7 +33,7 @@ def render(run, godot, game, directory, reference, mode):
             if ((row["label"], row["map"], row["tick"], row["frame"]) != point
                     or row["profile"] != profile or row["renderer"] != "gl_compatibility"
                     or row["size"] != "(1280, 720)" or len(row["anchors"]) != 4
-                    or any(not (34 <= x <= 1246 and 88 <= y <= 712) for x, y in row["anchors"])
+                    or any(not (42 <= x <= 1238 and 126 <= y <= 712) for x, y in row["anchors"])
                     or (row["label"] == "hall" and row["event"] != 3)):
                 raise SystemExit(f"Unexpected route or framing at {point}")
         rows.extend(frames)

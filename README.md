@@ -41,7 +41,7 @@ Choose Guard on your turn, use Cover to protect an ally or cast Reflect against 
 
 ## Preview character movement
 
-The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The base Warden, Spark, Ranger and Medic and the townspeople already walk in the [playable chapter](docs/knowledge/chapter-01-field.md#ch01-03--field-actors).
+The [animation preview](https://github.com/phongtrieungo/project-crystal-1/wiki/Asset-production#preview-character-movement) shows all six classes, their promoted looks and three townspeople walking, turning and idling in four directions. The playable chapter uses newer [hero and resident designs](docs/knowledge/hero-designs.md) drawn from each character's story.
 
 On Apple Silicon, use the same Godot editor and command line tools as above. The preview needs no export template. From the repository root run
 
@@ -51,7 +51,7 @@ python3 -B tests/assets/verify_walk.py --godot "$GODOT"
 
 The first output line gives the temporary folder. Inspect `cast-00.png` through `cast-47.png` for the full cast and `step-000.png` through `step-285.png` for a party crossing the village and entering Keeper’s Hall. These are numbered frames from a separate Godot scene.
 
-[Character designs](docs/knowledge/role-designs.md) · [Frame layout and timing](docs/knowledge/field-motion.md) · [Offline asset packs](docs/knowledge/asset-pack.md)
+[Heroes](docs/knowledge/hero-designs.md) · [Class designs](docs/knowledge/role-designs.md) · [Frame layout and timing](docs/knowledge/field-motion.md) · [Offline asset packs](docs/knowledge/asset-pack.md)
 
 ## Earlier prototypes
 

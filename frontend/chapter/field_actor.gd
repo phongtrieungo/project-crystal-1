@@ -20,12 +20,14 @@ func _init(key: String, order: int) -> void:
 	name = key.replace(".", "_")
 	priority = order
 	var bytes := Marshalls.base64_to_raw(CAST.sheets[key].rgba)
-	var pixels := bytes.decompress(256 * 192 * 4, FileAccess.COMPRESSION_DEFLATE)
-	var image := Image.create_from_data(256, 192, false, Image.FORMAT_RGBA8, pixels)
+	var w := int(CAST.cell[0]) * 8
+	var h := int(CAST.cell[1]) * 4
+	var pixels := bytes.decompress(w * h * 4, FileAccess.COMPRESSION_DEFLATE)
+	var image := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, pixels)
 	sprite.texture = ImageTexture.create_from_image(image)
 	sprite.hframes = 8
 	sprite.vframes = 4
-	sprite.offset = Vector2(0, 24)
+	sprite.offset = Vector2(0, CAST.cell[1] / 2.0)
 	sprite.pixel_size = 1.0 / 32
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -77,7 +77,7 @@ func middle(cell: Vector2i) -> Vector3:
 
 # Does a box over one cell cover a camera-facing silhouette standing at this foot?
 static func covers(cell: Vector2i, base: float, top: float, foot: Vector3,
-		pull := 2.0, half := 0.5, tall := 1.5) -> bool:
+		pull := 2.0, half := 0.625, tall := 1.875) -> bool:
 	var u := (foot.x - foot.z) / ROOT2
 	if (cell.x + 1 - cell.y) / ROOT2 <= u - half or (cell.x - cell.y - 1) / ROOT2 >= u + half: return false
 	var v := foot.y * COS - (foot.x + foot.z) / ROOT2 * SIN
@@ -497,6 +497,8 @@ func underground() -> void:
 				"L": reflection(cell)
 	else:
 		cave.dress(grid, key == "vault")
+		# Keep the highest ember behind a party member on the bank.
+		cave.sparks.scale.y = 0.85
 		if key == "lower": etchings()
 		else: warning_ring(Vector2i(7, 4))
 	for cell: Vector2i in cave.marks:

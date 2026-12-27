@@ -1,17 +1,20 @@
-"""A02-S04 stage 1 · check the hero studies and render them in the dressed village."""
+"""A02-S04 · check the field cast for identity, footing, motion and gear side."""
 import argparse
 import hashlib
 from itertools import combinations
-import json
 from pathlib import Path
-import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests/godot-workflow")]
-import verify_scene
+sys.path.insert(0, str(ROOT))
 from art.roles import heroes, roster
+
+OLD = {"ira": "warden", "neri": "spark", "toma": "ranger", "vale": "medic"}
+
+
+def require(ok, message):
+    if not ok:
+        raise SystemExit(f"A02-S04: {message}")
 
 
 def mask(rows):
@@ -20,55 +23,66 @@ def mask(rows):
     return {(x-w//2, h-y) for y, row in enumerate(rows) for x, c in enumerate(row) if c != "."}
 
 
-def current():
-    result = []
+def previous():
     source = {a["id"]: a["source"] for a in roster.sources()["assets"]}
-    for role in heroes.HEROES:
+    for role in OLD.values():
         rows = [["."]*32 for _ in range(48)]
         for x, y, w, _, color in source[f"role.{role}.base"]:
             rows[y][x:x+w] = [color]*w
-        result.append(rows)
-    return result
+        yield rows
 
 
 def closest(cast):
-    """Smallest silhouette difference between any two heroes, as a share of their union."""
+    """Smallest silhouette difference between any two, as a share of their union."""
     return min(len(a ^ b) / len(a | b) for a, b in combinations(map(mask, cast), 2))
 
 
+def check(cast):
+    for key, cells in cast.items():
+        require(len(cells) == 32, f"{key} has {len(cells)} frames")
+        for i, rows in enumerate(cells):
+            where = f"{key} {heroes.DIRECTIONS[i//8]} {i%8}"
+            require(len(rows) == heroes.H and all(len(r) == heroes.W for r in rows), where + " size")
+            sole = [x for x, c in enumerate(rows[-1]) if c != "."]
+            require(sole, where + " has no sole")
+            mid = heroes.W // 2
+            if i % 8 in (2, 4):
+                # A lifted boot leaves one planted foot within a stride of the pivot.
+                require(min(abs(x-mid) for x in sole) <= 6, where + " planted foot off pivot")
+            else:
+                require(min(sole) <= mid+1 and max(sole) >= mid-2, where + " sole off pivot")
+        for d in range(4):
+            strip = [str(rows) for rows in cells[d*8:d*8+8]]
+            # Backs show no eyes, so the north blink repeats its rest pose.
+            repeats = 1 if d == 2 else 0
+            require(len(set(strip)) >= 6 - repeats, f"{key} {heroes.DIRECTIONS[d]} repeats exposures")
+            require(strip[2] != strip[4], f"{key} {heroes.DIRECTIONS[d]} never changes feet")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--godot", type=Path)
-    parser.add_argument("--captures", type=Path, default=ROOT / "build/heroes")
-    args = parser.parse_args()
-    baseline = closest(current())
-    print(f"current closest pair {baseline:.1%}")
-    studies = {s: [draw(s) for draw in heroes.HEROES.values()] for s in heroes.STYLES}
-    for style, cast in studies.items():
-        w, h = heroes.STYLES[style][:2]
-        for name, study in zip(heroes.HEROES, cast):
-            assert len(study.rows) == h and {len(r) for r in study.rows} == {w}, (style, name)
-            sole = [x for x, c in enumerate(study.rows[-1]) if c != "."]
-            assert sole and min(sole) < w/2 < max(sole), (style, name, "sole off pivot")
-        gap = closest([study.rows for study in cast])
-        assert gap > baseline, (style, gap)
-        digest = hashlib.sha256(b"".join(map(heroes.pixels, cast))).hexdigest()
-        print(f"{style} {w}x{h} closest pair {gap:.1%} sha256 {digest}")
-    if not args.godot:
-        return
-    verify_scene.__file__ = __file__  # Stage this folder's scene script.
-    with tempfile.TemporaryDirectory(prefix="heroes-") as tmp:
-        game, run = verify_scene.stage(args.godot.resolve(), Path(tmp), "heroes_trial.gd")
-        sheets = {"current": {}}
-        for style, cast in studies.items():
-            sheets[style] = dict(zip("wh", heroes.STYLES[style][:2]))
-            for i, study in enumerate(cast):
-                (game / f"{style}-{i}.rgba").write_bytes(heroes.pixels(study))
-        (game / "heroes.json").write_text(json.dumps(sheets))
-        target = args.captures.resolve()
-        target.mkdir(parents=True, exist_ok=True)
-        print(run(args.godot.resolve(), "--path", game, "--resolution", "1280x720", "--audio-driver", "Dummy",
-                  "--quit-after", "2000", "--", target).splitlines()[-1])
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    cast = {key: list(heroes.frames(draw)) for key, draw in heroes.CAST.items()}
+    check(cast)
+    before = closest(previous())
+    for d, facing in enumerate(heroes.DIRECTIONS):
+        gap = closest([cast["hero." + name][d*8] for name in heroes.HEROES])
+        print(f"heroes {facing} closest pair {gap:.1%}")
+        require(gap > before, f"{facing} heroes are no more distinct than {before:.1%}")
+    # East is not a flipped west. Ira's hatch covers the body only on the near side.
+    for name in heroes.HEROES:
+        west, east = cast["hero." + name][8], cast["hero." + name][24]
+        require([row[::-1] for row in west] != east, f"{name} swaps hands when turning")
+    # Negative control: a dropped sole row must be caught.
+    broken = {"hero.ira": [[list(r) for r in rows] for rows in cast["hero.ira"]]}
+    broken["hero.ira"][13][-1] = ["."]*heroes.W
+    try:
+        check(broken)
+    except SystemExit as error:
+        print("Rejected", error)
+    else:
+        raise SystemExit("A02-S04: accepted a floating walk frame")
+    digest = hashlib.sha256(repr(cast).encode()).hexdigest()
+    print(f"A02-S04: {len(cast)} actors, {32*len(cast)} frames passed, previous closest pair {before:.1%}, sha256 {digest}")
 
 
 if __name__ == "__main__":

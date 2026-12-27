@@ -314,7 +314,7 @@ func rebuild() -> void:
 	var diamond := make_pixel_texture([
 		"...k...", "..kyk..", ".kywyk.", "kywwwyk", ".kyyyk.", "..kyk..", "...k..."
 	], {"k": Color("321f32"), "y": Color("ffbb27"), "w": Color("fff5ad")})
-	var pointer := add_billboard(actors[0], town_camera.global_basis.y * 1.5, diamond, 1.0 / 32)
+	var pointer := add_billboard(actors[0], town_camera.global_basis.y * 1.98, diamond, 1.0 / 32)
 	pointer.no_depth_test = true
 	pointer.render_priority = 20
 

@@ -1,4 +1,4 @@
-"""CH01-03 · challenge the exact atlas exporter used by the offline field."""
+"""CH01-03 and A02-S04 · challenge the exact atlas exporter used by the offline field."""
 from pathlib import Path
 import argparse
 import sys
@@ -6,7 +6,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from art.roles import walk
+from art.roles import heroes
 from tools.build_tideway import stage_cast
 from verify_field import DIR, compile_bridge, launch, require
 
@@ -14,13 +14,13 @@ from verify_field import DIR, compile_bridge, launch, require
 def check_source():
     with tempfile.TemporaryDirectory() as directory:
         target = Path(directory)
-        source = walk.sources()
-        actor = next(a for a in source["assets"] if a["id"] == "walk.vendor.town")
+        source = heroes.sources()
+        actor = next(a for a in source["assets"] if a["id"] == "folk.merchant")
         frame = actor["frames"].pop()
         try:
             stage_cast(target, source)
         except ValueError as error:
-            if str(error) != "walk.vendor.town: missing frame 31":
+            if str(error) != "folk.merchant: missing frame 31":
                 raise
             print("Rejected", error)
         else:
@@ -61,9 +61,9 @@ def replay(app, root, call, profile, reduced, route, label):
         for d in range(4):
             (root / f"turn-{d}.png").replace(
                 ROOT / f"build/chapter-01/captures/facing-{mode}-{d}.png")
-    party = ["walk_" + key + "_base" for key in ("warden", "spark", "ranger", "medic")]
-    residents = {"hall":"keeper", "shop":"vendor", "inn":"villager",
-                 "west":"villager", "east":"villager"}
+    party = ["hero_" + key for key in ("ira", "neri", "toma", "vale")]
+    residents = {"hall":"sen", "shop":"merchant", "inn":"host",
+                 "west":"boatman", "east":"lamplighter"}
     require(rows[0][-1][-1][0][1] == 17, "north idle blink")
     for step, ((state, faces), row) in enumerate(zip(expected, rows[-len(route):], strict=True)):
         require(row[:5] == [state[k] for k in ("status","event","bytes","map","facing")],
@@ -72,14 +72,14 @@ def replay(app, root, call, profile, reduced, route, label):
         settled = poses[4]
         ids = party.copy()
         if state["map"] in residents:
-            ids.append("walk_" + residents[state["map"]] + "_town")
+            ids.append("folk_" + residents[state["map"]])
         require([p[0] for p in settled] == ids, (mode, step, settled))
         for i, face in enumerate(faces):
             _, frame, x, z, offset, scale = settled[i]
             cell = state["trail"][i]
             spread = state["trail"][:i].count(cell) * 0.46
             require(abs(x-cell[0]-0.5-spread) < 0.001 and abs(z-cell[1]-0.5+spread) < 0.001
-                    and offset == [0, 24] and scale == 1/32, (step, settled[i]))
+                    and offset == [0, 30] and scale == 1/32, (step, settled[i]))
             require(frame // 8 == [2,3,0,1][face], (mode, step, face, frame))
         if reduced:
             require(all(p == settled for p in poses) and all(a[1] % 8 == 0 for a in settled),

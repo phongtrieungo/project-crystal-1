@@ -32,7 +32,7 @@ func differences(a: Image, b: Image, anchors: Array[Vector2i]) -> Array[int]:
 		return counts
 	var zones: Array[Rect2i] = []
 	for point in anchors:
-		zones.append(Rect2i(point - Vector2i(34, 88), Vector2i(68, 96)))
+		zones.append(Rect2i(point - Vector2i(42, 126), Vector2i(84, 134)))
 	for i in range(0, left.size(), 3):
 		if abs(left[i] - right[i]) <= 2 and abs(left[i+1] - right[i+1]) <= 2 and abs(left[i+2] - right[i+2]) <= 2:
 			continue
@@ -79,11 +79,11 @@ func route() -> void:
 			capture("walk")
 		await advance(6)
 	if args[3] == "clip":
-		# Retain only the first ten rows of each A02 cell without moving the pivot.
+		# Retain only the first thirteen rows of each cell without moving the pivot.
 		var leader := actors[0].sprite
 		var image := leader.texture.get_image()
 		for row in leader.vframes:
-			image.fill_rect(Rect2i(0, row * 48 + 10, image.get_width(), 38), Color.TRANSPARENT)
+			image.fill_rect(Rect2i(0, row * 60 + 13, image.get_width(), 47), Color.TRANSPARENT)
 		leader.texture = ImageTexture.create_from_image(image)
 	await advance(6)
 	capture("door")

@@ -140,7 +140,7 @@ func probe_party(map: String, state: int) -> int:
 				silhouette = ImageTexture.create_from_image(image)
 			leader.sprite.texture = silhouette
 			leader.sprite.layers = PARTY
-			var area := around(leader.position, 76, 130)
+			var area := around(leader.position, 96, 160)
 			var want := await count(area, PARTY)
 			var got := await count(area, 0xFFFFF)
 			if want < 900 or got < want: fail("%s party %s shows %d of %d" % [map, Vector2i(x, y), got, want])
@@ -153,7 +153,7 @@ func probe_party(map: String, state: int) -> int:
 				leader.position = at
 				follow_camera(at)
 				scenery.advance(0.08, [at], false)
-				area = around(at, 76, 130)
+				area = around(at, 96, 160)
 				want = await count(area, PARTY)
 				got = await count(area, 0xFFFFF)
 				if want < 900 or got < want: fail("%s step %s to %s shows %d of %d" % [map, Vector2i(x, y), side, got, want])
