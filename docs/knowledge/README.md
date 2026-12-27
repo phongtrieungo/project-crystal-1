@@ -20,6 +20,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Forest scenery | A03-S02 seeded variations, depth and interaction visibility | [Forest and mountain trial](forest.md) |
 | River and coast | A03-S03 flow, landing visibility and reduced motion | [Water trial](water.md) |
 | Building exteriors | A04-S01 grid, entrance alignment and roof cutaways | [Exterior kit](exteriors.md) |
+| Furnished interiors | A04-S02 room paths, service IDs and separate shop replay | [Interior kit](interiors.md) |
 | Godot village composition | GW-03 checks gate visibility and sole alignment at two scales by day and night. | [Comparison and limits](godot-composition.md) |
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |
 | Godot animation | GW-05 checks mirrored walks and interrupted cue playback against native battle traces. | [Two-speed comparison](godot-animation.md) |
