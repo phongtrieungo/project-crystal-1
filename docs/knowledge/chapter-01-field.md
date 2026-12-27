@@ -34,7 +34,7 @@ The planning checker covers the design. The native test covers both profiles and
 
 The [chapter builder](../../tools/build_tideway.py) compiles the nine original sheets from [editable poses](../../art/roles/heroes.py) through the offline pack validator. The staged field_cast.gd retains the selected source hash and per-ID RGBA hashes. Reject incorrect bounds, durations, pivots and absent soles before embedding. Tideway skips this step.
 
-[Actors](../../frontend/chapter/field_actor.gd) use nearest 40×60 cells at 32 pixels per world unit, pinned to the bottom center. Followers turn from native trail changes. A shared landing fans out along screen right for visibility. The leader keeps its exact anchor. A 160 ms walk plays the trial at double speed to match held movement. A turn takes 120 ms per quarter. Press **R** to snap to committed positions and facings without blinks or tweening. This session setting never enters a field save.
+[Actors](../../frontend/chapter/field_actor.gd) use nearest 40×60 cells at 32 pixels per world unit, pinned to the bottom center. Followers turn from native trail changes. On a shared landing followers stand right, left and far right of the leader. The leader keeps its exact anchor. A 200 ms tile plays four of eight walk exposures, so one full stride spans two tiles. Holding a key repeats at the same pace from the first step. A turn takes 120 ms per quarter. Press **R** to snap to committed positions and facings without blinks or tweening. This session setting never enters a field save.
 
 In a disposable checkout run the [Mac route](#try-the-movement-route), then run
 
@@ -43,7 +43,7 @@ python3 -B specs/chapter-01/check.py --case CH01-03
 python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
 ```
 
-Expect a rejected missing east settle at merchant frame 31 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
+Expect a rejected missing east settle at merchant frame 47 and a successful rebuild. The [cast verifier](../../tests/chapter-01/verify_cast.py) drives five routes per mode per profile with networking denied. It samples six presentation times per input and compares the native status, event, bytes, map and facing. Inspect the Classic PNGs under build/chapter-01/captures for four directions, the pass, merchant and three villagers at both settings. Enhanced uses headless pose checks. Use the [warmed comparison](godot-capture.md) for both profiles. The regular field verifier retains real-time movement and save coverage. Keep raw images local.
 
 ## CH01-04 · Dressed maps
 

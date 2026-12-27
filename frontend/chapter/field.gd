@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 		repeat_in -= delta
 		if repeat_in <= 0:
 			command(0, held)
-			repeat_in = FieldActor.STEP
+			repeat_in += FieldActor.STEP
 	advance_cast(delta)
 
 
@@ -183,7 +183,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		command(1 if event.shift_pressed else 0, d)
 		if not event.shift_pressed and not last_state.contact:
 			held = d
-			repeat_in = 0.29
+			repeat_in = FieldActor.STEP
 	elif key in [KEY_ENTER, KEY_SPACE, KEY_E]:
 		command(2, 0)
 	elif key == KEY_ESCAPE:
@@ -227,9 +227,11 @@ func command(op: int, d: int) -> void:
 
 func spot(index: int) -> Vector3:
 	var xy: Array = last_state.trail[index]
-	var offset := 0.0
+	# Gather around the leader's exact anchor: right, left, then far right.
+	var sharing := 0
 	for other in range(index):
-		if last_state.trail[other] == xy: offset += 0.46
+		if last_state.trail[other] == xy: sharing += 1
+	var offset: float = [0.0, 0.62, -0.62, 1.24][sharing]
 	var z: float = xy[1] + 0.5 - offset
 	return Vector3(xy[0] + 0.5 + offset, Scenery.height(last_state.map, z), z)
 

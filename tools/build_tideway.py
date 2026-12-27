@@ -24,7 +24,7 @@ def stage_cast(game, source=None):
 
     party = ["hero." + name for name in heroes.HEROES]
     townsfolk = {name: "folk." + name for name in heroes.FOLK}
-    w, h = heroes.W, heroes.H
+    w, h, n = heroes.W, heroes.H, heroes.COLUMNS
     wanted = set(party) | set(townsfolk.values())
     source = heroes.sources() if source is None else source
     selected = [item for item in source["assets"] if item["id"] in wanted]
@@ -37,18 +37,18 @@ def stage_cast(game, source=None):
     sheets = {}
     for item in manifest["assets"]:
         key = item["id"]
-        if item["size"] != [w*8, h*4] or len(item["frames"]) > 32:
+        if item["size"] != [w*n, h*4] or len(item["frames"]) > n*4:
             raise ValueError(f"{key}: invalid atlas")
-        for i in range(32):
-            x, y = i % 8 * w, i // 8 * h
-            expected = dict(rect=[x, y, w, h], pivot=[w//2, h], ms=heroes.TIMES[i % 8])
-            foot = 4 * ((y + h - 1) * w * 8 + x)
+        for i in range(n*4):
+            x, y = i % n * w, i // n * h
+            expected = dict(rect=[x, y, w, h], pivot=[w//2, h], ms=heroes.TIMES[i % n])
+            foot = 4 * ((y + h - 1) * w * n + x)
             if (i >= len(item["frames"]) or item["frames"][i] != expected
                     or not any(pixels[key][foot+3:foot+4*w:4])):
                 raise ValueError(f"{key}: missing frame {i}")
         sheets[key] = dict(sha256=item["sha256"],
                            rgba=base64.b64encode(zlib.compress(pixels[key])).decode())
-    data = dict(cell=[w, h], party=party, townsfolk=townsfolk, sheets=sheets, sourceHash=manifest["sourceHash"])
+    data = dict(cell=[w, h], columns=n, party=party, townsfolk=townsfolk, sheets=sheets, sourceHash=manifest["sourceHash"])
     (game / "field_cast.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
 
 

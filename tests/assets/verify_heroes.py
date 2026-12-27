@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from art.roles import heroes, roster
 
+N = heroes.COLUMNS
 OLD = {"ira": "warden", "neri": "spark", "toma": "ranger", "vale": "medic"}
 
 
@@ -39,24 +40,24 @@ def closest(cast):
 
 def check(cast):
     for key, cells in cast.items():
-        require(len(cells) == 32, f"{key} has {len(cells)} frames")
+        require(len(cells) == 4*N, f"{key} has {len(cells)} frames")
         for i, rows in enumerate(cells):
-            where = f"{key} {heroes.DIRECTIONS[i//8]} {i%8}"
+            where = f"{key} {heroes.DIRECTIONS[i//N]} {i%N}"
             require(len(rows) == heroes.H and all(len(r) == heroes.W for r in rows), where + " size")
             sole = [x for x, c in enumerate(rows[-1]) if c != "."]
             require(sole, where + " has no sole")
             mid = heroes.W // 2
-            if i % 8 in (2, 4):
+            if 2 <= i % N < 10:
                 # A lifted boot leaves one planted foot within a stride of the pivot.
-                require(min(abs(x-mid) for x in sole) <= 6, where + " planted foot off pivot")
+                require(min(abs(x-mid) for x in sole) <= 7, where + " planted foot off pivot")
             else:
                 require(min(sole) <= mid+1 and max(sole) >= mid-2, where + " sole off pivot")
         for d in range(4):
-            strip = [str(rows) for rows in cells[d*8:d*8+8]]
+            strip = [str(rows) for rows in cells[d*N:d*N+N]]
             # Backs show no eyes, so the north blink repeats its rest pose.
             repeats = 1 if d == 2 else 0
-            require(len(set(strip)) >= 6 - repeats, f"{key} {heroes.DIRECTIONS[d]} repeats exposures")
-            require(strip[2] != strip[4], f"{key} {heroes.DIRECTIONS[d]} never changes feet")
+            require(len(set(strip)) == N - repeats, f"{key} {heroes.DIRECTIONS[d]} repeats exposures")
+            require(strip[2] != strip[6], f"{key} {heroes.DIRECTIONS[d]} never changes feet")
 
 
 def main():
@@ -65,16 +66,16 @@ def main():
     check(cast)
     before = closest(previous())
     for d, facing in enumerate(heroes.DIRECTIONS):
-        gap = closest([cast["hero." + name][d*8] for name in heroes.HEROES])
+        gap = closest([cast["hero." + name][d*N] for name in heroes.HEROES])
         print(f"heroes {facing} closest pair {gap:.1%}")
         require(gap > before, f"{facing} heroes are no more distinct than {before:.1%}")
     # East is not a flipped west. Ira's hatch covers the body only on the near side.
     for name in heroes.HEROES:
-        west, east = cast["hero." + name][8], cast["hero." + name][24]
+        west, east = cast["hero." + name][N], cast["hero." + name][3*N]
         require([row[::-1] for row in west] != east, f"{name} swaps hands when turning")
     # Negative control: a dropped sole row must be caught.
     broken = {"hero.ira": [[list(r) for r in rows] for rows in cast["hero.ira"]]}
-    broken["hero.ira"][13][-1] = ["."]*heroes.W
+    broken["hero.ira"][N+5][-1] = ["."]*heroes.W
     try:
         check(broken)
     except SystemExit as error:
@@ -82,7 +83,7 @@ def main():
     else:
         raise SystemExit("A02-S04: accepted a floating walk frame")
     digest = hashlib.sha256(repr(cast).encode()).hexdigest()
-    print(f"A02-S04: {len(cast)} actors, {32*len(cast)} frames passed, previous closest pair {before:.1%}, sha256 {digest}")
+    print(f"A02-S04: {len(cast)} actors, {4*N*len(cast)} frames passed, previous closest pair {before:.1%}, sha256 {digest}")
 
 
 if __name__ == "__main__":

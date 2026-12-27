@@ -20,7 +20,7 @@ def check_source():
         try:
             stage_cast(target, source)
         except ValueError as error:
-            if str(error) != "folk.merchant: missing frame 31":
+            if str(error) != "folk.merchant: missing frame 47":
                 raise
             print("Rejected", error)
         else:
@@ -64,11 +64,14 @@ def replay(app, root, call, profile, reduced, route, label):
     party = ["hero_" + key for key in ("ira", "neri", "toma", "vale")]
     residents = {"hall":"sen", "shop":"merchant", "inn":"host",
                  "west":"boatman", "east":"lamplighter"}
-    require(rows[0][-1][-1][0][1] == 17, "north idle blink")
+    require(rows[0][-1][-1][0][1] == 25, "north idle blink")
+    stride = 0
     for step, ((state, faces), row) in enumerate(zip(expected, rows[-len(route):], strict=True)):
         require(row[:5] == [state[k] for k in ("status","event","bytes","map","facing")],
                 (mode, step, "native divergence"))
         poses = row[-1]
+        if state["event"] == 3:
+            stride = 0
         settled = poses[4]
         ids = party.copy()
         if state["map"] in residents:
@@ -77,22 +80,25 @@ def replay(app, root, call, profile, reduced, route, label):
         for i, face in enumerate(faces):
             _, frame, x, z, offset, scale = settled[i]
             cell = state["trail"][i]
-            spread = state["trail"][:i].count(cell) * 0.46
+            spread = (0, 0.62, -0.62, 1.24)[state["trail"][:i].count(cell)]
             require(abs(x-cell[0]-0.5-spread) < 0.001 and abs(z-cell[1]-0.5+spread) < 0.001
                     and offset == [0, 30] and scale == 1/32, (step, settled[i]))
-            require(frame // 8 == [2,3,0,1][face], (mode, step, face, frame))
+            require(frame // 12 == [2,3,0,1][face], (mode, step, face, frame))
         if reduced:
-            require(all(p == settled for p in poses) and all(a[1] % 8 == 0 for a in settled),
+            require(all(p == settled for p in poses) and all(a[1] % 12 == 0 for a in settled),
                     (mode, step, poses))
         elif state["event"] == 1:
-            require([p[0][1] % 8 for p in poses[:4]] == [2,3,4,5], (mode, step, poses))
+            # Alternate feet on each tile. A snap or a new map restarts on the same foot.
+            first = 2 if stride % 2 == 0 else 6
+            require([p[0][1] % 12 for p in poses[:4]] == [first+n for n in range(4)], (mode, step, poses))
+            stride += 1
         elif state["event"] == 2:
-            require([poses[i][0][1] % 8 for i in (0, 2)] == [6,7], "turn")
+            require([poses[i][0][1] % 12 for i in (0, 2)] == [10,11], "turn")
     require(state["map"] == ("hall" if label == "sen" else label), "wrong resident")
     if label == "shop":
-        require(settled[4][1] // 8 == 3, "merchant must face east")
+        require(settled[4][1] // 12 == 3, "merchant must face east")
     if label == "sen":
-        require(state["event"] == 4 and settled[4][1] // 8 == 0, "Sen facing and pass")
+        require(state["event"] == 4 and settled[4][1] // 12 == 0, "Sen facing and pass")
     print(profile, mode, label, len(route), "inputs matched")
 
 

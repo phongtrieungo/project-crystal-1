@@ -25,7 +25,19 @@ Design the person first. Show the class through gear.
 
 ## Sheet layout
 
-Each 320×240 sheet has four rows in south, west, north and east order and eight columns with the [A02-S02 timing](field-motion.md#clip-layout). Cells are 40×60 with the sole pivot at (20,60) and 32 pixels per world unit. Side views are drawn twice so shields, poles and cloaks stay on the correct side. East is never a flipped west.
+Each 480×240 sheet has four rows in south, west, north and east order and twelve columns. Column 0 rests, 1 blinks, 2 to 9 walk, 10 leads a turn and 11 settles. Cells are 40×60 with the sole pivot at (20,60) and 32 pixels per world unit. Side views are drawn twice so shields, poles and cloaks stay on the correct side. East is never a flipped west.
+
+## Faces, hair and walking
+
+The maintainer's first playtest found the faces, hair and walking unnatural across the whole cast.
+
+| Problem in the first build | Correction |
+|---|---|
+| White dots at the inner eye corners read as startled and cross-eyed | Two by three pixel eyes with a lash, pupil and colored iris. Brows and mouths differ per person. |
+| Hair filled as one shape read as a cap, hood or chimney | Separate tapered locks with a soft parting line |
+| Four exposures with straight legs, and a full two-step stride on every 160 ms tile | Eight exposures with bending knees and a rolling boot. One step per 200 ms tile, alternating feet. |
+| A 290 ms wait after the first held step caused a hitch | The first repeat now follows at the walking pace |
+| Gathered members trailed off to one side 0.46 units apart | They stand right, left and far right of the leader, 0.62 units apart |
 
 ## Sources
 
@@ -39,7 +51,7 @@ python3 -B tests/chapter-01/verify_scenery.py --godot "$GODOT" --captures build/
 python3 -B tests/chapter-01/verify_cast.py --app build/chapter-01/FadingLight.app/Contents/MacOS/FadingLight
 ```
 
-The first command checks 288 frames for size, footing, changing exposures and gear side. It rejects a walk frame with no sole. It also requires every facing to separate the four heroes better than the earlier designs, whose closest front pair differed by 17.8 percent of their combined silhouette. That number cannot measure appeal. The maintainer's playtest does.
+The first command checks 432 frames for size, footing, changing exposures and gear side. It rejects a walk frame with no sole. It also requires every facing to separate the four heroes better than the earlier designs, whose closest front pair differed by 17.8 percent of their combined silhouette. That number cannot measure appeal. The maintainer's playtest does.
 
 ## Limits
 

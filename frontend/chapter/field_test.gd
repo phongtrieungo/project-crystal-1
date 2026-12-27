@@ -23,7 +23,7 @@ func run_test(game: Node, directory: String) -> void:
 			Input.flush_buffered_events()
 		var poses: Array = []
 		if cast:
-			for duration: float in [0.0, 0.045, 0.04, 0.04, 0.125, 1.21]:
+			for duration: float in [0.0, 0.055, 0.05, 0.05, 0.1, 1.21]:
 				game.advance_cast(duration)
 				var sample: Array = []
 				for actor in game.actors + ([game.resident] if game.resident else []):
