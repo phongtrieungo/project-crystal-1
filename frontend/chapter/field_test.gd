@@ -8,6 +8,9 @@ func run_test(game: Node, directory: String) -> void:
 		game.get_tree().quit(1)
 		return
 	var request: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join("input.json")))
+	if request.get("play", false):
+		await play(game, directory, request)
+		return
 	var rows: Array = []
 	var cast := bool(request.get("cast", false))
 	if cast:
@@ -42,7 +45,7 @@ func run_test(game: Node, directory: String) -> void:
 			game.get_tree().quit(1)
 			return
 		var s: Dictionary = game.last_state
-		rows.append([game.result,game.last_event,s.bytes,game.view_key,s.facing,
+		rows.append([game.result,game.last_event,s.field,game.view_key,s.facing,
 			game.following.x,game.following.z])
 		if cast:
 			rows[-1].append(poses)
@@ -51,6 +54,46 @@ func run_test(game: Node, directory: String) -> void:
 		RenderingServer.force_draw.call_deferred()
 		await game.capture_png(directory.path_join("field.png"))
 	var out := FileAccess.open(directory.path_join("output.json"),FileAccess.WRITE)
+	out.store_string(JSON.stringify(rows))
+	out.close()
+	game.get_tree().quit()
+
+
+# Real key events through the shipped screens. Each entry is a key, typed text or a capture.
+func play(game: Node, directory: String, request: Dictionary) -> void:
+	var rows: Array = []
+	for op: String in request.steps:
+		if op.begins_with("shot:"):
+			if request.capture:
+				await game.get_tree().process_frame
+				RenderingServer.force_draw.call_deferred()
+				await game.capture_png(directory.path_join(op.substr(5) + ".png"))
+			continue
+		var keys: Array = [op]
+		if op.begins_with("type:"): keys = Array(op.substr(5).split(""))
+		for name: String in keys:
+			var key := InputEventKey.new()
+			key.shift_pressed = name.begins_with("Shift+")
+			key.keycode = OS.find_keycode_from_string(name.trim_prefix("Shift+"))
+			if op.begins_with("type:"): key.unicode = name.unicode_at(0)
+			for down: bool in [true, false]:
+				key.pressed = down
+				Input.parse_input_event(key)
+				Input.flush_buffered_events()
+		var frames := 0
+		while not game.settled():
+			frames += 1
+			if frames > 2000:
+				push_error("Screen never settled after " + op)
+				game.get_tree().quit(1)
+				return
+			await game.get_tree().process_frame
+		var s: Dictionary = game.last_state
+		rows.append({"key": op, "mode": game.mode, "focus": game.focus, "result": game.result, "event": game.last_event,
+			"map": s.map, "bytes": s.bytes, "coins": s.coins, "notice": game.notice,
+			"goal": game.panel.objective(s), "prompt": game.panel.prompt(game, s),
+			"text": game.page_text() if game.mode in ["talk", "intro"] else ""})
+	var out := FileAccess.open(directory.path_join("output.json"), FileAccess.WRITE)
 	out.store_string(JSON.stringify(rows))
 	out.close()
 	game.get_tree().quit()

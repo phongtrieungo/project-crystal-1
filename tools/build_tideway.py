@@ -100,8 +100,8 @@ def build(godot, template, output, chapter=False):
             subprocess.run(args, cwd=work, check=True, timeout=150)
         run(godot, "--headless", "--dump-gdextension-interface", "--quit")
         src = ROOT / "frontend"
-        core = "crystal_field.c" if chapter else "crystal_core.c"
-        bridge = "field_bridge.c" if chapter else "tideway_bridge.c"
+        core = ("crystal_field.c", "crystal_journey.c") if chapter else ("crystal_core.c",)
+        bridge = "journey_bridge.c" if chapter else "tideway_bridge.c"
         if chapter:
             from field_maps import generate
             generate(work)
@@ -111,7 +111,7 @@ def build(godot, template, output, chapter=False):
             for script in (src / "chapter").glob("*.gd"):
                 shutil.copy2(script, game)
         run("cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-Wno-cast-function-type-mismatch",
-            "-I" + str(ROOT / "core/include"), "-I.", "-dynamiclib", ROOT / "core/src" / core,
+            "-I" + str(ROOT / "core/include"), "-I.", "-dynamiclib", *(ROOT / "core/src" / name for name in core),
             src / "extension" / bridge, src / "extension/crystal_gdextension.c",
             "-o", game / "libcrystal_frontend.dylib")
         for name in ("main.gd", "main.tscn", "crystal_frontend.gdextension", "project.godot"):
@@ -119,7 +119,7 @@ def build(godot, template, output, chapter=False):
         for script in (src / "tideway").glob("*.gd"):
             shutil.copy2(script, game / script.name)
         scene = game / "main.tscn"
-        entry = "field.gd" if chapter else "tideway.gd"
+        entry = "journey.gd" if chapter else "tideway.gd"
         scene.write_text(scene.read_text().replace("main.gd", entry)
                          .replace("LanternFordPresentation", name_app))
         project = game / "project.godot"

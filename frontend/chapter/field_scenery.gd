@@ -42,6 +42,7 @@ var river: ShaderMaterial
 var ground: StandardMaterial3D
 var torch: OmniLight3D
 var beam: Node3D
+var lamp: Array = []
 
 
 # Only the upper gallery is raised. Its two stair rows climb north.
@@ -352,6 +353,7 @@ func tower(cell: Vector2i) -> void:
 	var lit := group("lit", Vector3.ZERO, upper)
 	block(Vector3(0, 3.68, 0), Vector3(0.52, 0.72, 0.52), "pane", lit)
 	by_flag.append({"bit": 32, "off": dark, "on": lit})
+	lamp = [dark, lit]
 	beam = group("beam", Vector3.UP * 3.68, upper)
 	var ray := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
@@ -376,6 +378,14 @@ func tower(cell: Vector2i) -> void:
 	by_flag.append({"bit": 32, "off": null, "on": beam})
 	occluders.append({"boxes": [[cell, 0.7, 4.5]], "cut": func(away: bool) -> void: upper.visible = not away,
 		"node": null, "on": false})
+
+
+# The opening shows the beacon before it fails. No flag changes.
+func show_beacon(on: bool) -> void:
+	if lamp.is_empty(): return
+	lamp[0].visible = not on
+	lamp[1].visible = on
+	beam.visible = on
 
 
 func ferry(cell: Vector2i) -> void:

@@ -91,6 +91,8 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 **Chapter 01 · 2026-12-18.** Keep versioned `fading-light@1` field saves separate for Classic and Enhanced. Reject prototype files without migration or replacement. [Maintainer approval #198](https://github.com/phongtrieungo/project-crystal-1/issues/198) · [Field contract](../knowledge/chapter-01-field.md)
 
+**Chapter 01 journey · 2026-12-27.** Save the party, purse and equipment in a versioned journey around the field state. Upgrade a valid field v1 save on load and leave its file in place. [Maintainer approval #199](https://github.com/phongtrieungo/project-crystal-1/issues/199) · [Save contract](../knowledge/chapter-01-village.md#saves)
+
 ## ADR-013 · External content packs
 
 **Accepted design.** Enable original content and mods. Resolve stable IDs through versioned manifests. Validate dependencies and reject incompatible packs before loading a campaign.

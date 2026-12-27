@@ -9,7 +9,8 @@ const Scenery = preload("res://field_scenery.gd")
 var scenery: Scenery
 var foes := {}
 var resident: FieldActor
-const MAGIC := "FLIGHT01"
+const MAGIC := "FLIGHT02"
+const OLD_MAGIC := "FLIGHT01"
 var root := "user://"
 var actors: Array[FieldActor] = []
 var panel: Control
@@ -55,18 +56,20 @@ func checksum(bytes: PackedByteArray) -> PackedByteArray:
 	return hash.finish()
 
 
-func slot() -> String:
-	return root.path_join("fading-light-v1-%d.field" % last_state.profile)
+# Version 2 files hold a journey. Version 1 files hold only a field and are never rewritten.
+func slot(old := false) -> String:
+	return root.path_join("fading-light-v%d-%d.field" % [1 if old else 2, last_state.profile])
 
 
-func read_slot(path: String) -> String:
+func read_slot(path: String, old := false) -> String:
 	if not FileAccess.file_exists(path): return ""
+	var size := 32 if old else 160
 	var file := FileAccess.open(path, FileAccess.READ)
-	if not file or file.get_length() != 72: return ""
-	if file.get_buffer(8) != MAGIC.to_ascii_buffer(): return ""
+	if not file or file.get_length() != 40 + size: return ""
+	if file.get_buffer(8) != (OLD_MAGIC if old else MAGIC).to_ascii_buffer(): return ""
 	var digest := file.get_buffer(32)
-	var bytes := file.get_buffer(32)
-	if bytes.size() != 32 or checksum(bytes) != digest: return ""
+	var bytes := file.get_buffer(size)
+	if bytes.size() != size or checksum(bytes) != digest: return ""
 	var encoded := bytes.hex_encode()
 	if dispatch("test %d %s" % [last_state.profile, encoded]).status != 0: return ""
 	return encoded
@@ -76,9 +79,9 @@ func read_slot(path: String) -> String:
 func damaged_chapter(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file or file.get_buffer(8) != MAGIC.to_ascii_buffer(): return false
-	if file.get_length() != 72: return file.get_length() < 72
+	if file.get_length() != 200: return file.get_length() < 200
 	var digest := file.get_buffer(32)
-	return checksum(file.get_buffer(32)) != digest
+	return checksum(file.get_buffer(160)) != digest
 
 
 func save_field() -> bool:
@@ -106,23 +109,34 @@ func save_field() -> bool:
 	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
-func load_field() -> bool:
+# The newest readable checkpoint. An old save counts only when no new file exists.
+func find_save() -> Dictionary:
 	var path := slot()
-	recovered = ""
 	for suffix: String in ["", ".previous"]:
 		var data := read_slot(path + suffix)
-		if data.is_empty():
-			if suffix == "" and FileAccess.file_exists(path) and not damaged_chapter(path):
-				return false
-			continue
-		var restored := dispatch("load %d %s" % [last_state.profile, data])
-		if restored.status != 0: return false
-		recovered = path if suffix else ""
-		last_state = restored
-		notice = "Field restored" if suffix == "" else "Recovered previous save"
-		sync_field(true)
-		return true
-	return false
+		if not data.is_empty(): return {"data": data, "recovered": path if suffix else "", "old": false}
+		if suffix == "" and FileAccess.file_exists(path) and not damaged_chapter(path): return {}
+	if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".previous"): return {}
+	for suffix: String in ["", ".previous"]:
+		var data := read_slot(slot(true) + suffix, true)
+		if not data.is_empty(): return {"data": data, "recovered": "", "old": true}
+	return {}
+
+
+func load_field() -> bool:
+	recovered = ""
+	var found := find_save()
+	if found.is_empty(): return false
+	var restored := dispatch("load %d %s" % [last_state.profile, found.data])
+	if restored.status != 0: return false
+	recovered = found.recovered
+	last_state = restored
+	notice = "Journey restored"
+	if recovered: notice = "Recovered your previous save"
+	if found.old: notice = "Older save upgraded. Your party has 12 coins and a tonic."
+	view_key = ""
+	sync_field(true)
+	return true
 
 
 func _process(delta: float) -> void:
@@ -190,13 +204,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		command(3, 0)
 	elif key == KEY_F5:
 		if not save_field(): result = 10
-		notice = "Field saved" if result == 0 else "Cannot save here or slot incompatible"
+		notice = "Journey saved" if result == 0 else "Could not save. Your last save is unchanged."
 	elif key == KEY_F9:
 		if not load_field():
 			result = 10
-			notice = "No valid save for this profile"
+			notice = "No saved journey to load"
 	elif key in [KEY_1, KEY_2] and not last_state.contact:
 		last_state = dispatch("start %d" % (1 if key == KEY_1 else 2))
+		view_key = ""
 		notice = "New journey"
 		sync_field(true)
 	panel.queue_redraw()
@@ -312,7 +327,7 @@ func rebuild() -> void:
 			foes[foe] = 2 if who == "prowler" else 16
 	actors.clear()
 	for i in range(4):
-		actors.append(add_actor(FieldActor.CAST.party[i], 4 - i))
+		actors.append(add_actor(FieldActor.CAST.party[int(last_state.party[i].hero)], 4 - i))
 	var diamond := make_pixel_texture([
 		"...k...", "..kyk..", ".kywyk.", "kywwwyk", ".kyyyk.", "..kyk..", "...k..."
 	], {"k": Color("321f32"), "y": Color("ffbb27"), "w": Color("fff5ad")})
