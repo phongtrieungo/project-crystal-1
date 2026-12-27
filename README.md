@@ -17,7 +17,7 @@ python3 -B tools/build_tideway.py --chapter --godot "$GODOT" --template "$TEMPLA
 open build/chapter-01/FadingLight.app
 ```
 
-Walk with **WASD** or the **arrow keys**. Hold **Shift** and press a direction to face a door or person, then press **E**. Save with **F5** in the hall, quit, reopen and press **F9** to resume. Classic and Enhanced have separate saves. Prototype saves stay separate.
+Walk with **WASD** or the **arrow keys**. Press **R** to toggle reduced motion. The gold diamond marks the leader. Hold **Shift** and press a direction to face a door or person, then press **E**. Save with **F5** in the hall, quit, reopen and press **F9** to resume. Classic and Enhanced have separate saves. Prototype saves stay separate.
 
 [Playtest walkthrough](https://github.com/phongtrieungo/project-crystal-1/wiki/Chapter-01) · [Exact steps and save checks](docs/knowledge/chapter-01-field.md) · [Chapter progress](https://github.com/phongtrieungo/project-crystal-1/issues/193)
 

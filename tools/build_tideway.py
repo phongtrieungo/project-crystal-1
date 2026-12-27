@@ -1,5 +1,9 @@
 """Stage and export Tideway or Chapter 01 for Apple Silicon using pinned Godot."""
 import argparse
+import base64
+import json
+import sys
+import zlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,6 +11,44 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "4.6.1.stable.official.14d19694e"
+
+
+def stage_cast(game, source=None):
+    """Embed the original A02 field sheets as a resource-only script constant."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from art.roles import walk
+    from tools import asset_pack
+
+    party = ["walk." + role + ".base" for role in ("warden", "spark", "ranger", "medic")]
+    townsfolk = {name: "walk." + role + ".town" for name, role in (
+        ("sen", "keeper"), ("merchant", "vendor"), ("host", "villager"),
+        ("boatman", "villager"), ("lamplighter", "villager"))}
+    wanted = set(party) | set(townsfolk.values())
+    source = walk.sources() if source is None else source
+    selected = [item for item in source["assets"] if item["id"] in wanted]
+    if {item["id"] for item in selected} != wanted:
+        raise ValueError("incomplete Chapter 01 cast")
+    with tempfile.TemporaryDirectory() as tmp:
+        pack = Path(tmp) / "cast.pack"
+        pack.write_bytes(asset_pack.compile_pack(dict(source, assets=selected)))
+        manifest, pixels = asset_pack.load(pack)
+    sheets = {}
+    for item in manifest["assets"]:
+        key = item["id"]
+        if item["size"] != [256, 192] or len(item["frames"]) > 32:
+            raise ValueError(f"{key}: invalid atlas")
+        for i in range(32):
+            x, y = i % 8 * 32, i // 8 * 48
+            expected = dict(rect=[x, y, 32, 48], pivot=[16, 48], ms=walk.TIMES[i % 8])
+            foot = 4 * ((y + 47) * 256 + x)
+            if (i >= len(item["frames"]) or item["frames"][i] != expected
+                    or not any(pixels[key][foot+3:foot+128:4])):
+                raise ValueError(f"{key}: missing frame {i}")
+        sheets[key] = dict(sha256=item["sha256"],
+                           rgba=base64.b64encode(zlib.compress(pixels[key])).decode())
+    data = dict(party=party, townsfolk=townsfolk, sheets=sheets, sourceHash=manifest["sourceHash"])
+    (game / "field_cast.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
 
 
 def build(godot, template, output, chapter=False):
@@ -28,6 +70,7 @@ def build(godot, template, output, chapter=False):
         if chapter:
             from field_maps import generate
             generate(work)
+            stage_cast(game)
             shutil.copy2(work / "field_maps.gd", game)
             for script in (src / "chapter").glob("*.gd"):
                 shutil.copy2(script, game)

@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_tideway import PIN
+from build_tideway import PIN, stage_cast
 from field_maps import generate
 
 
@@ -30,6 +30,7 @@ def stage(godot, work, script):
     src = ROOT / "frontend"
     run(godot, "--headless", "--dump-gdextension-interface", "--quit")
     generate(work)
+    stage_cast(game)
     shutil.copy2(work / "field_maps.gd", game)
     for folder in ("chapter", "tideway"):
         for path in (src / folder).glob("*.gd"):

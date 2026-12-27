@@ -4,10 +4,11 @@ const WORLD = preload("res://field_maps.gd").DATA
 const DELTAS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const FACES := ["North", "East", "South", "West"]
 const KEYS := [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT]
-const COLORS := [["c34431","924124"],["357dc4","693650"],["309071","4e3140"],["9963be","c9753b"]]
+const FieldActor = preload("res://field_actor.gd")
+var resident: FieldActor
 const MAGIC := "FLIGHT01"
 var root := "user://"
-var actors: Array[Node3D] = []
+var actors: Array[FieldActor] = []
 var panel: Control
 var notice := ""
 var held := -1
@@ -128,9 +129,25 @@ func _process(delta: float) -> void:
 		repeat_in -= delta
 		if repeat_in <= 0:
 			command(0, held)
-			repeat_in = 0.16
-	for i in range(4):
-		actors[i].position = actors[i].position.move_toward(spot(i), delta * 14.0)
+			repeat_in = FieldActor.STEP
+	advance_cast(delta)
+
+
+func advance_cast(delta: float) -> void:
+	for actor in actors:
+		actor.advance(delta, motion_mode == "reduced")
+	if resident:
+		resident.advance(delta, motion_mode == "reduced")
+	# Projected foot depth increases along the camera diagonal. Leader wins ties.
+	var ordered := actors.duplicate()
+	if resident:
+		ordered.append(resident)
+	ordered.sort_custom(func(a: FieldActor, b: FieldActor) -> bool:
+		var front := a.position.x + a.position.z
+		var back := b.position.x + b.position.z
+		return a.priority < b.priority if front == back else front < back)
+	for i in ordered.size():
+		ordered[i].sprite.render_priority = 10 + i
 	follow_camera(actors[0].position)
 
 
@@ -150,7 +167,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	held = -1
 	last_event = 0
 	result = 0
-	if d >= 0:
+	if key == KEY_R:
+		motion_mode = "full" if motion_mode == "reduced" else "reduced"
+		advance_cast(0)
+		notice = "Reduced motion" if motion_mode == "reduced" else "Full motion"
+	elif d >= 0:
 		command(1 if event.shift_pressed else 0, d)
 		if not event.shift_pressed and not last_state.contact:
 			held = d
@@ -174,6 +195,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func command(op: int, d: int) -> void:
+	var old: Array = last_state.trail
 	var row := dispatch("step %d %d" % [op, d])
 	result = int(row.status)
 	last_event = int(row.event)
@@ -192,24 +214,36 @@ func command(op: int, d: int) -> void:
 	if last_event == 4: notice = "Forest pass received"
 	if last_event == 5: notice = "Mirror aligned"
 	if last_state.contact: held = -1
-	sync_field(last_event == 3)
+	sync_field(last_event == 3, old)
 
 
 func spot(index: int) -> Vector3:
 	var xy: Array = last_state.trail[index]
 	var offset := 0.0
 	for other in range(index):
-		if last_state.trail[other] == xy: offset += 0.22
+		if last_state.trail[other] == xy: offset += 0.46
 	return Vector3(xy[0] + 0.5 + offset, 0, xy[1] + 0.5 - offset)
 
 
-func sync_field(snap: bool) -> void:
+func sync_field(snap: bool, old: Array = []) -> void:
 	if view_key != last_state.map:
 		view_key = last_state.map
+		follow_camera(spot(0))
 		rebuild()
 	for i in range(4):
-		if snap: actors[i].position = spot(i)
-	if snap: follow_camera(spot(0))
+		var direction := int(last_state.facing)
+		if i > 0 and not snap:
+			var a: Array = old[i]
+			var b: Array = last_state.trail[i]
+			direction = DELTAS.find(Vector2i(b[0] - a[0], b[1] - a[1]))
+			if direction < 0:
+				direction = actors[i].facing
+		actors[i].aim(spot(i), direction, snap, motion_mode == "reduced")
+	if resident:
+		var relative := spot(0) - resident.position
+		var toward := DELTAS.find(Vector2i(relative.x, relative.z))
+		resident.aim(resident.position, toward if toward >= 0 else 2, snap, motion_mode == "reduced")
+	advance_cast(0)
 	panel.queue_redraw()
 
 
@@ -236,6 +270,7 @@ func follow_camera(point: Vector3) -> void:
 
 
 func rebuild() -> void:
+	resident = null
 	lantern_lights.clear()
 	if island:
 		remove_child(island)
@@ -264,13 +299,19 @@ func rebuild() -> void:
 			match tile:
 				"T": pine(px,pz,0.52 + (x%3)*0.07,(x+y)%9==1)
 				"B","#":
-					block(px,0.36,pz,1,0.72,1,"efc483" if tile=="B" else "495269")
-					block(px,0.80,pz,0.99,0.20,0.99,color)
+					# Keep the merchant visible behind the solid counter.
+					var height := 0.28 if view_key == "shop" and tile == "B" and y == 3 else 0.72
+					block(px,height / 2,pz,1,height,1,"efc483" if tile=="B" else "495269")
+					block(px,height + 0.08,pz,0.99,0.20,0.99,color)
 				"D":
 					for side: int in [-1,1]:
 						block(px+side*0.40,0.55,pz,0.12,1.1,0.14,"6e382c")
 					block(px,1.15,pz,1.08,0.18,0.24,"ffbf4e",true)
-				"N": traveler(px,pz,"29635b","663d32")
+				"N":
+					var points: Dictionary = WORLD.maps[view_key].points
+					var who: String = points.find_key([x, y])
+					resident = add_actor(FieldActor.CAST.townsfolk[who], 0)
+					resident.aim(Vector3(px, 0, pz), 2, true, false)
 				"L": add_lantern(island,Vector3(px,0,pz))
 				"!": add_billboard(island,Vector3(px,0.68,pz),make_enemy_texture(1),0.10)
 				"C","M","S": block(px,0.42,pz,0.66,0.8,0.55,"69d9ef" if tile=="M" else "f5ac47")
@@ -290,16 +331,21 @@ func rebuild() -> void:
 				block(cx+side*1.5,0.52,cz+1.03,0.68,0.53,0.1,"754326")
 				block(cx+side*1.5,0.52,cz+1.1,0.49,0.37,0.05,"ffbd63",true)
 	actors.clear()
-	var terrain := island
 	for i in range(4):
-		island = Node3D.new()
-		terrain.add_child(island)
-		actors.append(island)
-		traveler(0,0,COLORS[i][0],COLORS[i][1])
-		var sprite := island.get_child(0) as Sprite3D
-		sprite.no_depth_test = true
-		sprite.render_priority = 10-i
-		island.scale = Vector3.ONE * 0.71
-		if i == 0:
-			block(0,1.92,0,0.2,0.2,0.2,"ffcf58",true).rotation_degrees.z = 45
-	island = terrain
+		actors.append(add_actor(FieldActor.CAST.party[i], 4 - i))
+	var diamond := make_pixel_texture([
+		"...k...", "..kyk..", ".kywyk.", "kywwwyk", ".kyyyk.", "..kyk..", "...k..."
+	], {"k": Color("321f32"), "y": Color("ffbb27"), "w": Color("fff5ad")})
+	var pointer := add_billboard(actors[0], town_camera.global_basis.y * 1.5, diamond, 1.0 / 32)
+	pointer.no_depth_test = true
+	pointer.render_priority = 20
+
+
+func add_actor(key: String, order: int) -> FieldActor:
+	var actor := FieldActor.new(key, order)
+	island.add_child(actor)
+	# Clear the projecting eaves and foreground door sill along the view ray.
+	# Orthographic projection keeps the sole on its original ground point.
+	actor.sprite.position = town_camera.global_basis.z * 2.0
+	add_shadow_disc(actor, Vector3(0, 0.02, 0), 0.34)
+	return actor
