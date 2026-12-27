@@ -79,9 +79,12 @@ func route() -> void:
 			capture("walk")
 		await advance(6)
 	if args[3] == "clip":
-		var leader := actors[0].get_child(0) as Sprite3D
-		leader.region_enabled = true
-		leader.region_rect = Rect2(0, 0, 16, 10)
+		# Retain only the first ten rows of each A02 cell without moving the pivot.
+		var leader := actors[0].sprite
+		var image := leader.texture.get_image()
+		for row in leader.vframes:
+			image.fill_rect(Rect2i(0, row * 48 + 10, image.get_width(), 38), Color.TRANSPARENT)
+		leader.texture = ImageTexture.create_from_image(image)
 	await advance(6)
 	capture("door")
 	await get_tree().process_frame

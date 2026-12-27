@@ -333,13 +333,19 @@ func rebuild() -> void:
 	actors.clear()
 	for i in range(4):
 		actors.append(add_actor(FieldActor.CAST.party[i], 4 - i))
-	var pointer := add_box(actors[0], town_camera.global_basis.y * 1.5, Vector3.ONE * 0.14, Color("ffca45"), true)
-	pointer.rotation_degrees.z = 45
+	var diamond := make_pixel_texture([
+		"...k...", "..kyk..", ".kywyk.", "kywwwyk", ".kyyyk.", "..kyk..", "...k..."
+	], {"k": Color("321f32"), "y": Color("ffbb27"), "w": Color("fff5ad")})
+	var pointer := add_billboard(actors[0], town_camera.global_basis.y * 1.5, diamond, 1.0 / 32)
+	pointer.no_depth_test = true
+	pointer.render_priority = 20
 
 
 func add_actor(key: String, order: int) -> FieldActor:
 	var actor := FieldActor.new(key, order)
 	island.add_child(actor)
-	actor.sprite.position = town_camera.global_basis.z * 0.06
+	# Clear the projecting eaves and foreground door sill along the view ray.
+	# Orthographic projection keeps the sole on its original ground point.
+	actor.sprite.position = town_camera.global_basis.z * 2.0
 	add_shadow_disc(actor, Vector3(0, 0.02, 0), 0.34)
 	return actor
