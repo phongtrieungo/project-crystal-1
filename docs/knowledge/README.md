@@ -17,6 +17,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Godot workflow planning | GW-01 checks story dependencies and synthetic decisions. Specialist delivery remains separate. | [Planning checks](godot-workflow.md) |
 | Godot scene development | GW-02 exercises listener cleanup, ordered field events and native collision feedback in both profiles. | [Scene test and limits](godot-scene.md) |
 | Original terrain | A03-S01 terrain IDs, shared edges and synthetic collision checks | [Ground and shoreline](ground.md) |
+| Forest scenery | A03-S02 seeded variations, depth and interaction visibility | [Forest and mountain trial](forest.md) |
 | Godot village composition | GW-03 checks gate visibility and sole alignment at two scales by day and night. | [Comparison and limits](godot-composition.md) |
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |
 | Godot animation | GW-05 checks mirrored walks and interrupted cue playback against native battle traces. | [Two-speed comparison](godot-animation.md) |
