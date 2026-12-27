@@ -56,35 +56,37 @@ class Pose:
 
 
 class Study(Grid):
+    w, h = W, H
+
     def __init__(self, pose, size=1.0, lean=0.0):
         self.k = CROWN * size / 100
         self.pose, self.lean = pose, lean - (pose.twist if pose.view != "back" else -pose.twist)
         if pose.phase is not None and pose.view != "side":
             self.lean += 1.6*sin(2*pi*pose.phase)  # Shift weight over the planted foot.
-        self.rows = [["."] * W for _ in range(H)]
+        self.rows = [["."] * self.w for _ in range(self.h)]
 
     def at(self, u, v):
         shift = self.lean * max(0, v-10) / 90
         lift = self.pose.bob if v > 26 else 0
-        return W/2 + (u*WIDE + shift)*self.k, H-1 - v*self.k - lift
+        return self.w/2 + (u*WIDE + shift)*self.k, self.h-1 - v*self.k - lift
 
     def dot(self, c, x, y, width=1, height=1):
         for j in range(int(y), int(y)+height):
             for i in range(int(x), int(x)+width):
-                if 1 <= i < W-1 and 1 <= j < H-1:
+                if 1 <= i < self.w-1 and 1 <= j < self.h-1:
                     self.rows[j][i] = c
 
     def raw(self, points, ramp, light=0.27, dark=0.66, seam=True, soft=False):
         """Fill a polygon with a left-lit ramp. A seam separates it from what lies behind."""
         mask = set()
-        for y in range(1, H-1):
+        for y in range(1, self.h-1):
             hits = []
             for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
                 if (y0 <= y+0.5) != (y1 <= y+0.5):
                     hits.append(x0 + (y+0.5-y0)*(x1-x0)/(y1-y0))
             hits.sort()
             for a, b in zip(hits[::2], hits[1::2]):
-                row = [x for x in range(1, W-1) if a <= x+0.5 < b]
+                row = [x for x in range(1, self.w-1) if a <= x+0.5 < b]
                 mask.update((x, y) for x in row)
                 for n, x in enumerate(row):
                     t = (n+0.5)/len(row)
@@ -98,7 +100,7 @@ class Study(Grid):
             edge = "".join(f"{int(int(ramp[0][i:i+2], 16)*fade):02x}" for i in (0, 2, 4))
             for x, y in mask:
                 for i, j in ((x-1, y), (x+1, y), (x, y+1)):
-                    if (i, j) not in mask and 0 < i < W-1 and 0 < j < H-1 and self.rows[j][i] != ".":
+                    if (i, j) not in mask and 0 < i < self.w-1 and 0 < j < self.h-1 and self.rows[j][i] != ".":
                         self.rows[j][i] = edge
 
     def part(self, points, ramp, **how):
@@ -250,7 +252,7 @@ class Study(Grid):
         body = [(x, y) for y, row in enumerate(self.rows) for x, c in enumerate(row) if c != "."]
         for x, y in body:
             for i, j in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
-                if 0 <= i < W and 0 <= j < H and self.rows[j][i] == ".":
+                if 0 <= i < self.w and 0 <= j < self.h and self.rows[j][i] == ".":
                     self.rows[j][i] = INK
         if self.pose.near_right:
             self.rows = [row[::-1] for row in self.rows]
@@ -265,6 +267,56 @@ def hatch(p, u, v, r, back=False):
     else:
         p.part([(u-4, v+1), (u+4, v+1), (u+2, v-5), (u-2, v-5)], KNIT, seam=False)
         p.part([(u-1, v+8), (u+1, v+8), (u+1, v+1), (u-1, v+1)], KNIT, seam=False)
+
+
+NERI_FACE = dict(iris=("1f6a62", "4fc7a8"), brow="9c3b28", mood=1, blush="f39a78")
+IRA_HAIR = ("2c1c2e", "543038", "8a4c3e")
+TOMA_HAIR = ("241828", "43283a", "6e4048")
+STUBBLE = ("4a2a30", "6a3b38", "7d4a40")
+
+
+def bun(p, to, x):
+    p.shape(to, ((x-5, 23), (x-6.5, 27), (x-3, 31.5), (x+3, 31.5), (x+6.5, 27), (x+5, 23)), COPPER, soft=True)
+    p.locks(to, COPPER, (x+2, 29, x+9, 32, 4), (x-3, 28, x-9, 29, 3.5), (x-3, 30, x+4, 25, 3, 1))
+
+
+def ira_head(p, to, s):
+    """Ira in profile, shared by the field and battle sheets."""
+    p.part([(-10, 82), (8, 82), (7, 74), (-6, 71)], RED)
+    p.cheek(to, SKIN["ira"], iris=("6b3a22", "f0b45c"), brow="33202c", mood=-1)
+    p.shape(to, ((-7, 16), (-6, 21), (0, 23), (6, 22), (9.5, 17), (9, 8), (5.5, 5), (4.5, 11), (2, 16)), IRA_HAIR)
+    p.shape(to, ((8, 17.5), (15+s, 16+s), (17+s, 11+s), (8, 14.5)), RED)
+    p.shape(to, ((-8.6, 17.8), (9.6, 17.8), (9.6, 15.4), (-8.6, 15.4)), RED)
+    p.locks(to, IRA_HAIR, (5, 20, 13, 23, 8, 1), (0, 20, 6, 27, 9, 1), (-4, 20, -4, 26.5, 8, 1), (6, 14, 8, 6, 4))
+
+
+def neri_head(p, to):
+    """Neri in profile, shared by the field and battle sheets."""
+    p.part([(-8, 79), (7, 80), (8, 74), (-7, 72)], KNIT)
+    p.cheek(to, SKIN["neri"], **NERI_FACE)
+    bun(p, to, 5)
+    p.shape(to, ((-7.6, 16), (-7, 21), (-2, 24.5), (5, 24), (10.5, 18), (10, 9), (6, 5), (4, 11), (0, 15)), COPPER)
+    p.locks(to, COPPER, (-4, 19, -9.5, 13, 5, 1), (0, 19, -4, 12, 5, 1), (4, 18, 3, 7, 5, -1), (7, 14, 9, 1, 6, -1))
+    p.shape(to, ((-3, 22), (10, 19.5), (10, 17.8), (-3, 20)), UMBER, seam=False)
+    p.shape(to, ((-9, 23), (-3, 23.6), (-3, 19), (-9, 18.6)), GLASS)
+
+
+def toma_head(p, to):
+    """Toma in profile, shared by the field and battle sheets."""
+    p.cheek(to, SKIN["toma"], iris=("55602a", "c2cc6a"), brow="2f1b28", mood=1, mouth=None)
+    p.shape(to, ((-6.5, 4), (3, 4), (1, 0), (-6, 0.6)), STUBBLE, seam=False)
+    p.shape(to, ((-7, 16), (-6, 21), (0, 23), (6, 22), (10, 17), (9.4, 8), (6, 5), (4.6, 11), (1, 15.5)), TOMA_HAIR)
+    p.locks(to, TOMA_HAIR, (6, 13, 10, 5, 6, -1), (6, 18, 13, 17, 7), (3, 20, 9, 25.5, 8), (-1, 20, -5, 26.5, 9, 1), (-2, 18, -13, 20, 8, 1), (2, 18, -6, 14.4, 6, 1))
+    p.part([(-14, 81), (6, 84), (10, 77), (6, 70), (-9, 70), (-15, 75)], GREEN)
+    p.part([(-13, 77), (8, 79), (8, 77), (-13, 75)], (GREEN[0],)*3, seam=False)
+
+
+def vale_head(p, to):
+    """Vale in profile, shared by the field and battle sheets."""
+    p.cheek(to, SKIN["vale"], iris=("35408c", "8290e6"), brow="8a78ac", mood=1, blush="efa595")
+    p.shape(to, ((-7, 17), (-5, 21.5), (0, 23.5), (6, 22), (9.6, 16), (9, 6), (6, 2), (5, 9), (2, 14)), SILVER)
+    p.shape(to, ((2.6, 11), (5.4, 11), (5, 6.6), (3, 6.6)), SKIN["vale"])
+    p.locks(to, SILVER, (-4, 20, -8.8, 13, 4, 1), (-2, 21, 5, 11.6, 5, -2), (4, 20, 8, 3, 5, -2))
 
 
 def ira(pose):
@@ -291,12 +343,7 @@ def ira(pose):
             p.limb((4+a, 58), (0+a*1.4, 44), 8, 7, skin)
             p.limb((-3+a*1.4, 45), (5+a*1.4, 45), 4, 4, GOLD)
         to = p.skull(-2, 78)
-        p.part([(-10, 82), (8, 82), (7, 74), (-6, 71)], RED)
-        p.cheek(to, skin, iris=("6b3a22", "f0b45c"), brow="33202c", mood=-1)
-        p.shape(to, ((-7, 16), (-6, 21), (0, 23), (6, 22), (9.5, 17), (9, 8), (5.5, 5), (4.5, 11), (2, 16)), hair)
-        p.shape(to, ((8, 17.5), (15+s, 16+s), (17+s, 11+s), (8, 14.5)), RED)
-        p.shape(to, ((-8.6, 17.8), (9.6, 17.8), (9.6, 15.4), (-8.6, 15.4)), RED)
-        p.locks(to, hair, (5, 20, 13, 23, 8, 1), (0, 20, 6, 27, 9, 1), (-4, 20, -4, 26.5, 8, 1), (6, 14, 8, 6, 4))
+        ira_head(p, to, s)
         return p.finish()
     front = pose.view == "front"
     p.part([(-15, 56), (15, 56), (25+s, 20), (12+s, 17), (0, 26), (-12+s, 17), (-25+s, 20)], (RED[0], RED[0], RED[1]))
@@ -353,11 +400,6 @@ def neri(pose):
     """Keeper's apprentice. Small, quick, in a coat made for someone else."""
     p, s, a = Study(pose, 0.82, lean=-3 if pose.view != "back" else 3), pose.sway, pose.step*3
     skin, vest = SKIN["neri"], ("a4502c", "e58a38", "ffc661")
-    face = dict(iris=("1f6a62", "4fc7a8"), brow="9c3b28", mood=1, blush="f39a78")
-
-    def bun(to, x):
-        p.shape(to, ((x-5, 23), (x-6.5, 27), (x-3, 31.5), (x+3, 31.5), (x+6.5, 27), (x+5, 23)), COPPER, soft=True)
-        p.locks(to, COPPER, (x+2, 29, x+9, 32, 4), (x-3, 28, x-9, 29, 3.5), (x-3, 30, x+4, 25, 3, 1))
     if pose.view == "side":
         if pose.near_right:
             pole(p, -23-a, a)
@@ -375,13 +417,7 @@ def neri(pose):
         p.limb((3, 73), (reach+a, 51), 11, 15, PLUM)
         p.part([(reach-8+a, 53), (reach+7+a, 52), (reach+7+a, 46), (reach-8+a, 46)], GOLD)
         p.limb((reach-7+a, 46), (reach+1+a, 45), 5, 5, skin)
-        p.part([(-8, 79), (7, 80), (8, 74), (-7, 72)], KNIT)
-        p.cheek(to, skin, **face)
-        bun(to, 5)
-        p.shape(to, ((-7.6, 16), (-7, 21), (-2, 24.5), (5, 24), (10.5, 18), (10, 9), (6, 5), (4, 11), (0, 15)), COPPER)
-        p.locks(to, COPPER, (-4, 19, -9.5, 13, 5, 1), (0, 19, -4, 12, 5, 1), (4, 18, 3, 7, 5, -1), (7, 14, 9, 1, 6, -1))
-        p.shape(to, ((-3, 22), (10, 19.5), (10, 17.8), (-3, 20)), UMBER, seam=False)
-        p.shape(to, ((-9, 23), (-3, 23.6), (-3, 19), (-9, 18.6)), GLASS)
+        neri_head(p, to)
         return p.finish()
     front = pose.view == "front"
     if front:
@@ -414,8 +450,8 @@ def neri(pose):
     if front:
         p.part([(-3, 60), (3, 60), (4, 55), (0, 51), (-4, 55)], GLASS)
         p.part([(-7, 80), (7, 80), (9, 74), (0, 70), (-9, 74)], KNIT)
-        p.face(to, skin, mouth="smile", **face)
-        bun(to, 3)
+        p.face(to, skin, mouth="smile", **NERI_FACE)
+        bun(p, to, 3)
         p.shape(to, ((-9.4, 15), (-8.6, 21), (-3, 24.5), (4, 24.5), (9, 21), (9.4, 15)), COPPER)
         p.locks(to, COPPER, (-6, 19, -10.5, 7, 5, 1), (-3, 19, -6.4, 12.4, 5, 1), (0.5, 19, -1.6, 13, 5), (4, 19, 4, 12.6, 5, -1), (7, 19, 10.5, 6, 5, -1))
         p.shape(to, ((-10, 20.6), (10, 20.6), (10, 18.8), (-10, 18.8)), UMBER, seam=False)
@@ -427,7 +463,7 @@ def neri(pose):
         p.shape(to, ((-10, 12), (-9.6, 20), (-4, 24.5), (4, 24.5), (9.6, 20), (10, 12)), COPPER, soft=True)
         p.locks(to, COPPER, (-6, 13, -9+s, -5, 7, 1), (6, 13, 9+s, -5, 7, -1), (-2, 13, -3+s, -8, 7, 1), (3, 13, 3+s, -7, 7, -1))
         p.shape(to, ((-10, 18.6), (10, 18.6), (10, 16.6), (-10, 16.6)), UMBER, seam=False)
-        bun(to, -2)
+        bun(p, to, -2)
     return p.finish()
 
 
@@ -462,12 +498,7 @@ def toma(pose):
         p.limb((2, 75), (3+a, 60), 8, 7.5, LINEN)
         p.limb((3+a, 61), (-3+a*1.6, 45), 6, 6, skin)
         to = p.skull(-5, 80)
-        p.cheek(to, skin, iris=("55602a", "c2cc6a"), brow="2f1b28", mood=1, mouth=None)
-        p.shape(to, ((-6.5, 4), (3, 4), (1, 0), (-6, 0.6)), beard, seam=False)
-        p.shape(to, ((-7, 16), (-6, 21), (0, 23), (6, 22), (10, 17), (9.4, 8), (6, 5), (4.6, 11), (1, 15.5)), hair)
-        p.locks(to, hair, (6, 13, 10, 5, 6, -1), (6, 18, 13, 17, 7), (3, 20, 9, 25.5, 8), (-1, 20, -5, 26.5, 9, 1), (-2, 18, -13, 20, 8, 1), (2, 18, -6, 14.4, 6, 1))
-        p.part([(-14, 81), (6, 84), (10, 77), (6, 70), (-9, 70), (-15, 75)], GREEN)
-        p.part([(-13, 77), (8, 79), (8, 77), (-13, 75)], (GREEN[0],)*3, seam=False)
+        toma_head(p, to)
         return p.finish()
     front = pose.view == "front"
     if front:
@@ -546,10 +577,7 @@ def vale(pose):
             p.limb((1+a, 60), (-6+a*1.6, 46), 6, 5, skin)
         p.locks(to, SILVER, (7, 14, 13+s, -20, 8, -2), (4, 12, 8+s, -24, 7, -2))
         p.shape(to, ((4, -12), (14+s, -11), (14+s, -14.5), (4, -15.5)), GOLD)
-        p.cheek(to, skin, iris=("35408c", "8290e6"), brow="8a78ac", mood=1, blush="efa595")
-        p.shape(to, ((-7, 17), (-5, 21.5), (0, 23.5), (6, 22), (9.6, 16), (9, 6), (6, 2), (5, 9), (2, 14)), SILVER)
-        p.shape(to, ((2.6, 11), (5.4, 11), (5, 6.6), (3, 6.6)), skin)
-        p.locks(to, SILVER, (-4, 20, -8.8, 13, 4, 1), (-2, 21, 5, 11.6, 5, -2), (4, 20, 8, 3, 5, -2))
+        vale_head(p, to)
         return p.finish()
     front = pose.view == "front"
     if front:

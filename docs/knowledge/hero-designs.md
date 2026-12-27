@@ -56,5 +56,5 @@ The first command checks 432 frames for size, footing, changing exposures and ge
 ## Limits
 
 - Promoted looks, the Skiffhand and the Lanternist are not in Chapter 01. They keep their 32×48 [A02-S01](role-designs.md) designs and need this treatment before they appear beside these heroes.
-- Battle poses belong to [#139](https://github.com/phongtrieungo/project-crystal-1/issues/139) and should start from these bodies.
+- [Battle actions](battle-actions.md) for these four heroes use the same heads, clothes and gear hands.
 - The tallest heroes are close to door height on screen. Gathered members overlap on a shared tile until the party moves.

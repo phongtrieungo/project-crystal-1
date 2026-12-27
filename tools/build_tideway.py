@@ -52,6 +52,40 @@ def stage_cast(game, source=None):
     (game / "field_cast.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
 
 
+def stage_battle(game, source=None):
+    """Embed the A02-S03 battle sheets with their clip timing for the battle presenter."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from art.roles import battle
+    from tools import asset_pack
+
+    source = battle.sources() if source is None else source
+    side, columns = battle.SIZE, battle.COLUMNS
+    expected = [dict(rect=[c*side, r*side, side, side], pivot=[side//2, side], ms=ms)
+                for r, clip in enumerate(battle.CLIPS.values()) for c, ms in enumerate(clip["ms"])]
+    if {item["id"] for item in source["assets"]} != {"battle." + name for name in battle.DRAW}:
+        raise ValueError("incomplete battle cast")
+    with tempfile.TemporaryDirectory() as tmp:
+        pack = Path(tmp) / "battle.pack"
+        pack.write_bytes(asset_pack.compile_pack(source))
+        manifest, pixels = asset_pack.load(pack)
+    sheets = {}
+    for item in manifest["assets"]:
+        for i, frame in enumerate(expected):
+            if i >= len(item["frames"]) or item["frames"][i] != frame:
+                raise ValueError(f"{item['id']}: missing frame {i}")
+            x, y = frame["rect"][:2]
+            foot = 4 * ((y + side - 1) * side * columns + x)
+            if not any(pixels[item["id"]][foot+3:foot+4*side:4]):
+                raise ValueError(f"{item['id']}: frame {i} leaves the ground")
+        sheets[item["id"]] = dict(sha256=item["sha256"],
+                                  rgba=base64.b64encode(zlib.compress(pixels[item["id"]])).decode())
+    data = dict(cell=side, columns=columns, clips=battle.CLIPS, sheets=sheets, sourceHash=manifest["sourceHash"])
+    text = json.dumps(data)
+    (game / "battle_cast.gd").write_text("extends RefCounted\nconst DATA = " + text + "\n")
+    shutil.copy2(ROOT / "frontend/battle/battle_actor.gd", game)
+
+
 def stage_scenery(game):
     """Embed the outdoor terrain and grove sheets, then copy the original scene modules."""
     if str(ROOT) not in sys.path:
