@@ -23,6 +23,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Furnished interiors | A04-S02 room paths, service IDs and separate shop replay | [Interior kit](interiors.md) |
 | Playable town | A04-S03 merchant house, keeper reward and river crossing | [Bridge trial](town-route.md) |
 | Echo Cave | A05-S01 entrance, stepped passage and Warden visibility | [Cave trial](cave.md) |
+| Dungeon props | A05-S02 ruin, temple and restored chest appearances | [Sanctuary trial](sanctuary.md) |
 | Godot village composition | GW-03 checks gate visibility and sole alignment at two scales by day and night. | [Comparison and limits](godot-composition.md) |
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |
 | Godot animation | GW-05 checks mirrored walks and interrupted cue playback against native battle traces. | [Two-speed comparison](godot-animation.md) |
