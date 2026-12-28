@@ -125,6 +125,6 @@ The original scene kept the doorway, keeper and battle target visible in lit and
 
 ## ADR-019 · Recorded generated art
 
-**Proposed · 2026-12-28.** Allow PixelLab art for characters and opponents beside project-drawn sources. The committed PNG and its generation record become the source. Label it `project-generated` and never `project-original`. The maintainer approved the plan behind this. Merging [#304](https://github.com/phongtrieungo/project-crystal-1/issues/304) accepts the rule, and [#305](https://github.com/phongtrieungo/project-crystal-1/issues/305) then decides whether the style replaces the current cast.
+**Accepted · 2026-12-28.** Allow PixelLab art for characters and opponents beside project-drawn sources. The committed PNG and its generation record become the source. Label it `project-generated` and never `project-original`. The maintainer accepted the rule in [#309](https://github.com/phongtrieungo/project-crystal-1/pull/309). [#305](https://github.com/phongtrieungo/project-crystal-1/issues/305) decides whether the style replaces the current cast.
 
 The trade is a livelier cast for less control. Pictures cannot be regenerated exactly, edits need the PNG, and copyright protection and public redistribution remain open. The game never calls the service. [Rule, record format and license reading](../../specs/assets/generated-art.md)

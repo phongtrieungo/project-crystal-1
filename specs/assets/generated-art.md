@@ -2,7 +2,7 @@
 
 [Issue #304](https://github.com/phongtrieungo/project-crystal-1/issues/304) · [ADR-019](../../docs/adr/README.md#adr-019--recorded-generated-art) · [Asset contract](README.md)
 
-On 2026-12-28 the maintainer approved a plan to move the Chapter 01 cast to PixelLab art. This rule takes effect when the maintainer merges it. It approves no picture. Each one still needs its own review.
+On 2026-12-28 the maintainer approved a plan to move the Chapter 01 cast to PixelLab art. The maintainer accepted this rule the same day in [#309](https://github.com/phongtrieungo/project-crystal-1/pull/309). It approves no picture. Each one still needs its own review.
 
 ## Two origins
 
