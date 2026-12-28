@@ -86,6 +86,43 @@ def stage_battle(game, source=None):
     shutil.copy2(ROOT / "frontend/battle/battle_actor.gd", game)
 
 
+def stage_foes(game, source=None):
+    """Embed the A06-S01 opponents and target marker after checking tiers, footing and anchors."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from art.foes import foes
+    from tools import asset_pack
+
+    source = foes.sources() if source is None else source
+    sides = {"foe." + name: foes.TIERS[foe["tier"]] for name, foe in foes.FOES.items()} | {"mark.target": 24}
+    if {item["id"] for item in source["assets"]} != set(sides):
+        raise ValueError("incomplete opponents")
+    with tempfile.TemporaryDirectory() as tmp:
+        pack = Path(tmp) / "foes.pack"
+        pack.write_bytes(asset_pack.compile_pack(source))
+        manifest, pixels = asset_pack.load(pack)
+    sheets, info = {}, {}
+    for item in manifest["assets"]:
+        key, side = item["id"], sides[item["id"]]
+        if item["size"] != [side, side] or item["frames"] != [dict(rect=[0, 0, side, side], pivot=[side//2, side], ms=1000)]:
+            raise ValueError(f"{key}: frame does not match its size tier")
+        solid = [[pixels[key][4*(y*side+x)+3] > 0 for x in range(side)] for y in range(side)]
+        if key != "mark.target":
+            foe = foes.FOES[key[4:]]
+            air = next(y for y, row in enumerate(reversed(solid)) if any(row))
+            if foe["stance"] == "grounded" and air or foe["stance"] == "hovering" and air < foes.CLEARANCE:
+                raise ValueError(f"{key}: {foe['stance']} foe has {air} pixels of air")
+            left, tip = side//2 + foe["mark"][0] - 12, foe["mark"][1]
+            if any(any(row[max(0, left):left+24]) for row in solid[:max(0, side-tip)]) or not 0 <= left <= side-24:
+                raise ValueError(f"{key}: marker covers its own foe")
+            info[key[4:]] = {k: v for k, v in foe.items() if k not in ("draw", "zoom")} | dict(side=side)
+        sheets[key] = dict(side=side, solid=sum(map(sum, solid)), sha256=item["sha256"],
+                           rgba=base64.b64encode(zlib.compress(pixels[key])).decode())
+    data = dict(foes=info, sheets=sheets, sourceHash=manifest["sourceHash"])
+    (game / "foe_cast.gd").write_text("extends RefCounted\nconst DATA = " + json.dumps(data) + "\n")
+    shutil.copy2(ROOT / "frontend/battle/battle_foe.gd", game)
+
+
 def stage_scenery(game):
     """Embed the outdoor terrain and grove sheets, then copy the original scene modules."""
     if str(ROOT) not in sys.path:
