@@ -12,7 +12,7 @@ Use a graphical Apple Silicon Mac, Apple command line tools and the pinned edito
 python3 -B tests/assets/verify_battle.py --godot "$GODOT" --play
 ```
 
-The party fights the PH2-P05 encounter in Reedwood. Then press 1 to 4 for a hero and A, C, H, F, V or X for attack, cast, hurt, fall, victory or ready. Enter replays the fight, R switches reduced motion and Esc quits. The enemy is still a placeholder.
+The party fights the PH2-P05 encounter in Reedwood. Then press 1 to 4 for a hero and A, C, H, F, V or X for attack, cast, hurt, fall, victory or ready. Enter replays the fight, R switches reduced motion and Esc quits. The enemy is still a placeholder. [Opponent designs](foe-designs.md) are separate until #150 animates them.
 
 ## Actions
 

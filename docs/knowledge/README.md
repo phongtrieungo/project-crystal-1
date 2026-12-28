@@ -28,6 +28,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Dressed chapter maps | CH01-04 terrain, buildings, caves, flag states and party visibility on all eleven field maps | [Chapter 01 field](chapter-01-field.md#ch01-04--dressed-maps) |
 | Hero and resident designs | A02-S04 identities, four facings and motion at 40×60 | [Heroes and residents](hero-designs.md) |
 | Battle actions | A02-S03 poses for the four Chapter 01 heroes driven by a seeded core fight | [Battle actions](battle-actions.md) |
+| Opponents | A06-S01 still designs, three size tiers, ground pivots and target anchors | [Opponents](foe-designs.md) |
 | Playable village | CH01-06 party setup, outfitter, inn, conversations and upgraded saves from New Game to the forest | [Village rules and playtest](chapter-01-village.md) |
 | Godot village composition | GW-03 checks gate visibility and sole alignment at two scales by day and night. | [Comparison and limits](godot-composition.md) |
 | Godot testing | GW-04 separates native checks, graphical walk trials and packaged field comparisons. | [Commands and coverage](godot-testing.md) |

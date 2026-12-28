@@ -16,6 +16,7 @@ var requests := 0
 var log_rows: Array = []
 var picked := 0
 var playing := true
+var middle := Vector3(13.5, 0, 19.5)
 
 
 func dispatch(line: String) -> Dictionary:
@@ -42,7 +43,6 @@ func stage() -> void:
 	for node: Sprite3D in foes: node.hide()
 	var right := Vector3(1, 0, -1).normalized()
 	var down := Vector3(1, 0, 1).normalized()
-	var middle := Vector3(13.5, 0, 19.5)
 	# Three screen pixels per source pixel, close enough to read a face.
 	town_camera.size = 7.5
 	# Frame the fight itself. The field camera would clamp to the map corner.
