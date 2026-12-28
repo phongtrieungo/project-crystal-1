@@ -91,7 +91,7 @@ Coordinates measure from the top left to pixel boundaries. Keep the full transpa
 | Field actor | 40×60 | 80×120 | Soles at bottom center (20,60). Chapter 01 uses this size since the [2026-12-27 hero decision](../knowledge/hero-designs.md). |
 | Earlier field actor | 32×48 | 64×96 | Soles at bottom center (16,48). A02-S01 roles and prototype trials keep this size. |
 | Battle actor | 64×64 | 128×128 | Soles at (32,64). Leave room on both sides for equipment and attack poses. |
-| Opponents, proposed | 48×48, 64×64 or 128×128 | 2× of each | Bottom center on the ground, also when hovering. See the [size tiers](../knowledge/foe-designs.md#size-and-anchors). |
+| Opponents | 48×48, 64×64 or 128×128 | 2× of each | Bottom center on the ground, also when hovering. See the [size tiers](../knowledge/foe-designs.md#size-and-anchors). |
 | Target icon | 24×24 | 48×48 | Bottom center (12,24). The trial places this anchor 60 source pixels above the battle pivot. Check actual clearance for each pose. |
 
 Use a 45° yaw and 40° elevation. At 35° the roof approaches the top of the frame and the visible strip of ground narrows. At 45° more ground separates the feet from the posts. The middle view keeps both the door and shoreline readable and matches the Chapter 01 camera. Check 35° and 45° again when dressing maps.

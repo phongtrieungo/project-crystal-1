@@ -35,7 +35,7 @@ The Warden's broken side shows the lens pieces it guards, so the player sees the
 | Medium | 64×64 | (32,64) | The approved battle frame |
 | Large | 128×128 | (64,128) | About twice a hero's height |
 
-48 and 128 are proposals. The art guide approves only 64×64 for battle actors.
+The maintainer accepted the 48 and 128 pixel frames on 2026-12-28 in [#303](https://github.com/phongtrieungo/project-crystal-1/pull/303). Heroes keep 64×64. [#305](https://github.com/phongtrieungo/project-crystal-1/issues/305) decides whether the opponents are redrawn in the new cast style.
 
 - The pivot is always on the ground. A hovering foe keeps at least five pixels of air above its shadow.
 - Each foe has its own marker anchor above its outline and its own ground ring width. The 24×24 arrow and the ring appear together, so shape and position tell the target as well as color.
