@@ -20,7 +20,7 @@ Changing a fixed rule needs a new contract version. A tunable value can change t
 
 | Tunable | Starting value | Owner |
 |---|---|---|
-| Guard | Half damage, rounded up | EC-02 |
+| Guard | Half damage, rounded up. See the [Guard design](guard.md). | EC-02 |
 | Perfect Guard bonus | +1 damage on that hero's next physical attack. It does not stack and ends with the battle. | EC-03 |
 | Reflect cost | One spell charge and the turn | EC-04 |
 | Counter damage | Half the hero's base power, rounded up | EC-05 |

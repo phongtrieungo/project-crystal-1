@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "contract": "enhanced-defense@1",
+  "scenario": "EC-02",
+  "status": "accepted",
+  "start_hp": {"Ira": 12, "Neri": 8, "Toma": 10, "Vale": 9},
+  "single_hits": {
+    "columns": ["damage", "armor", "guarded_loss"],
+    "rows": [[0,0,0], [1,0,1], [2,0,1], [3,0,2], [4,0,2], [5,0,3], [6,0,3], [7,0,4], [20,0,10], [1,1,0], [2,1,1], [6,1,3]]
+  },
+  "traces": [
+    {
+      "id": "G01", "title": "A hit before and after expiry",
+      "steps": [
+        ["turn", "Ira", "guard"], ["turn", "Neri", "attack"], ["turn", "Toma", "attack"], ["turn", "Vale", "attack"],
+        ["hit", "Ira", "strike", [7], "late", 4],
+        ["turn", "Ira", "attack"], ["turn", "Neri", "attack"], ["turn", "Toma", "attack"], ["turn", "Vale", "attack"],
+        ["hit", "Ira", "strike", [7], "none", 7]
+      ],
+      "end_hp": {"Ira": 1, "Neri": 8, "Toma": 10, "Vale": 9}
+    },
+    {
+      "id": "G02", "title": "Guard chosen after the enemy acted still covers its next action",
+      "steps": [
+        ["turn", "Ira", "attack"], ["turn", "Neri", "attack"],
+        ["hit", "Toma", "strike", [6], "none", 6],
+        ["turn", "Toma", "guard"], ["turn", "Vale", "attack"], ["turn", "Ira", "attack"], ["turn", "Neri", "attack"],
+        ["hit", "Toma", "strike", [6], "none", 3]
+      ],
+      "end_hp": {"Ira": 12, "Neri": 8, "Toma": 1, "Vale": 9}
+    },
+    {
+      "id": "G03", "title": "Each hit rounds alone and Guard survives them all",
+      "steps": [
+        ["turn", "Vale", "guard"],
+        ["hit", "Vale", "strike", [3, 3, 3], "none", 6],
+        ["hit", "Vale", "area", [4], "none", 2]
+      ],
+      "end_hp": {"Ira": 12, "Neri": 8, "Toma": 10, "Vale": 1}
+    },
+    {
+      "id": "G04", "title": "Status damage ignores Guard and does not end it",
+      "steps": [
+        ["turn", "Neri", "guard"],
+        ["hit", "Neri", "lingering", [2], "none", 2],
+        ["hit", "Neri", "hex", [5], "none", 3]
+      ],
+      "end_hp": {"Ira": 12, "Neri": 3, "Toma": 10, "Vale": 9}
+    },
+    {
+      "id": "G05", "title": "A lost turn still ends Guard",
+      "steps": [
+        ["turn", "Ira", "guard"], ["turn", "Ira", "lost"],
+        ["hit", "Ira", "heavy", [6], "none", 6]
+      ],
+      "end_hp": {"Ira": 6, "Neri": 8, "Toma": 10, "Vale": 9}
+    }
+  ],
+  "must_reject": [
+    {"id": "G-R1", "claim": "Two Guards, or Guard and another reduction, take 20 to 5", "caught_by": "single_hits"},
+    {"id": "G-R2", "claim": "A late response removes Guard", "caught_by": "G01"},
+    {"id": "G-R3", "claim": "Guard ends when the round ends", "caught_by": "G02"},
+    {"id": "G-R4", "claim": "Three 3-point hits are added first and cost 5", "caught_by": "G03"},
+    {"id": "G-R5", "claim": "Guard is used up by the first hit", "caught_by": "G03"},
+    {"id": "G-R6", "claim": "Guard halves status damage", "caught_by": "G04"},
+    {"id": "G-R7", "claim": "Guard lasts through a lost turn", "caught_by": "G05"}
+  ]
+}
