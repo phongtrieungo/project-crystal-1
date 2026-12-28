@@ -1,4 +1,4 @@
-"""A01-S03 local presentation packs. Only original, declarative inputs."""
+"""A01-S03 local presentation packs. Only declared, declarative inputs."""
 import argparse
 import base64
 import hashlib
@@ -72,7 +72,7 @@ def validate(manifest, compiled):
                 re.fullmatch("[0-9a-f]{64}", manifest["sourceHash"]), "invalid source hash")
     info = manifest["provenance"]
     fields(info, "origin creator rights inventory", "provenance")
-    require(info["origin"] == "project-original"
+    require(info["origin"] in ("project-original", "project-generated")
             and all(isinstance(v, str) and v.strip() for v in info.values()), "invalid provenance")
     entries = manifest["assets"]
     require(isinstance(entries, list) and entries, "empty asset list")
