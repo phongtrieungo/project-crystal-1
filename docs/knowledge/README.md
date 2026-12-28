@@ -26,6 +26,7 @@ Use this register when scoping work and when a change enters review. Search the 
 | Dungeon props | A05-S02 ruin, temple and restored chest appearances | [Sanctuary trial](sanctuary.md) |
 | Dim dungeon route | A05-S03 lava, underground water, bank markers and seal crossing | [Depths replay](depths.md) |
 | Dressed chapter maps | CH01-04 terrain, buildings, caves, flag states and party visibility on all eleven field maps | [Chapter 01 field](chapter-01-field.md#ch01-04--dressed-maps) |
+| Generated art | A02-S06 origin label, generation record and license reading. No picture is approved. | [Rule and checks](../../specs/assets/generated-art.md) |
 | Hero and resident designs | A02-S04 identities, four facings and motion at 40×60 | [Heroes and residents](hero-designs.md) |
 | Battle actions | A02-S03 poses for the four Chapter 01 heroes driven by a seeded core fight | [Battle actions](battle-actions.md) |
 | Playable village | CH01-06 party setup, outfitter, inn, conversations and upgraded saves from New Game to the forest | [Village rules and playtest](chapter-01-village.md) |

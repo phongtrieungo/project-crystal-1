@@ -21,7 +21,7 @@ The graphical direction consists of:
 | Depth of field | Optional, desktop quality profile |
 | Battle effects | Sprite animation, particles and camera motion |
 
-The project should not depend on AI-generated backgrounds alone. A coherent asset pipeline and art-direction guide are more important than generating hundreds of individually attractive images.
+The project should not depend on AI-generated backgrounds alone. Generated characters follow the [generated art rule](../../specs/assets/generated-art.md). A coherent asset pipeline and art-direction guide are more important than generating hundreds of individually attractive images.
 
 ### 6.2. Map generation architecture
 

@@ -28,7 +28,7 @@ Codex authored the [editable inventory](../../tests/assets/pack-source.json) for
 
 ## Format v1
 
-Use an integer version of 1, a stable pack ID, a positive integer revision and a shared provenance block. Include creator, inventory reference, rights scope and `project-original` origin. Use separate packs for different provenance. Give every asset a stable ID, kind, requires list and editable source. IDs use up to 96 ASCII characters. Each dot-separated segment starts with a lowercase letter followed by lowercase letters, digits or hyphens. References must resolve within the same pack and form an acyclic graph. Keep IDs unchanged across revisions. Bump the revision for a changed delivery.
+Use an integer version of 1, a stable pack ID, a positive integer revision and a shared provenance block. Include creator, inventory reference, rights scope and origin, either `project-original` or [`project-generated`](../../specs/assets/generated-art.md). Use separate packs for different provenance. Give every asset a stable ID, kind, requires list and editable source. IDs use up to 96 ASCII characters. Each dot-separated segment starts with a lowercase letter followed by lowercase letters, digits or hyphens. References must resolve within the same pack and form an acyclic graph. Keep IDs unchanged across revisions. Bump the revision for a changed delivery.
 
 | Kind | Editable data | Encoded payload |
 |---|---|---|

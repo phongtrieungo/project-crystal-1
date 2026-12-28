@@ -66,6 +66,14 @@ def clean_build(directory):
     return pack
 
 
+def origins():
+    """Generated art keeps its own label through the pack."""
+    source = json.loads(FIXTURE)
+    source["provenance"]["origin"] = "project-generated"
+    kept = json.loads(asset_pack.compile_pack(source))["manifest"]["provenance"]["origin"]
+    check(kept == "project-generated", "origin label lost")
+
+
 def regressions(directory, pack):
     prior = pack.read_bytes()
     check(hashlib.sha256(prior).hexdigest() ==
@@ -142,6 +150,7 @@ def main():
         b = clean_build(directory / "second")
         check(a.read_bytes() == b.read_bytes(), "clean pack bytes differ")
         check(asset_pack.load(a) == asset_pack.load(b), "manifest or payloads differ")
+        origins()
         regressions(directory, a)
         print("A01-S03 passed", hashlib.sha256(a.read_bytes()).hexdigest())
 

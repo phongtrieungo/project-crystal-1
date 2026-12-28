@@ -41,8 +41,12 @@ def validate(cases, target, records):
         row = records.get(key)
         if not isinstance(row, dict):
             raise ValueError(f"{key}: missing record")
-        if row.get("origin") != "project-original":
+        if row.get("origin") not in ("project-original", "project-generated"):
             raise ValueError(f"{key}: invalid origin")
+        # Generated art names its record. Hand-drawn art has none.
+        named = isinstance(row.get("generation"), str) and bool(row["generation"].strip())
+        if named != (row["origin"] == "project-generated"):
+            raise ValueError(f"{key}: origin and generation record disagree")
         for field in ("author", "sources", "rights", "evidence", "negative"):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"{key}: missing {field}")
@@ -55,9 +59,12 @@ def self_test(cases):
     records = dict.fromkeys(cases, example)
     for key in cases:
         validate(cases, key, records)
+        validate(cases, key, {**records, key: {**example, "origin": "project-generated", "generation": "record.json"}})
         for row, diagnostic in (
             (None, "missing record"),
             ({**example, "origin": "unknown"}, "invalid origin"),
+            ({**example, "origin": "project-generated"}, "origin and generation record disagree"),
+            ({**example, "generation": "record.json"}, "origin and generation record disagree"),
             ({**example, "sources": ""}, "missing sources"),
             ({**example, "result": "pending"}, "unresolved result"),
         ):
@@ -82,7 +89,7 @@ def main():
     args = parser.parse_args()
     if args.self_test and not (args.report or args.case):
         self_test(cases)
-        print("36 synthetic scenarios passed, 144 invalid records rejected")
+        print("36 synthetic scenarios passed, 216 invalid records rejected")
     elif args.report and not args.self_test:
         validate(cases, args.case or "A12-S03", read(args.report, "records"))
         print("Evidence references present. Inspect the underlying evidence separately.")
