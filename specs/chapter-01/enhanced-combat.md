@@ -8,6 +8,8 @@ The maintainer approved the design direction. This plan leaves the playable buil
 
 Classic keeps its existing commands and outcomes. Enhanced adds defensive turn choices and optional reactions during enemy attacks. A player must be able to complete the chapter without a timed press, a specific class or a particular spell. Turning off reaction prompts must leave meaningful defensive turns. Missed reactions never cancel protection already selected.
 
+The accepted [EC-01 contract](defense-contract.md) sets the hit types, order and limits for these defenses.
+
 | Defense | Player decision | Candidate outcome and failure case |
 |---|---|---|
 | Guard | Spend a turn defending | Halve eligible incoming damage while active. A 20-point hit costs 10 HP even if a reaction is missed. Set rounding, expiry and status rules before implementation. |

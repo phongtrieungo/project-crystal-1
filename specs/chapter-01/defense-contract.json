@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "contract": "enhanced-defense@1",
+  "status": "accepted",
+  "scenario": "EC-01",
+  "limits": {
+    "hits_per_action_and_target": 3,
+    "responses_per_opportunity": 1,
+    "redirects_per_hit": 1,
+    "counters_per_action": 1,
+    "extra_draws_from_defense": 0
+  },
+  "tunable": {
+    "guard_divisor": 2,
+    "guard_rounding": "up",
+    "reflect_charge_cost": 1,
+    "perfect_guard_next_attack_bonus": 1,
+    "counter_power_divisor": 2,
+    "counter_rounding": "up"
+  },
+  "order": ["declare", "redirect", "open", "respond", "reduce", "apply", "counter", "settle"],
+  "eligibility": {
+    "strike": ["guard", "perfect_guard", "deflect", "cover"],
+    "heavy": ["guard", "perfect_guard", "cover"],
+    "area": ["guard"],
+    "bolt": ["guard", "reflect"],
+    "hex": ["guard"],
+    "lingering": [],
+    "followup": []
+  },
+  "examples": [
+    {"id": "X01", "hit": "strike", "damage": [20], "enhanced": {"lost": 20, "caster_lost": 0, "counter": 0}, "classic_lost": 20},
+    {"id": "X02", "hit": "strike", "damage": [20], "stance": "guard", "enhanced": {"lost": 10, "caster_lost": 0, "counter": 0}, "classic_lost": 20},
+    {"id": "X03", "hit": "strike", "damage": [7], "stance": "guard", "response": ["late"], "enhanced": {"lost": 4, "caster_lost": 0, "counter": 0}, "classic_lost": 7},
+    {"id": "X04", "hit": "strike", "damage": [6], "armor": 1, "stance": "guard", "enhanced": {"lost": 3, "caster_lost": 0, "counter": 0}, "classic_lost": 5},
+    {"id": "X05", "hit": "strike", "damage": [6], "power": 3, "response": ["success"], "enhanced": {"lost": 0, "caster_lost": 0, "counter": 2}, "classic_lost": 6},
+    {"id": "X06", "hit": "heavy", "damage": [6], "power": 3, "response": ["success"], "enhanced": {"lost": 6, "caster_lost": 0, "counter": 0}, "classic_lost": 6},
+    {"id": "X07", "hit": "heavy", "damage": [6], "power": 4, "stance": "guard", "response": ["success"], "enhanced": {"lost": 0, "caster_lost": 0, "counter": 2}, "classic_lost": 6},
+    {"id": "X08", "hit": "strike", "damage": [2, 2, 2], "power": 3, "response": ["success", "early", "success"], "enhanced": {"lost": 2, "caster_lost": 0, "counter": 2}, "classic_lost": 6},
+    {"id": "X09", "hit": "area", "damage": [6], "stance": "guard", "response": ["success"], "enhanced": {"lost": 3, "caster_lost": 0, "counter": 0}, "classic_lost": 6},
+    {"id": "X10", "hit": "bolt", "damage": [5], "stance": "reflect", "caster_stance": "reflect", "enhanced": {"lost": 0, "caster_lost": 5, "counter": 0}, "classic_lost": 5},
+    {"id": "X11", "hit": "hex", "damage": [5], "stance": "reflect", "enhanced": {"lost": 5, "caster_lost": 0, "counter": 0}, "classic_lost": 5},
+    {"id": "X12", "hit": "strike", "damage": [6], "power": 4, "stance": "covered", "enhanced": {"lost": 0, "protector_lost": 6, "caster_lost": 0, "counter": 2}, "classic_lost": 6},
+    {"id": "X13", "hit": "lingering", "damage": [2], "stance": "guard", "enhanced": {"lost": 2, "caster_lost": 0, "counter": 0}, "classic_lost": 2}
+  ],
+  "must_reject": [
+    {"id": "R01", "claim": "A guarded 20-point hit costs 5 because Guard applied twice", "breaks": "One reduction per hit"},
+    {"id": "R02", "claim": "A late response cancels Guard and the 20-point hit costs 20", "breaks": "A missed response keeps the selected protection"},
+    {"id": "R03", "claim": "A reflected spell is reflected again", "breaks": "Followups are final"},
+    {"id": "R04", "claim": "A counter provokes a counter", "breaks": "One counter per action"},
+    {"id": "R05", "claim": "Reflect with no charges spends the turn", "breaks": "An invalid command changes nothing"},
+    {"id": "R06", "claim": "An area hit of 20 is acceptable because a perfect response could avoid it", "breaks": "Every authored fight has an untimed win"},
+    {"id": "R07", "claim": "A win by counter and a win by reflection each pay", "breaks": "One settlement per battle"}
+  ]
+}
